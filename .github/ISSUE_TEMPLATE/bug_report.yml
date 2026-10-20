@@ -1,0 +1,60 @@
+name: Bug report
+description: Report reproducible incorrect behavior in Mini-Spotify.
+title: "bug: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Mini-Spotify. Do not include passwords, tokens, or private user information.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Explain the unexpected behavior.
+      placeholder: Describe the observed result.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: Describe what should happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Provide a minimal, repeatable scenario.
+      placeholder: |
+        1. Start the application...
+        2. Navigate to...
+        3. Perform...
+        4. Observe...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Backend / API
+        - Frontend / UI
+        - Audio streaming / player
+        - Database / migrations
+        - Infrastructure / CI
+        - Documentation
+        - Other / unknown
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser, commit SHA, application version, or relevant setup details.
+      placeholder: e.g. Windows 11, Chrome, commit abc123
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs, screenshots, or additional context
+      description: Redact private data and credentials before posting.
