@@ -1,0 +1,115 @@
+# Mini-Spotify
+
+**Mini-Spotify** is an open-source music streaming platform developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
+
+> **Status:** Active development. This repository is currently being initialized; the capabilities below describe the product scope, not completed functionality.
+
+## Product capabilities
+
+- **Accounts and security** - registration, authentication, user profiles, and authorization.
+- **Music catalog** - browse tracks, search by title or artist, filter by genre, and explore track metadata.
+- **Audio playback** - streaming with HTTP Range support, seeking, volume control, and a persistent playback queue.
+- **Playlists** - create and manage ordered collections, with public and private visibility.
+- **Favorites** - save tracks to a personal library.
+- **Listening history** - track playback events and revisit recently played music.
+- **Recommendations** - discover popular and related tracks using reproducible ranking rules.
+
+## Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Backend | Python 3.12, FastAPI, Pydantic |
+| Database | PostgreSQL 17, SQLAlchemy 2.x, Alembic |
+| Frontend | React, TypeScript, Vite |
+| Audio storage | Local volume or S3-compatible storage (decision pending) |
+| Testing | pytest, httpx; frontend testing tools to be selected |
+| Infrastructure | Docker, Docker Compose |
+| CI | GitHub Actions |
+
+Dependency versions will be pinned in lockfiles as the applications are initialized.
+
+## Architecture
+
+The platform follows a **modular monolith** architecture, keeping the API and domain logic together while separating responsibilities into clearly defined modules.
+
+```text
+┌────────────────────────────────┐
+│       Web client (React)       │
+└───────────────┬────────────────┘
+                │ HTTP / REST
+                ▼
+┌────────────────────────────────┐
+│           FastAPI              │
+│  Auth · Catalog · Playback     │
+│  Playlists · History · Discover│
+└──────────┬───────────┬─────────┘
+           │           │
+           ▼           ▼
+   ┌─────────────┐  ┌─────────────────┐
+   │ PostgreSQL  │  │  Audio storage  │
+   └─────────────┘  └─────────────────┘
+```
+
+## Repository layout
+
+The planned monorepo layout is:
+
+```text
+mini-spotify/
+├── backend/                  # API, domain logic, migrations, tests
+├── frontend/                 # Web application
+├── docs/                     # API specification and technical decisions
+├── .github/                  # Workflows and contribution templates
+├── compose.yaml              # Local service orchestration
+├── .env.example              # Example configuration without secrets
+├── CONTRIBUTING.md           # Development and review conventions
+└── README.md
+```
+
+## Getting started
+
+The development environment is not yet available from a clean clone. Setup commands, environment variables, database migrations, and service URLs will be documented here alongside the first runnable version.
+
+The intended local deployment workflow is based on Docker Compose.
+
+## Development workflow
+
+Development takes place in short-lived branches and is reviewed through Pull Requests:
+
+1. Create or select a GitHub Issue with clear acceptance criteria.
+2. Create a branch from `main`, for example `feature/24-track-search`.
+3. Implement the change with appropriate tests and documentation.
+4. Open a Pull Request referencing the Issue.
+5. Obtain a peer review and pass CI checks before merging.
+6. Squash-merge the change and delete the completed branch.
+
+Commit messages follow a consistent, descriptive format:
+
+```text
+feat(catalog): add track search
+fix(player): handle invalid audio ranges
+test(api): cover playlist permissions
+```
+
+More detailed guidelines will be maintained in `CONTRIBUTING.md`.
+
+## Roadmap
+
+- [ ] Initialize backend, frontend, database, and local development environment.
+- [ ] Implement account management and the searchable music catalog.
+- [ ] Deliver authenticated audio streaming and a persistent web player.
+- [ ] Add playlists, favorites, and listening history.
+- [ ] Implement popular and similar-track recommendations.
+- [ ] Expand automated testing, observability, performance, and deployment documentation.
+
+Progress and priorities are tracked in [GitHub Issues](https://github.com/Spotifiksiki/mini-spotify/issues).
+
+## Media and licensing
+
+Music and artwork must only be used according to their respective licenses. Attribution and license information are retained alongside media metadata. The source-code license will be defined separately in a `LICENSE` file; until then, do not assume the code is licensed for reuse.
+
+## Maintainers
+
+Built and maintained by **[Spotifiksiki](https://github.com/Spotifiksiki)**.
+
+Contributions and technical discussions are managed through GitHub Issues and Pull Requests.
