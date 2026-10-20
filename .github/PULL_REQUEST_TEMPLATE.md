@@ -6,17 +6,13 @@
 
 <!-- Use "Closes #123" only when this PR fully resolves the issue. -->
 
-Closes #
+`<!-- Closes #123 -->`
 
 ## Changes
-
-- 
 
 ## How to test
 
 <!-- Provide reproducible commands or steps. If tests are not available yet, explain why. -->
-
-1. 
 
 ## Screenshots / demo (if applicable)
 
