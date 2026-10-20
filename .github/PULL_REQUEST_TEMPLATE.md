@@ -1,37 +1,54 @@
-## Summary
+## 	Summary
 
-<!-- What changed, and why is this change needed? -->
+<!-- Briefly describe what changed and why this change is needed. -->
 
 ## Related issue
 
-<!-- Use "Closes #123" only when this PR fully resolves the issue. -->
+<!-- Use "Closes #123" if this PR fully resolves an issue. -->
 
-`<!-- Closes #123 -->`
+<!-- Use "Refs #123" if this PR is only related to an issue. -->
 
 ## Changes
 
+<!-- List the main changes introduced by this PR. -->
+
 ## How to test
 
-<!-- Provide reproducible commands or steps. If tests are not available yet, explain why. -->
+<!-- Provide clear, reproducible steps or commands to verify the changes. -->
+
+<!-- If tests are not applicable, explain why. -->
 
 ## Screenshots / demo (if applicable)
 
-<!-- Include before/after images for UI changes. -->
+<!-- Attach screenshots or recordings for UI changes. -->
+
+<!-- Remove this section if not applicable. -->
 
 ## Impact and compatibility
+
+<!-- Describe any breaking changes, migrations, or configuration updates. -->
 
 - **API contract:** None / Describe changes
 - **Database migrations:** None / Describe migrations
 - **Environment variables:** None / Describe additions
 - **Dependencies / lockfiles:** None / Describe changes
+- **Breaking changes:** None / Describe changes
 
 ## Checklist
 
-- [ ] This PR addresses one coherent change and links an Issue (if applicable).
-- [ ] I reviewed my own diff and removed unrelated changes.
-- [ ] I added or updated tests, or explained why they are not applicable.
-- [ ] I updated relevant documentation and contracts.
-- [ ] I did not commit secrets, personal data, or unlicensed media.
-- [ ] I am ready for review by another contributor.
+- [ ] This PR addresses one coherent change.
+- [ ] I have linked the related Issue, if applicable.
+- [ ] I have reviewed my own changes.
+- [ ] I have removed unrelated code and unnecessary files.
+- [ ] I have added or updated relevant tests, or explained why they are not applicable.
+- [ ] I have updated the necessary documentation.
+- [ ] I have verified that no secrets or sensitive data are included.
+- [ ] I have checked API and database compatibility.
+- [ ] All available automated checks pass.
+- [ ] This PR is ready for review.
 
-<!-- Reviews and CI must pass before merging. Use a draft PR if work is not ready. -->
+<!-- At least one approval is required before merging. -->
+
+<!-- All review discussions must be resolved. -->
+
+<!-- Use Squash and merge after approval. -->
