@@ -1,6 +1,6 @@
 # Mini-Spotify
 
-**Mini-Spotify** is a music streaming web application developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**.. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
+**Mini-Spotify** is a music streaming web application developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
 
 > **Status:** Active development. This repository is currently being initialized; the capabilities below describe the product scope, not completed functionality.
 
