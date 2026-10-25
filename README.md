@@ -1,6 +1,6 @@
 # Mini-Spotify
 
-**Mini-Spotify** is an open-source music streaming platform developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
+**Mini-Spotify** is a music streaming web application developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**.. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
 
 > **Status:** Active development. This repository is currently being initialized; the capabilities below describe the product scope, not completed functionality.
 
@@ -25,6 +25,7 @@
 | Testing | pytest, httpx; frontend testing tools to be selected |
 | Infrastructure | Docker, Docker Compose |
 | CI | GitHub Actions |
+| API contract | OpenAPI 3.1 |
 
 Dependency versions will be pinned in lockfiles as the applications are initialized.
 
@@ -56,6 +57,8 @@ The planned monorepo layout is:
 
 ```text
 mini-spotify/
+├── scripts/                  # Data import and maintenance scripts
+├── data/                     # Dataset metadata and documentation
 ├── backend/                  # API, domain logic, migrations, tests
 ├── frontend/                 # Web application
 ├── docs/                     # API specification and technical decisions
@@ -102,7 +105,7 @@ More detailed guidelines will be maintained in `CONTRIBUTING.md`.
 - [ ] Implement popular and similar-track recommendations.
 - [ ] Expand automated testing, observability, performance, and deployment documentation.
 
-Progress and priorities are tracked in [GitHub Issues](https://github.com/Spotifiksiki/mini-spotify/issues).
+Development tasks and progress are managed through [GitHub Issues](https://github.com/Spotifiksiki/mini-spotify/issues) and [GitHub Projects](https://github.com/orgs/Spotifiksiki/projects/1/views/1).
 
 ## Media and licensing
 
