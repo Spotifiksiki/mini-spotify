@@ -1,0 +1,57 @@
+name: Engineering task
+description: Plan a scoped engineering, testing, infrastructure, or documentation task.
+title: "task: "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: Explain the goal and expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope of work
+      description: Describe implementation steps or the areas expected to change.
+      placeholder: |
+        - ...
+        - ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Specify what must be verified before closing the Issue.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Backend / API
+        - Frontend / UI
+        - Database
+        - Streaming / storage
+        - Recommendations / data
+        - CI / infrastructure
+        - Tests / quality
+        - Documentation
+        - Cross-cutting
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and blockers
+      description: Link related Issues or state any outstanding decisions.
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification plan
+      description: Which tests, commands, or manual checks will prove this task is complete?

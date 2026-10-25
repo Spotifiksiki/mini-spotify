@@ -1,0 +1,52 @@
+name: Feature request
+description: Propose a new product capability or improvement.
+title: "feat: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+      description: What problem does this proposal solve, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the desired behavior, not just the implementation details.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List verifiable outcomes.
+      placeholder: |
+        - [ ] A user can ...
+        - [ ] An unauthorized request ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary area
+      options:
+        - Backend / API
+        - Frontend / UI
+        - Audio streaming / player
+        - Playlists / favorites / history
+        - Recommendations
+        - Infrastructure / CI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: considerations
+    attributes:
+      label: Dependencies and trade-offs
+      description: Note API compatibility, data migrations, licensing, performance, or security considerations.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional alternatives or related Issues.
