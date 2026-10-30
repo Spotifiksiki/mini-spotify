@@ -3,7 +3,6 @@ info:
   title: Mini-Spotify Core API
   version: 0.1.0-draft
   description: Draft of the mandatory Mini-Spotify API.
-# Вопрос: подходит ли общий префикс /api/v1 для обеих реализаций?
 servers:
   - url: /api/v1
 security:
@@ -77,7 +76,7 @@ paths:
       operationId: listTracks
       summary: List, search, and filter tracks
       description: Search title and artist; combine the query with an optional genre filter.
-      # Вопрос: как нормализовать регистр, пробелы и язык; по какому полю сортировать?
+      # Нормализация поиска и порядок сортировки.
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
@@ -112,17 +111,43 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /tracks/{trackId}/audio-url:
+    post:
+      tags: [Audio]
+      operationId: createTrackAudioUrl
+      summary: Create a temporary URL for browser audio playback
+      description: >-
+        Returns a URL that can be assigned directly to an HTML audio element.
+        The URL is valid for 15 minutes, is bound to the authenticated user and
+        track, and may be reused for Range requests until expires_at. It must
+        not be stored or shared.
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+      responses:
+        '200':
+          description: Temporary audio URL
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AudioUrl' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /tracks/{trackId}/audio:
     get:
       tags: [Audio]
       operationId: streamTrack
-      summary: Stream an authorized audio file
+      security:
+        - audioToken: []
+      summary: Stream audio using a temporary signed URL
       description: >-
-        A request without Range returns 200 and the full file. A satisfiable
-        single byte range returns 206. An unsatisfiable range returns 416.
-      # Вопрос: как браузерный <audio> передаст полномочия? Он не устанавливает произвольный Authorization?
-      # До решения этот маршрут не готов для UI.
-      # Вопрос: поддержать ли несколько диапазонов и какие форматы аудио есть в наборе?
+        The token is issued by POST /tracks/{trackId}/audio-url and is bound to
+        the requested track and user. It remains reusable until its expiry so
+        that the browser can make multiple requests. A request without Range
+        returns 200 and the full MP3 file. A satisfiable single byte range
+        returns 206. Multiple ranges are not supported. An unsatisfiable range
+        returns 416.
       parameters:
         - $ref: '#/components/parameters/TrackId'
         - name: Range
@@ -135,6 +160,7 @@ paths:
           headers:
             Accept-Ranges: { $ref: '#/components/headers/AcceptRanges' }
             Content-Length: { $ref: '#/components/headers/ContentLength' }
+            Cache-Control: { $ref: '#/components/headers/PrivateAudioCache' }
           content:
             audio/mpeg:
               schema: { type: string, format: binary }
@@ -144,10 +170,11 @@ paths:
             Accept-Ranges: { $ref: '#/components/headers/AcceptRanges' }
             Content-Length: { $ref: '#/components/headers/ContentLength' }
             Content-Range: { $ref: '#/components/headers/PartialContentRange' }
+            Cache-Control: { $ref: '#/components/headers/PrivateAudioCache' }
           content:
             audio/mpeg:
               schema: { type: string, format: binary }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '401': { $ref: '#/components/responses/InvalidAudioUrl' }
         '404': { $ref: '#/components/responses/NotFound' }
         '416':
           description: Unsatisfiable range
@@ -163,7 +190,7 @@ paths:
       tags: [Playlists]
       operationId: listPlaylists
       summary: List playlists visible to the current user
-      # Вопрос: показывать ли здесь чужие публичные плейлисты?
+      # Видимость чужих публичных плейлистов.
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
@@ -198,7 +225,7 @@ paths:
       tags: [Playlists]
       operationId: getPlaylist
       summary: Get a public or owned playlist
-      # Вопрос: чужой приватный плейлист возвращает 403 или 404?
+      # Код ответа для чужого приватного плейлиста.
       responses:
         '200':
           description: Playlist with ordered tracks
@@ -263,7 +290,7 @@ paths:
       tags: [Playlists]
       operationId: reorderPlaylistTracks
       summary: Replace the track order of an owned playlist
-      # Вопрос: могут ли одинаковые треки встречаться в плейлисте несколько раз?
+      # Возможность дублирования треков.
       requestBody:
         required: true
         content:
@@ -344,7 +371,7 @@ paths:
         Draft rule: a completed event counts when position_ms is at least 90%
         of track duration_ms. A repeated client_event_id for the same user
         returns the existing event without adding another completion.
-      # Вопрос: порог 90%, источник времени и ключ повторов подходят для приёмки?
+      # Порог, источник времени и ключ повторов.
       requestBody:
         required: true
         content:
@@ -392,7 +419,7 @@ paths:
         Draft score: number of distinct completed events recorded in the last
         seven days in UTC. Sort by score descending, then track id ascending.
         Tracks with zero score are omitted.
-      # Вопрос: период, включение границ и учёт нескольких прослушиваний одного пользователя нужно закрепить одинаково для обеих реализаций?
+      # Правила расчёта популярности должны совпадать в обеих реализациях.
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
@@ -414,8 +441,8 @@ paths:
         Draft score: number of distinct public playlists containing both the
         source and candidate track. Exclude the source and zero-score tracks.
         Sort by score descending, then track id ascending.
-      # Вопрос: использовать ли публичные плейлисты как источник похожести?
-      # Что возвращать, если совместных плейлистов нет?
+      # Похожесть рассчитывается по публичным плейлистам.
+      # Пустой результат требует явного описания.
       parameters:
         - $ref: '#/components/parameters/TrackId'
         - $ref: '#/components/parameters/Page'
@@ -437,7 +464,14 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: Send the access token in the Authorization header.
-      # Вопрос: JWT, срок токена и способ продления пока являются предложением.
+      # JWT, срок токена и способ продления пока являются предложением.
+    audioToken:
+      type: apiKey
+      in: query
+      name: token
+      description: >-
+        Short-lived signed token issued for one user and track by
+        POST /tracks/{trackId}/audio-url.
 
   parameters:
     TrackId:
@@ -459,7 +493,7 @@ components:
       name: page_size
       in: query
       schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
-  # Вопрос: UUID, размер страницы и порядок элементов проверить по набору треков и требованиям автоматической приёмки.
+  # UUID, размер страницы и порядок элементов требуют проверки.
 
   headers:
     AcceptRanges:
@@ -474,6 +508,12 @@ components:
     UnsatisfiedContentRange:
       description: Full file size for an unsatisfiable range.
       schema: { type: string, example: 'bytes */4096' }
+    NoStore:
+      description: Prevents storage of temporary credentials and URLs.
+      schema: { type: string, const: 'no-store' }
+    PrivateAudioCache:
+      description: Restricts cached audio bytes to the current user agent.
+      schema: { type: string, const: 'private, no-store' }
 
   responses:
     BadRequest:
@@ -486,6 +526,14 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
+    InvalidAudioUrl:
+      description: Missing, invalid, expired, or wrong-track audio token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: audio_url_invalid_or_expired
+            message: Request a new audio URL.
     Forbidden:
       description: Authenticated user cannot access this resource
       content:
@@ -510,9 +558,9 @@ components:
       properties:
         code:
           type: string
-          enum: [validation_error, unauthorized, forbidden, not_found, conflict, range_not_satisfiable]
+          enum: [validation_error, unauthorized, forbidden, not_found, conflict, range_not_satisfiable, audio_url_invalid_or_expired]
         message: { type: string }
-      # Вопрос: нужны ли поле details и отдельные коды для истёкшего токена?
+      # Поле details и коды истёкшего токена.
 
     RegisterRequest:
       type: object
@@ -521,7 +569,7 @@ components:
       properties:
         email: { type: string, format: email }
         password: { type: string, minLength: 8 }
-      # Вопрос: минимальная длина и правила пароля требуют общего решения.
+      # Правила пароля требуют общего решения.
     LoginRequest:
       type: object
       additionalProperties: false
@@ -567,7 +615,25 @@ components:
         duration_ms: { type: integer, minimum: 1 }
         cover_url: { type: [string, 'null'], format: uri }
         attribution: { $ref: '#/components/schemas/Attribution' }
-      # Вопрос: сверить названия и обязательность полей с общим медианабором.
+      # Поля трека требуют сверки с общим медианабором.
+    AudioUrl:
+      type: object
+      additionalProperties: false
+      required: [url, expires_at, expires_in]
+      properties:
+        url:
+          type: string
+          format: uri-reference
+          description: Relative or absolute URL suitable for an HTML audio src.
+          example: /api/v1/tracks/2f1c0db0-74f8-4fd2-9552-e3679a521f45/audio?token=eyJ...
+        expires_at:
+          type: string
+          format: date-time
+          description: UTC instant after which the URL is rejected.
+        expires_in:
+          type: integer
+          const: 900
+          description: URL lifetime in seconds.
     TrackPage:
       type: object
       additionalProperties: false
@@ -606,7 +672,7 @@ components:
         track_ids:
           type: array
           items: { type: string, format: uuid }
-      # Вопрос: достаточно ли массива track_ids, если дубликаты допустимы?
+      # Формат порядка треков зависит от поддержки дубликатов.
     Playlist:
       type: object
       additionalProperties: false
