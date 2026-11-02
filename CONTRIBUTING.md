@@ -127,7 +127,7 @@ Do not use force push on `main` and do not bypass branch protection rules.
 
 ## 6. Quality standards
 
-- **Language:** use English for source code, identifiers, comments, API schemas, commit messages, and technical documentation. Team discussions may use Russian.
+- **Language:** use English for source code, identifiers, code comments, API schemas, commit messages, and PR titles. Technical documentation, GitHub Issues, PR descriptions, and code reviews may be written in Russian or English. Public-facing documentation, including README.md, should be maintained in English.
 - **Formatting and linting:** follow the formatter/linter configured for each application once initialized (planned: Ruff for Python, ESLint for frontend).
 - **Testing:** cover behavior, failures, authorization boundaries, and regressions. Prefer deterministic tests.
 - **Types:** use Python type hints and TypeScript types where appropriate.
