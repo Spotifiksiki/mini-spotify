@@ -2,7 +2,11 @@ openapi: 3.1.0
 info:
   title: Mini-Spotify Core API
   version: 0.1.0-draft
-  description: Draft of the mandatory Mini-Spotify API.
+  description: >-
+    Draft of the mandatory Mini-Spotify API. Implementations based on FastAPI
+    must install a custom RequestValidationError handler so validation failures
+    use the ApiError schema documented here instead of FastAPI's default detail
+    array.
 servers:
   - url: /api/v1
 security:
@@ -34,8 +38,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/User' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/EmailAlreadyRegistered' }
 
   /auth/login:
     post:
@@ -43,6 +47,12 @@ paths:
       operationId: loginUser
       security: []
       summary: Issue an access token
+      description: >-
+        Authenticates exclusively by email and password. On success, returns an
+        access JWT valid for eight hours and starts a refresh session whose
+        absolute lifetime is at most 14 days. The refresh token is sent only in
+        an HttpOnly cookie and is not part of the JSON response. Clients should
+        refresh the access JWT five minutes before its exp claim.
       requestBody:
         required: true
         content:
@@ -51,11 +61,58 @@ paths:
       responses:
         '200':
           description: Access token
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TokenResponse' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
+        '401': { $ref: '#/components/responses/InvalidCredentials' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshAccessToken
+      security:
+        - refreshCookie: []
+      summary: Rotate the refresh token and issue a new access JWT
+      description: >-
+        Validates the refresh cookie, atomically rotates the refresh token, and
+        returns a new eight-hour access JWT. The previous refresh token becomes
+        invalid immediately and must never be accepted again. Rotation does not
+        extend the refresh session's absolute expiry, which remains at most 14
+        days after the original login. Cookie-authenticated requests require an
+        explicit credentialed CORS allowlist and CSRF protection appropriate to
+        the deployment; wildcard origins are not permitted with credentials.
+      responses:
+        '200':
+          description: New access token and rotated refresh cookie
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/InvalidRefreshSession' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutUser
+      security:
+        - refreshCookie: []
+      summary: Revoke the current refresh session
+      description: >-
+        Revokes the current refresh session and clears its cookie. A revoked
+        refresh token must never be accepted again. OPEN DECISION: immediate
+        revocation of access JWTs issued before logout is not approved; until a
+        revocation mechanism is agreed, an already issued access JWT remains
+        valid until its exp claim.
+      responses:
+        '204':
+          description: Refresh session revoked
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/ClearRefreshCookie' }
+        '401': { $ref: '#/components/responses/InvalidRefreshSession' }
 
   /users/me:
     get:
@@ -93,7 +150,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TrackPage' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /tracks/{trackId}:
@@ -110,6 +167,7 @@ paths:
               schema: { $ref: '#/components/schemas/Track' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /tracks/{trackId}/audio-url:
     post:
@@ -133,6 +191,7 @@ paths:
               schema: { $ref: '#/components/schemas/AudioUrl' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /tracks/{trackId}/audio:
     get:
@@ -184,6 +243,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /playlists:
     get:
@@ -201,6 +261,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PlaylistPage' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     post:
       tags: [Playlists]
       operationId: createPlaylist
@@ -216,7 +277,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Playlist' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /playlists/{playlistId}:
@@ -225,7 +286,7 @@ paths:
       tags: [Playlists]
       operationId: getPlaylist
       summary: Get a public or owned playlist
-      # Код ответа для чужого приватного плейлиста.
+      description: A private playlist owned by another user is reported as not found.
       responses:
         '200':
           description: Playlist with ordered tracks
@@ -233,8 +294,8 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Playlist' }
         '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     patch:
       tags: [Playlists]
       operationId: updatePlaylist
@@ -250,7 +311,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Playlist' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -263,6 +324,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /playlists/{playlistId}/tracks:
     parameters: [ { $ref: '#/components/parameters/PlaylistId' } ]
@@ -281,7 +343,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Playlist' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -302,7 +364,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Playlist' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -340,6 +402,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/TrackPage' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /users/me/favorites/{trackId}:
     parameters: [ { $ref: '#/components/parameters/TrackId' } ]
@@ -352,6 +415,7 @@ paths:
         '204': { description: Track is a favorite }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     delete:
       tags: [Favorites]
       operationId: removeFavorite
@@ -361,6 +425,7 @@ paths:
         '204': { description: Track is not a favorite }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /listening-events:
     post:
@@ -388,7 +453,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ListeningEvent' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
@@ -407,7 +472,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ListeningEventPage' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /recommendations/popular:
@@ -429,7 +494,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TrackPage' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /tracks/{trackId}/similar:
@@ -453,7 +518,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TrackPage' }
-        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
@@ -463,8 +528,22 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Send the access token in the Authorization header.
-      # JWT, срок токена и способ продления пока являются предложением.
+      description: >-
+        Eight-hour access JWT sent as Authorization: Bearer <token>. It is
+        separate from the refresh token and is never read from the refresh
+        cookie.
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+      description: >-
+        Rotating refresh token for one server-side session. The production
+        cookie must be HttpOnly and Secure, scoped to /api/v1/auth, and limited
+        to the remaining absolute session lifetime. SameSite must match the
+        deployment: prefer Lax or Strict for same-site deployments; cross-site
+        use requires SameSite=None with Secure, an explicit credentialed CORS
+        allowlist, Origin validation, and an agreed CSRF defense. The server
+        stores only a cryptographic token digest, never the raw token.
     audioToken:
       type: apiKey
       in: query
@@ -514,18 +593,56 @@ components:
     PrivateAudioCache:
       description: Restricts cached audio bytes to the current user agent.
       schema: { type: string, const: 'private, no-store' }
+    RefreshCookie:
+      description: >-
+        Issued or rotated refresh token. Set-Cookie must include HttpOnly, the
+        deployment's required Secure and SameSite attributes,
+        Path=/api/v1/auth, and an expiry no later than the remaining 14-day
+        absolute session lifetime.
+      schema: { type: string }
+    ClearRefreshCookie:
+      description: >-
+        Clears the refresh cookie using the same name, Path, Secure, and
+        SameSite attributes with an expiry in the past or Max-Age=0.
+      schema: { type: string }
 
   responses:
-    BadRequest:
-      description: Invalid request or query parameters
+    ValidationError:
+      description: >-
+        Request validation failed. FastAPI must map RequestValidationError to
+        this response instead of returning its default detail array.
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: validation_error
+            message: Invalid request data
     Unauthorized:
       description: Missing, invalid, or expired access token
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: unauthorized
+            message: Authentication required
+    InvalidCredentials:
+      description: Invalid email or password
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: unauthorized
+            message: Invalid email or password
+    InvalidRefreshSession:
+      description: Missing, invalid, expired, or revoked refresh token
+      headers:
+        Set-Cookie: { $ref: '#/components/headers/ClearRefreshCookie' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: unauthorized
+            message: Invalid refresh session
     InvalidAudioUrl:
       description: Missing, invalid, expired, or wrong-track audio token
       content:
@@ -539,16 +656,33 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: forbidden
+            message: Access denied
     NotFound:
       description: Resource does not exist
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: not_found
+            message: Resource not found
     Conflict:
       description: Request conflicts with existing state
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: conflict
+            message: Resource already exists
+    EmailAlreadyRegistered:
+      description: Email is already registered
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: conflict
+            message: Email is already registered
 
   schemas:
     ApiError:
@@ -559,39 +693,68 @@ components:
         code:
           type: string
           enum: [validation_error, unauthorized, forbidden, not_found, conflict, range_not_satisfiable, audio_url_invalid_or_expired]
-        message: { type: string }
-      # Поле details и коды истёкшего токена.
+        message:
+          type: string
+          minLength: 1
 
     RegisterRequest:
       type: object
       additionalProperties: false
-      required: [email, password]
+      required: [email, login, password]
       properties:
-        email: { type: string, format: email }
-        password: { type: string, minLength: 8 }
-      # Правила пароля требуют общего решения.
+        email:
+          type: string
+          format: email
+          description: Unique account email used for authentication.
+        login:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Non-unique display nickname; never used for authentication.
+        password:
+          type: string
+          format: password
+          minLength: 8
+          writeOnly: true
     LoginRequest:
       type: object
       additionalProperties: false
       required: [email, password]
       properties:
-        email: { type: string, format: email }
-        password: { type: string }
+        email:
+          type: string
+          format: email
+          description: Account email; login by nickname is not supported.
+        password:
+          type: string
+          format: password
+          writeOnly: true
     TokenResponse:
       type: object
       additionalProperties: false
       required: [access_token, token_type, expires_in]
       properties:
-        access_token: { type: string }
+        access_token:
+          type: string
+          description: Access JWT; distinct from the refresh token stored in the cookie.
         token_type: { type: string, const: bearer }
-        expires_in: { type: integer, minimum: 1, description: Seconds until expiry. }
+        expires_in:
+          type: integer
+          const: 28800
+          description: Access-token lifetime in seconds. Refresh five minutes before expiry.
     User:
       type: object
+      description: Account response. Passwords and password hashes are never exposed.
       additionalProperties: false
-      required: [id, email]
+      required: [id, email, login]
       properties:
         id: { type: string, format: uuid }
         email: { type: string, format: email }
+        login:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Non-unique display nickname.
 
     Attribution:
       type: object
