@@ -1,0 +1,157 @@
+:root {
+  color-scheme: dark;
+  --bg: #121212;
+  --surface: #1c1c1c;
+  --surface-2: #262626;
+  --text: #f2f2f2;
+  --muted: #a0a0a0;
+  --accent: #1db954;
+  --accent-contrast: #04210f;
+  --danger: #ff6b6b;
+  --radius: 10px;
+  --gap: 16px;
+  --player-height: 72px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1 {
+  margin: 0 0 var(--gap);
+  font-size: 1.75rem;
+}
+
+a {
+  color: inherit;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.notice {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr var(--player-height);
+}
+
+.layout__content {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 24px var(--gap);
+}
+
+.layout__player {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gap);
+  background: var(--surface);
+  border-top: 1px solid var(--surface-2);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 12px var(--gap);
+  background: var(--surface);
+  border-bottom: 1px solid var(--surface-2);
+}
+
+.navbar__brand {
+  font-weight: 700;
+  font-size: 1.15rem;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-link {
+  padding: 6px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.nav-link:hover,
+.nav-link--active {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.button {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--surface-2);
+}
+
+.button:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.track-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
