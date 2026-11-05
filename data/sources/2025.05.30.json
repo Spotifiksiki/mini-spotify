@@ -1,0 +1,150 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn721601.ca.archive.org",
+        "dir": "/0/items/2025.05.30"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn721601.ca.archive.org",
+        "dir": "/0/items/2025.05.30"
+      }
+    ]
+  },
+  "created": 1793884730,
+  "d1": "ia600707.us.archive.org",
+  "d2": "ia800707.us.archive.org",
+  "dir": "/20/items/2025.05.30",
+  "files": [
+    {
+      "name": "2025.05.30 - метод тёрки.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2025.05.30 - метод тёрки.mp3",
+      "mtime": "1748613206",
+      "size": "75168",
+      "md5": "0daba68bf6de3d673c49339f6eeb9e66",
+      "crc32": "ca114689",
+      "sha1": "7294277b584a6f67c1fc1a4629cd682d6c297ae0"
+    },
+    {
+      "name": "2025.05.30 - метод тёрки.mp3",
+      "source": "original",
+      "mtime": "1748613103",
+      "size": "15355531",
+      "md5": "fe86f906f49663a317a16e37f095ff1f",
+      "crc32": "87ff0ad6",
+      "sha1": "e899fd65b2794918edfa54440652ae61f1836261",
+      "format": "VBR MP3",
+      "length": "383.76",
+      "title": "метод тёрки",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai"
+    },
+    {
+      "name": "2025.05.30 - метод тёрки.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2025.05.30 - метод тёрки.mp3",
+      "mtime": "1748613159",
+      "size": "34680",
+      "md5": "25674feee55995c820101777aafe75c2",
+      "crc32": "f23cecec",
+      "sha1": "a5c91d9e5f61981a8b38d6024cccb98dd0655a7e"
+    },
+    {
+      "name": "2025.05.30 - метод тёрки_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2025.05.30 - метод тёрки.mp3",
+      "mtime": "1748613186",
+      "size": "298766",
+      "md5": "3c50eb5c02bf6e95a29494718f7e9a63",
+      "crc32": "a9a4908f",
+      "sha1": "cbde6935bece31f0a2295d761ad29b5065484f0d"
+    },
+    {
+      "name": "2025.05.30_archive.torrent",
+      "source": "metadata",
+      "btih": "d2750bff49f1b8bfd0c7dd72517cb9900a11502b",
+      "mtime": "1748613238",
+      "size": "3014",
+      "md5": "e3fc351c4ab5461425e4ba1985476324",
+      "crc32": "e4d24c1a",
+      "sha1": "dc34ec1bdcd82fc07a93c6fc74d6fa52daeb6202",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "2025.05.30_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "03c2dee4db23dae1d516e85cbb1ece81",
+      "summation": "md5"
+    },
+    {
+      "name": "2025.05.30_meta.sqlite",
+      "source": "original",
+      "mtime": "1748613131",
+      "size": "20480",
+      "md5": "b3d764e39efbd74e2bb98caed396ec12",
+      "crc32": "4af5c827",
+      "sha1": "28f3e3cf495d74933ffa8a1baa2ba0e54046499b",
+      "format": "Metadata"
+    },
+    {
+      "name": "2025.05.30_meta.xml",
+      "source": "original",
+      "mtime": "1748613229",
+      "size": "787",
+      "md5": "0ee50abe2a8f9b943ee9b6a31d54fde9",
+      "crc32": "afe374dc",
+      "sha1": "feabf30b7512da94f9ab83cd8f5619d59c552819",
+      "format": "Metadata"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1748613238",
+      "size": "3184",
+      "md5": "814b53b62eb2f05fc6cc50ae5e095ae1",
+      "crc32": "c19fb41b",
+      "sha1": "6b50aaa4cccf1a5c15fca73c3787970202ba1a24",
+      "format": "Item Tile"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1748613238,
+  "item_size": 15791610,
+  "metadata": {
+    "identifier": "2025.05.30",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2025-05-30",
+    "description": "Из «Карманного атласа женщин».",
+    "language": "rus",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "synth",
+      "spoken word"
+    ],
+    "title": "метод тёрки",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2025-05-30 13:51:58",
+    "addeddate": "2025-05-30 13:51:58"
+  },
+  "server": "ia800707.us.archive.org",
+  "uniq": 513450114,
+  "workable_servers": [
+    "ia800707.us.archive.org",
+    "ia600707.us.archive.org"
+  ]
+}

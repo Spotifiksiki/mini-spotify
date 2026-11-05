@@ -1,0 +1,575 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn710003.ca.archive.org",
+        "dir": "/0/items/AIOT_YesAnd"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn710003.ca.archive.org",
+        "dir": "/0/items/AIOT_YesAnd"
+      }
+    ]
+  },
+  "created": 1793878943,
+  "d1": "dn801207.us.archive.org",
+  "dir": "/0/items/AIOT_YesAnd",
+  "files": [
+    {
+      "name": "01_In For Arp.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "01_In For Arp.mp3",
+      "mtime": "1693599600",
+      "size": "48896",
+      "md5": "d76823f51fc61d5663cf3df8e70d85bc",
+      "crc32": "1ac8b44a",
+      "sha1": "39655ec75116025dbc52ff7fb1b4fb080a33db53"
+    },
+    {
+      "name": "01_In For Arp.mp3",
+      "source": "original",
+      "mtime": "1693597877",
+      "size": "5405872",
+      "md5": "66a08c69e194a553c82e8609826a203f",
+      "crc32": "550641af",
+      "sha1": "f414a6d95ef1e48ce1d343d77f2415444c4882c2",
+      "format": "VBR MP3",
+      "length": "270.08",
+      "title": "In for Arp",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "1",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:d8dd566d-43a7-458f-b12d-67bc0f2900e9"
+    },
+    {
+      "name": "01_In For Arp.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "01_In For Arp.mp3",
+      "mtime": "1693598475",
+      "size": "40208",
+      "md5": "cc4e9d93f573bf9add6110aefb792ac6",
+      "crc32": "e8fc0772",
+      "sha1": "579eaca94d9d18cd4c590e7e498a358d2701ea98"
+    },
+    {
+      "name": "01_In For Arp_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "01_In For Arp.mp3",
+      "mtime": "1693598625",
+      "size": "307358",
+      "md5": "797f742a9d8dae8859d2f8b133813523",
+      "crc32": "24e4923e",
+      "sha1": "032ac197e07de73e8cff8c7fd8735694c3045a38"
+    },
+    {
+      "name": "02_Repurposed Toy.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "02_Repurposed Toy.mp3",
+      "mtime": "1693599323",
+      "size": "42624",
+      "md5": "1136cb07cef625f116aa5ff5888b37e6",
+      "crc32": "d6569932",
+      "sha1": "1cb05c7fadeb12a3a575e0a6718c3b56a93b4b6a"
+    },
+    {
+      "name": "02_Repurposed Toy.mp3",
+      "source": "original",
+      "mtime": "1693597892",
+      "size": "5130541",
+      "md5": "b7faf07b2e6df7c27b3d8b55f9aab1b7",
+      "crc32": "4c2d1638",
+      "sha1": "cc6a283dc86291393789635b5a368efb92334119",
+      "format": "VBR MP3",
+      "length": "256.31",
+      "title": "Repurposed Toy",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "2",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:e3b00331-19c5-4106-835d-a66987632fba"
+    },
+    {
+      "name": "02_Repurposed Toy.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "02_Repurposed Toy.mp3",
+      "mtime": "1693598218",
+      "size": "36263",
+      "md5": "8c593e730c3a579e9fa7966497a86296",
+      "crc32": "088c2881",
+      "sha1": "86951ceb5e201edea4244569d4c765b0335f4be6"
+    },
+    {
+      "name": "02_Repurposed Toy_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "02_Repurposed Toy.mp3",
+      "mtime": "1693598808",
+      "size": "281993",
+      "md5": "60585995d2140d44270b1c4f48a2a531",
+      "crc32": "6a49cfbb",
+      "sha1": "1eb636bfb2bad76d562061d70e239dec67d8751e"
+    },
+    {
+      "name": "03_VoCode.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "03_VoCode.mp3",
+      "mtime": "1693599366",
+      "size": "34864",
+      "md5": "5f6f475f1b81522cbd5bb4c04dba1188",
+      "crc32": "1ff22397",
+      "sha1": "14f10782f29febe11ddcf810603b52c771f4ae3b"
+    },
+    {
+      "name": "03_VoCode.mp3",
+      "source": "original",
+      "mtime": "1693597895",
+      "size": "3144816",
+      "md5": "1a1d6cbcc27a1a0ddb3e2a8b03c66ae6",
+      "crc32": "14b02d88",
+      "sha1": "4d6feeb162e05924d69164bbb88d7378db5655b6",
+      "format": "VBR MP3",
+      "length": "196.28",
+      "title": "VoCode",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "3",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:79b643e9-c727-40fe-b4b2-afd6cae7b05b"
+    },
+    {
+      "name": "03_VoCode.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "03_VoCode.mp3",
+      "mtime": "1693598095",
+      "size": "39655",
+      "md5": "fcee480d13fa41f6f81c7993cd4363da",
+      "crc32": "b2a46f61",
+      "sha1": "915e5d2417b41d5a78f6504da2d6d07127b0ba93"
+    },
+    {
+      "name": "03_VoCode_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "03_VoCode.mp3",
+      "mtime": "1693598763",
+      "size": "299114",
+      "md5": "4fe8df7ff189daa45554d8391d1bace8",
+      "crc32": "0abac15c",
+      "sha1": "fd5f9644b3385e2a2ed75a0aacb5b04973916772"
+    },
+    {
+      "name": "04_Groover.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "04_Groover.mp3",
+      "mtime": "1693599438",
+      "size": "20112",
+      "md5": "7e9368cbb4cf425bbc8341539ef03d7a",
+      "crc32": "c1609ea0",
+      "sha1": "abde7a36ed6d788b7ecc8ce27b3ac31a2647c3e8"
+    },
+    {
+      "name": "04_Groover.mp3",
+      "source": "original",
+      "mtime": "1693597900",
+      "size": "1671929",
+      "md5": "8b0bfeacdeea0b33dd0d733b3023066f",
+      "crc32": "2cfdcea6",
+      "sha1": "86fe20dcd50265b25f00979723b23bcce771ebd4",
+      "format": "VBR MP3",
+      "length": "104.23",
+      "title": "Groover",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "4",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:36957056-2b66-401a-9a87-b627de439302"
+    },
+    {
+      "name": "04_Groover.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "04_Groover.mp3",
+      "mtime": "1693598165",
+      "size": "40712",
+      "md5": "6dd30313cbd8b2f9370da528ca00eeb0",
+      "crc32": "d4cbc091",
+      "sha1": "7b13d3b6c42810415f36f27a827acdb76280c8ed"
+    },
+    {
+      "name": "04_Groover_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "04_Groover.mp3",
+      "mtime": "1693598943",
+      "size": "321169",
+      "md5": "8ff05fbd3f2a6630678ffea030ff0fe5",
+      "crc32": "21f906c9",
+      "sha1": "5640596f5ee88ffc06e71fffd7b4dff51c003a36"
+    },
+    {
+      "name": "05_Steps Over the Line.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "05_Steps Over the Line.mp3",
+      "mtime": "1693599405",
+      "size": "79248",
+      "md5": "d8e1a3d168cd279d9dfef953a4a5b0d2",
+      "crc32": "84623f5e",
+      "sha1": "6a0e4f1c1c1b09dc55dd3ec2f2f6b503efd7fb4a"
+    },
+    {
+      "name": "05_Steps Over the Line.mp3",
+      "source": "original",
+      "mtime": "1693597904",
+      "size": "4805786",
+      "md5": "416f0ac4b518c2cccff4c86b4f97e25a",
+      "crc32": "19af25ca",
+      "sha1": "290b6d38eac1ced419108bb69b5a6ed491cf5e48",
+      "format": "VBR MP3",
+      "length": "300.09",
+      "title": "Steps Over the Line",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "5",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:5b2cf17a-b410-4957-93c2-12c0cdae2506"
+    },
+    {
+      "name": "05_Steps Over the Line.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "05_Steps Over the Line.mp3",
+      "mtime": "1693598531",
+      "size": "25765",
+      "md5": "d5bfd5daba2a27daa2c845a4ad212016",
+      "crc32": "3c21449c",
+      "sha1": "55a8c3e0668382d40d29ee1142cc8047b41c7bef"
+    },
+    {
+      "name": "05_Steps Over the Line_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "05_Steps Over the Line.mp3",
+      "mtime": "1693598993",
+      "size": "301384",
+      "md5": "756e73593089ded55e0ac8cad34899df",
+      "crc32": "dd07012a",
+      "sha1": "e8c414ccc71d6a19726be8a1359dbb63a97785f3"
+    },
+    {
+      "name": "06_Bend, Don't Break.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "06_Bend, Don't Break.mp3",
+      "mtime": "1693599472",
+      "size": "33992",
+      "md5": "e95e40efbfe75fab5231b4345cb121bf",
+      "crc32": "132aed18",
+      "sha1": "e9e9166819669789b2528f7923f78e80091f5bbb"
+    },
+    {
+      "name": "06_Bend, Don't Break.mp3",
+      "source": "original",
+      "mtime": "1693597911",
+      "size": "3023191",
+      "md5": "b703c2d0009e5e8fa4b3448182fb0169",
+      "crc32": "eb59e045",
+      "sha1": "254f2ce479908848d436cfdf9e3c4ff512897daa",
+      "format": "VBR MP3",
+      "length": "188.68",
+      "title": "Bend, Don't Break",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "6",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:675e1c91-dff3-49b2-8939-56fc1a654042"
+    },
+    {
+      "name": "06_Bend, Don't Break.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "06_Bend, Don't Break.mp3",
+      "mtime": "1693598422",
+      "size": "39700",
+      "md5": "319125c477fddd4ef53eedc8908dac4b",
+      "crc32": "3f928193",
+      "sha1": "76fdca949226bb7de4d3cf470efbf8f615ecc935"
+    },
+    {
+      "name": "06_Bend, Don't Break_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "06_Bend, Don't Break.mp3",
+      "mtime": "1693598682",
+      "size": "302204",
+      "md5": "8fb93fc9bda3a0dbe72b9a9e14c44d1d",
+      "crc32": "ddd39ac1",
+      "sha1": "35f795f9fec396040455b8dbb849b6ac23953371"
+    },
+    {
+      "name": "07_Fixed Patterns and Shapes.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "07_Fixed Patterns and Shapes.mp3",
+      "mtime": "1693599498",
+      "size": "32640",
+      "md5": "67e3f543c0bc5118005b8bb57a9bf628",
+      "crc32": "56a4eb63",
+      "sha1": "468fa88e2fd68d59cbc53fdbd943d4c282e1d9ec"
+    },
+    {
+      "name": "07_Fixed Patterns and Shapes.mp3",
+      "source": "original",
+      "mtime": "1693597912",
+      "size": "2368249",
+      "md5": "56a7c3da5703c148fd1e11382bc203de",
+      "crc32": "7d3c0092",
+      "sha1": "3716bd7a430a52d98fd645b7b10dd88f5f41778f",
+      "format": "VBR MP3",
+      "length": "147.75",
+      "title": "Fixed Patterns and Shapes",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "7",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:2325d7de-549f-4148-b25f-1b6803dcdf92"
+    },
+    {
+      "name": "07_Fixed Patterns and Shapes.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "07_Fixed Patterns and Shapes.mp3",
+      "mtime": "1693598350",
+      "size": "41895",
+      "md5": "0b6020b14331d37e53cbdefb82d7973b",
+      "crc32": "27d2782c",
+      "sha1": "b9267980ea1d227d2e973b80e7c7b675c6e9ec57"
+    },
+    {
+      "name": "07_Fixed Patterns and Shapes_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "07_Fixed Patterns and Shapes.mp3",
+      "mtime": "1693598724",
+      "size": "297809",
+      "md5": "a5753d2fe63a63d89db5aff25ef01faf",
+      "crc32": "85f8dc59",
+      "sha1": "70eebcd39f96551ec77db8b0f7af8e02f4d4e48a"
+    },
+    {
+      "name": "08_Looper.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "08_Looper.mp3",
+      "mtime": "1693599529",
+      "size": "62280",
+      "md5": "e5ed3bf259bf03032f71d578a16fa4a1",
+      "crc32": "f7f5f0b9",
+      "sha1": "2ee57bb1995731b92e5301992e50f6556b9be656"
+    },
+    {
+      "name": "08_Looper.mp3",
+      "source": "original",
+      "mtime": "1693597917",
+      "size": "3991184",
+      "md5": "06bb798fd26ea8329d73cac60829fe0e",
+      "crc32": "bb33827d",
+      "sha1": "57049f60c55742b06bdfc6fd49827ce998625160",
+      "format": "VBR MP3",
+      "length": "249.18",
+      "title": "Looper",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "8",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:f2923412-80f4-4523-a303-c2847a97ac6e"
+    },
+    {
+      "name": "08_Looper.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "08_Looper.mp3",
+      "mtime": "1693598282",
+      "size": "33204",
+      "md5": "ce75f095d81ef264b875d57becc87ed3",
+      "crc32": "b0b116b5",
+      "sha1": "999619a97b9bf4a1787554ce12092a84d6de9321"
+    },
+    {
+      "name": "08_Looper_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "08_Looper.mp3",
+      "mtime": "1693598859",
+      "size": "295861",
+      "md5": "07babc39ff3a9699a6202dc2631a404a",
+      "crc32": "27f69f7a",
+      "sha1": "08cd7226bf31c1a49425c3dcfa9f732b8d33b0a7"
+    },
+    {
+      "name": "09_Two Storms at Night.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "09_Two Storms at Night.mp3",
+      "mtime": "1693599570",
+      "size": "113376",
+      "md5": "facaedb0be83927965639c5b9d2cc618",
+      "crc32": "069adb90",
+      "sha1": "ac8a50b4cf54ae9f95976918f9073040b8222ea9"
+    },
+    {
+      "name": "09_Two Storms at Night.mp3",
+      "source": "original",
+      "mtime": "1693597924",
+      "size": "8518623",
+      "md5": "9c3c88af92f595f62c0dd0e4538c892e",
+      "crc32": "a5b03ffd",
+      "sha1": "fe4f6e9f07e90d333781ecfc7543de31eb5a93a7",
+      "format": "VBR MP3",
+      "length": "425.72",
+      "title": "Two Storms at Night",
+      "creator": "Advances in Obsolete Technology",
+      "album": "Yes, And...",
+      "track": "9",
+      "artist": "Advances in Obsolete Technology",
+      "external-identifier": "urn:acoustid:a6e56b03-223a-4af8-a068-e14195453327"
+    },
+    {
+      "name": "09_Two Storms at Night.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "09_Two Storms at Night.mp3",
+      "mtime": "1693598580",
+      "size": "35640",
+      "md5": "9cb5a7f3a3aa55e31f42e6de0ae4eafd",
+      "crc32": "ed9cd3ce",
+      "sha1": "76bd5780e9a32bcf661433bf569ff4732bf67a1d"
+    },
+    {
+      "name": "09_Two Storms at Night_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "09_Two Storms at Night.mp3",
+      "mtime": "1693598908",
+      "size": "308562",
+      "md5": "4a5475da9eae07fde928f40de936d91a",
+      "crc32": "76f6d523",
+      "sha1": "beb58c797b8231baf905ddd668b016e949147c58"
+    },
+    {
+      "name": "AIOT_YesAnd_archive.torrent",
+      "source": "metadata",
+      "btih": "62894b93896332cade6165c2e01b4d241539290b",
+      "mtime": "1693599686",
+      "size": "9872",
+      "md5": "61c87ca28501f0777d252d183f00f5d2",
+      "crc32": "bbc0ab0e",
+      "sha1": "51a0c026e517c3d46003ae59d012b0a5dec9ca10",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "AIOT_YesAnd_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "ed8e185039ddebd18de9ac6b6d1b7cf6",
+      "summation": "md5"
+    },
+    {
+      "name": "AIOT_YesAnd_meta.sqlite",
+      "source": "original",
+      "mtime": "1693597933",
+      "size": "61440",
+      "md5": "460cd51267be243a7e0ceb363d671e65",
+      "crc32": "ff44c734",
+      "sha1": "4472dfd6066f9c7621e114dbf3dddd07a7cad8c5",
+      "format": "Metadata"
+    },
+    {
+      "name": "AIOT_YesAnd_meta.xml",
+      "source": "original",
+      "mtime": "1693599678",
+      "size": "1121",
+      "md5": "70e25bee3027d431521324a59f3dd7f3",
+      "crc32": "a41b0963",
+      "sha1": "e7de04fd302c2b2835c707be8530fb34b1a9b2e9",
+      "format": "Metadata"
+    },
+    {
+      "name": "AOIT_Yes And _Cover.jpg",
+      "source": "original",
+      "mtime": "1693597926",
+      "size": "905565",
+      "md5": "51f83e5fa6279182de75919cb2549453",
+      "crc32": "114f43f5",
+      "sha1": "3390de78c7ff8f43e2777f4ef42655fbfb4882bd",
+      "format": "Book Cover",
+      "rotation": "0"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1693597943",
+      "size": "11324",
+      "md5": "39fcb151f0e4e0be2815e5b0a1d15509",
+      "crc32": "1d46aa31",
+      "sha1": "0598074956a67237906aa25a1efc402c486b474d",
+      "format": "Item Tile",
+      "rotation": "0"
+    }
+  ],
+  "files_count": 42,
+  "item_last_updated": 1693599686,
+  "item_size": 42566041,
+  "metadata": {
+    "identifier": "AIOT_YesAnd",
+    "mediatype": "audio",
+    "collection": [
+      "believe-in-billy-records",
+      "netlabels"
+    ],
+    "creator": "Advances in Obsolete Technology",
+    "date": "2023-09-01",
+    "description": "Advances in Obsolete Technology returns with \"Yes, And...\", a collection of live improvised, experimental electronic jams.  Ranging from ambient to techno, shoegaze to distorted soundscapes, \"Yes, And...\" is both a throwback to early analog/DIY electronic records and forward looking in its attempts to push the limits of limited tech.",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "electronic",
+      "experimental",
+      "shoegaze",
+      "soundscape",
+      "ambient"
+    ],
+    "title": "Yes, And...",
+    "uploader": "geopainter@hotmail.com",
+    "publicdate": "2023-09-01 19:51:32",
+    "addeddate": "2023-09-01 19:51:32"
+  },
+  "server": "dn801207.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn801207": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5508726501"
+        },
+        "sys_last_changed": "2026-07-21 07:36:25.768555"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 501660537,
+  "workable_servers": [
+    "dn801207.us.archive.org"
+  ]
+}

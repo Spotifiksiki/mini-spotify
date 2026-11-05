@@ -1,0 +1,470 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn710001.ca.archive.org",
+        "dir": "/0/items/MARAV981D"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn710001.ca.archive.org",
+        "dir": "/0/items/MARAV981D"
+      }
+    ]
+  },
+  "created": 1793884888,
+  "d1": "dn801204.us.archive.org",
+  "dir": "/0/items/MARAV981D",
+  "files": [
+    {
+      "name": "01 Front Cover 1.JPG",
+      "source": "original",
+      "mtime": "1650387697",
+      "size": "338785",
+      "md5": "805204ef415314d9579f292813568ae9",
+      "crc32": "9262864a",
+      "sha1": "d80bfe54cf3ed946ba5b962ac62459367568dc0d",
+      "format": "Item Image",
+      "rotation": "0",
+      "title": "The Front Cover"
+    },
+    {
+      "name": "01 Front Cover 1_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "01 Front Cover 1.JPG",
+      "mtime": "1650414872",
+      "size": "27438",
+      "md5": "a539f2f45f89f5cdbae9cc990b5432b3",
+      "crc32": "e6992921",
+      "sha1": "31607145ddc11a7e8de27e9aa0808167a615352f"
+    },
+    {
+      "name": "01 Track 1.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "01 Track 1.mp3",
+      "mtime": "1650569409",
+      "size": "32136",
+      "md5": "3178080163a3fd2744a960efef0f3dc8",
+      "crc32": "25133866",
+      "sha1": "c26ad625f7efb806a56cfb3ac99cb16a9fdae5b0",
+      "private": "true"
+    },
+    {
+      "name": "01 Track 1.mp3",
+      "source": "original",
+      "mtime": "1650568778",
+      "size": "4630029",
+      "md5": "75214664f65147049be96c0f0d1b6463",
+      "crc32": "506d1dbf",
+      "sha1": "c8206de66f8067ce9687ab451dbf2eb5e0b3f400",
+      "format": "VBR MP3",
+      "length": "115.7",
+      "title": "Track 1",
+      "creator": "Mauve Abdab",
+      "album": "Do not Bite the Hand that Feeds You",
+      "track": "1",
+      "artist": "Mauve Abdab",
+      "genre": "Electronic rock",
+      "comment": "(Comments) 1/4",
+      "external-identifier": "urn:acoustid:e221ff8c-c6c3-4c46-b586-3f82780ea928"
+    },
+    {
+      "name": "01 Track 1.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "01 Track 1.mp3",
+      "mtime": "1650568982",
+      "size": "32362",
+      "md5": "1e09ce04c3c0b97a7d371f112d0e58e7",
+      "crc32": "f2ee261b",
+      "sha1": "5458ebd0ce14269a6af89d2f616a44e4864ec894"
+    },
+    {
+      "name": "01 Track 1_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "01 Track 1.mp3",
+      "mtime": "1650569164",
+      "size": "292911",
+      "md5": "20c5e9881cac1bebe464b0a908785523",
+      "crc32": "0ea60b3d",
+      "sha1": "793ec72ac627ce72cec83e1668dcea05b49e8aff",
+      "private": "true"
+    },
+    {
+      "name": "02 Cassette Tape.JPG",
+      "source": "original",
+      "mtime": "1650372856",
+      "size": "119799",
+      "md5": "972884a72940221b9c33198467fda698",
+      "crc32": "35bac74e",
+      "sha1": "8a72d0c883d9d5e8443d44c03e3fc00f47425778",
+      "format": "JPEG",
+      "rotation": "0",
+      "title": "The Cassette Tape"
+    },
+    {
+      "name": "02 Cassette Tape_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "02 Cassette Tape.JPG",
+      "mtime": "1650414880",
+      "size": "21970",
+      "md5": "e8bd12ee57a62413aadb2e80e1ecad99",
+      "crc32": "79fd7111",
+      "sha1": "0aac6fac89ffa85e7050f82a6f645952fe40ba8b"
+    },
+    {
+      "name": "02 Track 2.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "02 Track 2.mp3",
+      "mtime": "1650569432",
+      "size": "12168",
+      "md5": "b1ce8524e272a0a83167d2b0b6aaeed7",
+      "crc32": "e17136ae",
+      "sha1": "6824d9a98c045ea7743256374697fc870138fe88",
+      "private": "true"
+    },
+    {
+      "name": "02 Track 2.mp3",
+      "source": "original",
+      "mtime": "1650568780",
+      "size": "2886094",
+      "md5": "5dfbc5bbd6b56c5ceb711f8e18208907",
+      "crc32": "d45fa28a",
+      "sha1": "9791b3985b6c0f4483ad0daf86be9ddd658595c6",
+      "format": "VBR MP3",
+      "length": "72.1",
+      "title": "Track 2",
+      "creator": "Mauve Abdab",
+      "album": "Do not Bite the Hand that Feeds You",
+      "track": "2",
+      "artist": "Mauve Abdab",
+      "genre": "Electronic rock",
+      "comment": "(Comments) 2/4",
+      "external-identifier": "urn:acoustid:ecd0a007-6abd-46c7-a5a9-45a7f0b4db6f"
+    },
+    {
+      "name": "02 Track 2.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "02 Track 2.mp3",
+      "mtime": "1650569013",
+      "size": "25619",
+      "md5": "3030456ada997c58aed965b91060bc6e",
+      "crc32": "61a0813c",
+      "sha1": "6eb0ff3748f3d91b6f86eeb031bd2751772f0b1f"
+    },
+    {
+      "name": "02 Track 2_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "02 Track 2.mp3",
+      "mtime": "1650569281",
+      "size": "303591",
+      "md5": "f02f8d53d898ffdfe465b901874fe95d",
+      "crc32": "3a015e9f",
+      "sha1": "2bef75b5c0c3b84c76acba187025d72d7c6ef8bf",
+      "private": "true"
+    },
+    {
+      "name": "03 Track 3.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "03 Track 3.mp3",
+      "mtime": "1650569476",
+      "size": "78600",
+      "md5": "52115412b137ef578300cce397115f9e",
+      "crc32": "2d5338fb",
+      "sha1": "a72fe7f1d6f9ea8c9390f6882499bc9463c021b9",
+      "private": "true"
+    },
+    {
+      "name": "03 Track 3.mp3",
+      "source": "original",
+      "mtime": "1650568786",
+      "size": "20588755",
+      "md5": "717e0912a5f108987721f683f1125ff4",
+      "crc32": "5f5ea668",
+      "sha1": "79ebf140fc31e602b39c216cecb58284c94d9958",
+      "format": "VBR MP3",
+      "length": "514.66",
+      "title": "Track 3",
+      "creator": "Mauve Abdab",
+      "album": "Do not Bite the Hand that Feeds You",
+      "track": "3",
+      "artist": "Mauve Abdab",
+      "genre": "Electronic rock",
+      "comment": "(Comments) 3/4",
+      "external-identifier": "urn:acoustid:13618c53-cff1-4a58-8532-2f1e6351d666"
+    },
+    {
+      "name": "03 Track 3.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "03 Track 3.mp3",
+      "mtime": "1650569047",
+      "size": "42306",
+      "md5": "1c55a4c04c5263dc31d3b69a702d7932",
+      "crc32": "2dde47df",
+      "sha1": "96394592e10a033daad96491ae77c33b5708c5db"
+    },
+    {
+      "name": "03 Track 3_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "03 Track 3.mp3",
+      "mtime": "1650569308",
+      "size": "315839",
+      "md5": "02e723cef3f7c0a4a40be16715c6a824",
+      "crc32": "e713f4f6",
+      "sha1": "a30259a8c2ef3bed33ffbb65c2b2f77fd6b350e7",
+      "private": "true"
+    },
+    {
+      "name": "04 Coffee House.JPG",
+      "source": "original",
+      "mtime": "1650372857",
+      "size": "73274",
+      "md5": "bb0915b7a2cbff4a7ffb3ff1a8aff840",
+      "crc32": "5f1dcc1c",
+      "sha1": "02a28c055702e155d71faddacc2e5e1b53687513",
+      "format": "JPEG",
+      "rotation": "0",
+      "title": "Joseph Kusy at the Coffee House"
+    },
+    {
+      "name": "04 Coffee House_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "04 Coffee House.JPG",
+      "mtime": "1650414887",
+      "size": "23651",
+      "md5": "32be65cb64a34af572aa2953ba78fb0d",
+      "crc32": "dbeeaad0",
+      "sha1": "def07a8e53eac965b125415e01a8fe54e02ade6e"
+    },
+    {
+      "name": "04 Track 4.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "04 Track 4.mp3",
+      "mtime": "1650569512",
+      "size": "31112",
+      "md5": "a83e164bd77a1ca4321d599534167dee",
+      "crc32": "b66aa115",
+      "sha1": "6f6a734954b2101083907d7381284a0c9818ccae",
+      "private": "true"
+    },
+    {
+      "name": "04 Track 4.mp3",
+      "source": "original",
+      "mtime": "1650568790",
+      "size": "5865098",
+      "md5": "61ac2798920bce0d968a612defad80b1",
+      "crc32": "9e1fae6a",
+      "sha1": "f3ede41d797137afac7be75657d0aec3961d9c83",
+      "format": "VBR MP3",
+      "length": "146.57",
+      "title": "Track 4",
+      "creator": "Mauve Abdab",
+      "album": "Do not Bite the Hand that Feeds You",
+      "track": "4",
+      "artist": "Mauve Abdab",
+      "genre": "Electronic rock",
+      "comment": "(Comments) 4/4",
+      "external-identifier": "urn:acoustid:24d90cf9-743a-4fb8-87f3-cef2a7780bd2"
+    },
+    {
+      "name": "04 Track 4.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "04 Track 4.mp3",
+      "mtime": "1650569087",
+      "size": "34699",
+      "md5": "6f3e3f1cde6aa430b9ce0cbd56c458cc",
+      "crc32": "f76049a0",
+      "sha1": "3fe5e17fab8565091b8285ac3b4694188bf08afb"
+    },
+    {
+      "name": "04 Track 4_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "04 Track 4.mp3",
+      "mtime": "1650569328",
+      "size": "287428",
+      "md5": "4a6b692d2776cb339edb58f0f5b17ead",
+      "crc32": "b1b21e88",
+      "sha1": "2cd5e28f746fd19695318430fd777b6b9024417c",
+      "private": "true"
+    },
+    {
+      "name": "05 Coffee House.JPG",
+      "source": "original",
+      "mtime": "1650372859",
+      "size": "74105",
+      "md5": "590a1a60cc0eb0e5b6f5366e6152dbed",
+      "crc32": "fb96fb76",
+      "sha1": "046911c83ffef58f93016f21d10d54e7ed1a47a4",
+      "format": "JPEG",
+      "rotation": "0",
+      "title": "Chris Reith, Chris Lee, Charles LaPlaca, and Joseph Kusy"
+    },
+    {
+      "name": "05 Coffee House_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "05 Coffee House.JPG",
+      "mtime": "1650414894",
+      "size": "20809",
+      "md5": "cb89fe2e62383a8046b27319f789ace9",
+      "crc32": "40258bc8",
+      "sha1": "a807bb6c9a05dd270faa65b3508a74b27357dd7b"
+    },
+    {
+      "name": "MARAV981D_archive.torrent",
+      "source": "metadata",
+      "btih": "9ab7ec49c301ba2810a4e47fe81ba9a908f90a53",
+      "mtime": "1742343672",
+      "size": "7333",
+      "md5": "b27314bc711e22d32da6d431e41aa557",
+      "crc32": "0e0ba82e",
+      "sha1": "7ec90c45ea5d02bfc57754fef869c0d72a0c9fbc",
+      "format": "Archive BitTorrent",
+      "private": "true"
+    },
+    {
+      "name": "MARAV981D_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "d3f18d6d8979a6c89aa6f956cd943dd6",
+      "summation": "md5",
+      "title": "The Files' Meta data"
+    },
+    {
+      "name": "MARAV981D_meta.sqlite",
+      "source": "original",
+      "mtime": "1738131215",
+      "size": "90112",
+      "md5": "b9ac98b138410374714a466d02555cfb",
+      "crc32": "0ecda253",
+      "sha1": "31087fa60174232781f486ccb5b459be152573d9",
+      "format": "Metadata",
+      "title": "The Item's SQLite data"
+    },
+    {
+      "name": "MARAV981D_meta.xml",
+      "source": "original",
+      "mtime": "1747241811",
+      "size": "4638",
+      "md5": "d6f1c73b35723ce48e6a333c3dd24502",
+      "crc32": "c7f13d77",
+      "sha1": "0243a0df782c4b9ef8c1aa072fe3ae2e7683e781",
+      "format": "Metadata",
+      "title": "The Item's Meta data"
+    },
+    {
+      "name": "Song List.txt",
+      "source": "original",
+      "mtime": "1738131207",
+      "size": "701",
+      "md5": "93ab6f304d6d1b63879e5d3213155835",
+      "crc32": "2a53b6c3",
+      "sha1": "b8fbabce73bda53c59002674063f70b63ec90595",
+      "format": "Text",
+      "title": "Song List"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1650393322",
+      "size": "12864",
+      "md5": "db0305ef20e9f762b76e13a9c83b1a20",
+      "crc32": "35e4b242",
+      "sha1": "cf91a8934a21e3f5e969b3e0636007e7431e6580",
+      "format": "Item Tile",
+      "rotation": "0",
+      "title": "The Front Cover thumb"
+    }
+  ],
+  "files_count": 30,
+  "item_last_updated": 1747241812,
+  "item_size": 36274226,
+  "metadata": {
+    "identifier": "MARAV981D",
+    "mediatype": "audio",
+    "album": "Do not Bite the Hand that Feeds You",
+    "artist": "Mauve Abdab",
+    "catalog": "MARAV981D",
+    "city": "Wall Township",
+    "collection": [
+      "netlabel-Maravines",
+      "netlabels",
+      "stream_only"
+    ],
+    "collection-catalog-number": "81",
+    "country": "The United States of America",
+    "creator": "Mauve Abdab",
+    "date": "2003-06-23",
+    "description": "In the Winter of 2002, the lead singer of the post rock band Valandora, Joseph Kusy, the bassist Charles LaPlaca, and the guitarist Chris Lee began rehearsing Radiohead songs. They performed at the Wall High School Coffeehouse, with the Yellow Blue Basement guitarist Chris Reith. Among the songs that they played, were \"Paranoid Android,\" \"High and Dry,\" and with Chris Lee playing the grand piano, \"Karma Police.\" In the Spring of 2003, they began working on original material. Joseph Kusy started to record experimental and electronic rock, with Neil Sorentino, as Mauve Abdab. Chris Lee was invited to join, and he attended a rehearsal as the Summer was approaching. Joseph Kusy made a compact disc with their demo songs on it. Chris Lee made one composition with guitar and keyboard, which is recorded on a cassette tape. Joseph Kusy plays the digital piano, and sings. Neil Sorentino plays the digital piano. Chris Lee plays the electric guitar, and the digital piano.<div><div><br />The digital piano played by Chris Lee is a Casio Keyboard. The recording, and the mixing for tracks 1 and 2 are by Mauve Abdab. Track 3 is by Joseph Kusy. The Compact Disc is a FujiFilm CD-R 700 Megabytes, and 80 minutes. Track 4 is by Chris Lee, with a Sony Dual Cassette player, on a T. D. K. Cassette tape, with C. D. Bass and Heavy Bass Performance, Precision R. C. Cassette Mechanism, 120 minutes. The cassette tape's serial number is AKEH8O3A. The compact disc is uploaded with Windows Media Player, and the tape is digitally recorded with a Radio Shack Voice Actuated Cassette Tape Recorder, into a DigitNow U. S. B. Audio Capture, into Acoustica Mixcraft Version 8. The front cover, and the other photography is by Chris Lee, and made with a Canon EOS 30D camera.</div><div><br /></div><div>The length of the four tracks is 14 minutes, and 8 seconds, and they are 33, 976, 320 bytes. The audio in MPEG 1, Audio Layer III, at 320, 000 bytes per second, in Stereophonic sound, is in the VBR MP3 list. The database identification numbers, and additional information are in the Song List text file. The compact disc and the front cover, the cassette tape, and photographs of Joseph Kusy at the Coffee House, and Chris Reith, Chris Lee, Charles LaPlaca, and Joseph Kusy at the Coffeehouse show are in the Item Image and JPEG files. The photographs are by classmates, in the 2003 Wall High School yearbook, <i>Starry Knight</i>, on page 157. The album is free, with attribution.</div><div><br /></div><div><i>Do Not Bite the Hand that Feeds You</i> is the eighty first <a href=\"http://archive.org/details/netlabel-Maravines?tab=collection&amp;sort=date&amp;button=list-detail-button\" rel=\"ugc nofollow\">release</a>.</div></div>",
+    "genre": [
+      "Electronic Rock",
+      "Piano Rock"
+    ],
+    "language": "eng",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.6.4",
+    "software": "Acoustica Mixcraft Version 8.1 Home Studio 32 Bit Build 418",
+    "state": "New Jersey",
+    "subject": [
+      "Demo Album",
+      "Compact Disc"
+    ],
+    "title": "Do not Bite the Hand that Feeds You",
+    "uploader": "maravines@mail.com",
+    "publicdate": "2022-04-19 12:53:59",
+    "addeddate": "2022-04-19 12:53:59",
+    "year": "2003",
+    "runtime": "14: 08",
+    "zip_code": "07719",
+    "digital_piano": "Casio Keyboard",
+    "compact_disc": "FujiFilm CD-R, 700 Megabyte, 80 minutes",
+    "pick": "0",
+    "taper": "Mauve Abdab",
+    "source": "FujiFilm Compact Disc Recordable",
+    "cassette_tape_serial_number": "AKEH8O3A",
+    "hidden": "0",
+    "tracks": "4",
+    "recording": [
+      "Joe Kusy",
+      "Neil S.",
+      "Chris Lee"
+    ],
+    "spars": [
+      "DDD",
+      "ADD"
+    ],
+    "access-restricted-item": "true"
+  },
+  "server": "dn801204.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn801204": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5547252284"
+        },
+        "sys_last_changed": "2026-08-05 02:02:17.851271"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 1899516464,
+  "workable_servers": [
+    "dn801204.us.archive.org"
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn720709.ca.archive.org",
+        "dir": "/0/items/piece-of-hope"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn720709.ca.archive.org",
+        "dir": "/0/items/piece-of-hope"
+      }
+    ]
+  },
+  "created": 1793883621,
+  "d1": "ia600102.us.archive.org",
+  "d2": "ia800102.us.archive.org",
+  "dir": "/6/items/piece-of-hope",
+  "files": [
+    {
+      "name": "2025.12.06 - кусочек надежды.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2025.12.06 - кусочек надежды.mp3",
+      "mtime": "1764992625",
+      "size": "7376",
+      "md5": "3ada43884119be213ab476fdca2e959c",
+      "crc32": "437ed6ca",
+      "sha1": "d9cbef0af1e9aa5ccf9f990ca33711140b236ec0"
+    },
+    {
+      "name": "2025.12.06 - кусочек надежды.mp3",
+      "source": "original",
+      "mtime": "1764992261",
+      "size": "2895520",
+      "md5": "d07766f9e5b3bcfced4b3eed19f4bb09",
+      "crc32": "cda25d06",
+      "sha1": "8bfd07fa918dc819af7a92dc4a9aaf7040280193",
+      "format": "VBR MP3",
+      "length": "72.36",
+      "title": "кусочек надежды",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai",
+      "genre": "ambient"
+    },
+    {
+      "name": "2025.12.06 - кусочек надежды.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2025.12.06 - кусочек надежды.mp3",
+      "mtime": "1764992546",
+      "size": "31651",
+      "md5": "e003d341f1b34332c0d65e07d00326f5",
+      "crc32": "5358f612",
+      "sha1": "82305d8cd73763c99a01561972ab082b7b784171"
+    },
+    {
+      "name": "2025.12.06 - кусочек надежды_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2025.12.06 - кусочек надежды.mp3",
+      "mtime": "1764992583",
+      "size": "265259",
+      "md5": "8e54b71f6cb7683be5e025acf8997453",
+      "crc32": "5ebe2ad6",
+      "sha1": "872d3aa7c61edd01d1df8420fb25b26487e7a6fb"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1764992685",
+      "size": "3433",
+      "md5": "bde23ebc0df27aa9fd35d1d9e0150e94",
+      "crc32": "789c0d2f",
+      "sha1": "5557e0e3da1e8d7912b591131ae3eb773cb0e2c5",
+      "format": "Item Tile"
+    },
+    {
+      "name": "piece-of-hope_archive.torrent",
+      "source": "metadata",
+      "btih": "b2aaa63c2be8d9cc2ff8784aa28e40ded24156b5",
+      "mtime": "1764992685",
+      "size": "2591",
+      "md5": "dfc4f7da91b2a87d15e02f7b53858542",
+      "crc32": "d48599f0",
+      "sha1": "8a8ce1b7f44bcb950a195ed046bfa284bc215cd8",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "piece-of-hope_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "ec10aba67922287b8578839fa4460e53",
+      "summation": "md5"
+    },
+    {
+      "name": "piece-of-hope_meta.sqlite",
+      "source": "original",
+      "mtime": "1764992428",
+      "size": "20480",
+      "md5": "b3994d0361b692c02c2468ba1ca10a6b",
+      "crc32": "cf474d40",
+      "sha1": "40c1ed1a40431e7da6006062ce262ac006fd768a",
+      "format": "Metadata"
+    },
+    {
+      "name": "piece-of-hope_meta.xml",
+      "source": "original",
+      "mtime": "1764992659",
+      "size": "709",
+      "md5": "aa4f4fab9551adc1a50c23917d29b2fd",
+      "crc32": "1e612936",
+      "sha1": "90db7ee182a9ed786e6e63c174c307a482e7eb3f",
+      "format": "Metadata"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1764992685,
+  "item_size": 3227019,
+  "metadata": {
+    "identifier": "piece-of-hope",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2025-12-06",
+    "description": "из материалов",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": "ambient",
+    "title": "кусочек надежды",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2025-12-06 03:38:35",
+    "addeddate": "2025-12-06 03:38:35"
+  },
+  "server": "ia800102.us.archive.org",
+  "uniq": 1943314483,
+  "workable_servers": [
+    "ia800102.us.archive.org",
+    "ia600102.us.archive.org"
+  ]
+}

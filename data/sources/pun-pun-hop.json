@@ -1,0 +1,208 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn710709.ca.archive.org",
+        "dir": "/0/items/pun-pun-hop"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn710709.ca.archive.org",
+        "dir": "/0/items/pun-pun-hop"
+      }
+    ]
+  },
+  "created": 1793884918,
+  "d1": "ia600808.us.archive.org",
+  "d2": "ia800808.us.archive.org",
+  "dir": "/31/items/pun-pun-hop",
+  "files": [
+    {
+      "name": "1 - pun-pun hop (dirty bass mix).afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "1 - pun-pun hop (dirty bass mix).mp3",
+      "mtime": "1741985393",
+      "size": "30096",
+      "md5": "6b0bb66d6a4f97ae5b177e07fe656ca2",
+      "crc32": "f87dcfe0",
+      "sha1": "3ef56ca6c017a48fcc4818fda23ebb6315c265f6"
+    },
+    {
+      "name": "1 - pun-pun hop (dirty bass mix).mp3",
+      "source": "original",
+      "mtime": "1741985228",
+      "size": "4806574",
+      "md5": "9560b005e48a84aa263ad01e7b7a62f9",
+      "crc32": "c54af501",
+      "sha1": "d4f78bc17f37596c5994d4bfb3bfceeb7b6c9521",
+      "format": "VBR MP3",
+      "length": "120.06",
+      "title": "pun-pun hop (dirty bass mix)",
+      "creator": "krai",
+      "album": "pun-pun hop remixes",
+      "track": "01",
+      "artist": "krai",
+      "genre": "None",
+      "comment": "Created with LMMS",
+      "external-identifier": "urn:acoustid:e1013db0-2406-4464-85b6-d34c467a6366"
+    },
+    {
+      "name": "1 - pun-pun hop (dirty bass mix).png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "1 - pun-pun hop (dirty bass mix).mp3",
+      "mtime": "1741985339",
+      "size": "45155",
+      "md5": "cc6880d6fcfe142a3a7e737fd9a3ff0c",
+      "crc32": "604a0c54",
+      "sha1": "84a2815e6a463692deea65fa00346194efca0fca"
+    },
+    {
+      "name": "1 - pun-pun hop (dirty bass mix)_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "1 - pun-pun hop (dirty bass mix).mp3",
+      "mtime": "1741985364",
+      "size": "335254",
+      "md5": "c31d298a1062aeaade3500feee36cc92",
+      "crc32": "cd00e8fb",
+      "sha1": "d716251eababad2562be9e12275e368cdfe8c7c4"
+    },
+    {
+      "name": "2 - pun-pun hop (dirty-wobbly bass vocalless mix).afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2 - pun-pun hop (dirty-wobbly bass vocalless mix).mp3",
+      "mtime": "1741985408",
+      "size": "30112",
+      "md5": "e75e5b9a0082ddc2d6e6509fe45e6d9a",
+      "crc32": "4814dc75",
+      "sha1": "548c140b3fab11ad625e982e7ea24d405c3d4cf5"
+    },
+    {
+      "name": "2 - pun-pun hop (dirty-wobbly bass vocalless mix).mp3",
+      "source": "original",
+      "mtime": "1741985298",
+      "size": "4737984",
+      "md5": "8094c67d2c365b447f2c352e24eeae0f",
+      "crc32": "da675197",
+      "sha1": "b4dc0cdf628dcec2c0e540211a1558d2bffee008",
+      "format": "VBR MP3",
+      "length": "118.32",
+      "title": "pun-pun hop (dirty-wobbly bass vocalless mix).mp3",
+      "creator": "krai",
+      "album": "pun-pun hop remixes",
+      "track": "02",
+      "artist": "krai",
+      "genre": "cellar techno",
+      "external-identifier": "urn:acoustid:e1013db0-2406-4464-85b6-d34c467a6366"
+    },
+    {
+      "name": "2 - pun-pun hop (dirty-wobbly bass vocalless mix).png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2 - pun-pun hop (dirty-wobbly bass vocalless mix).mp3",
+      "mtime": "1741985353",
+      "size": "43754",
+      "md5": "9cd69aba9527265b4276a699ae85f904",
+      "crc32": "b6158f1c",
+      "sha1": "6d58e360d603698235b5e9e15b387f1a540f984c"
+    },
+    {
+      "name": "2 - pun-pun hop (dirty-wobbly bass vocalless mix)_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2 - pun-pun hop (dirty-wobbly bass vocalless mix).mp3",
+      "mtime": "1741985379",
+      "size": "334180",
+      "md5": "dbb9fa744b20c27166328c8043fc82b9",
+      "crc32": "7c0827ba",
+      "sha1": "ae38be4adeeba385bd58d450bba8430bc82f4d28"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1741985428",
+      "size": "3856",
+      "md5": "72e3b9305fe0e3943b282105dd7ace61",
+      "crc32": "5c4880f5",
+      "sha1": "ce8e8a43b5131a4ca47d0a502873de866cd3f68d",
+      "format": "Item Tile"
+    },
+    {
+      "name": "pun-pun-hop_archive.torrent",
+      "source": "metadata",
+      "btih": "dcc40828488db51a56d78b2f4874c1a561675e50",
+      "mtime": "1741985429",
+      "size": "3638",
+      "md5": "0177cd55fc67277366d1af5caaa43678",
+      "crc32": "7f861bd5",
+      "sha1": "6fc5c9106c8d33c3f8c16702c7e91e4e58a5712a",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "pun-pun-hop_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "8511a46b51d025cdbb3f6e8b55392a85",
+      "summation": "md5"
+    },
+    {
+      "name": "pun-pun-hop_meta.sqlite",
+      "source": "original",
+      "mtime": "1741985316",
+      "size": "20480",
+      "md5": "d0284deda9d4cb9dec3ad939115e628f",
+      "crc32": "a2a17bbd",
+      "sha1": "bde69cfe5fa896773d3ec78c97b51a94145aa0e3",
+      "format": "Metadata"
+    },
+    {
+      "name": "pun-pun-hop_meta.xml",
+      "source": "original",
+      "mtime": "1741985424",
+      "size": "825",
+      "md5": "bf0bddbcf1ea643c7b241e019b501ac3",
+      "crc32": "5b6fb6ad",
+      "sha1": "a94bbb884869da1b36578d0ac3cc28800e32c840",
+      "format": "Metadata"
+    }
+  ],
+  "files_count": 13,
+  "item_last_updated": 1741985429,
+  "item_size": 10391908,
+  "metadata": {
+    "identifier": "pun-pun-hop",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2025-03-15",
+    "description": " ",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "electronic",
+      "lo-fi",
+      "no-fi",
+      "cellar techno",
+      "techno bass",
+      "bass"
+    ],
+    "title": "pun-pun hop remixes",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2025-03-14 20:47:30",
+    "addeddate": "2025-03-14 20:47:30"
+  },
+  "server": "ia800808.us.archive.org",
+  "uniq": 1756296310,
+  "workable_servers": [
+    "ia800808.us.archive.org",
+    "ia600808.us.archive.org"
+  ]
+}

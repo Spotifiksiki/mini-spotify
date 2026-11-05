@@ -1,0 +1,415 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn721602.ca.archive.org",
+        "dir": "/0/items/MARAV056M"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn721602.ca.archive.org",
+        "dir": "/0/items/MARAV056M"
+      }
+    ]
+  },
+  "created": 1793880943,
+  "d1": "dn601306.us.archive.org",
+  "dir": "/0/items/MARAV056M",
+  "files": [
+    {
+      "name": "01 Front Cover.JPG",
+      "source": "original",
+      "mtime": "1645753567",
+      "size": "1024179",
+      "md5": "064e721ee57ed006bc968b74f4a19454",
+      "crc32": "67bde8fb",
+      "sha1": "00a077b1d5d05408bee48c2bebf0d058ad995965",
+      "format": "Item Image",
+      "rotation": "0",
+      "title": "The Front Cover"
+    },
+    {
+      "name": "01 Front Cover_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "01 Front Cover.JPG",
+      "mtime": "1645754813",
+      "size": "33171",
+      "md5": "e60458c2749b6366aae63d1ebc814d8f",
+      "crc32": "06505d5c",
+      "sha1": "a3f0ae12522c7bfd50420107b352655e2d387633"
+    },
+    {
+      "name": "01 Gone.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "01 Gone.mp3",
+      "mtime": "1649370162",
+      "size": "21480",
+      "md5": "0996d95afa861fd4626ab71993da5335",
+      "crc32": "f256ec7a",
+      "sha1": "f4b0b600564739bd7dbe877746538baa3538e617",
+      "private": "true"
+    },
+    {
+      "name": "01 Gone.mp3",
+      "source": "original",
+      "mtime": "1645753526",
+      "size": "6399041",
+      "md5": "efab526bb3ad9f8edaf5c512ae1c2136",
+      "crc32": "8f22fc8c",
+      "sha1": "61a96a9da8cce70e7df77997cdb704fed724ae68",
+      "format": "VBR MP3",
+      "length": "159.92",
+      "title": "Gone by Fairmont",
+      "creator": "The Maravines",
+      "album": "Nylon Covers",
+      "track": "1",
+      "artist": "The Maravines",
+      "genre": "Acoustic rock",
+      "comment": "1/6",
+      "external-identifier": "urn:acoustid:23edc22e-2a39-422f-ab23-b0f6b0c0c8fd"
+    },
+    {
+      "name": "01 Gone.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "01 Gone.mp3",
+      "mtime": "1645754833",
+      "size": "34990",
+      "md5": "52b55a530db388403a5208baed79a175",
+      "crc32": "e8299bcb",
+      "sha1": "847c470604a4ac0ad9ae16db834e2047fde0c3c1"
+    },
+    {
+      "name": "01 Gone_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "01 Gone.mp3",
+      "mtime": "1645754949",
+      "size": "286878",
+      "md5": "d09a54176eb63c5bc5895d525e086a97",
+      "crc32": "ed2306bb",
+      "sha1": "5a7dd1ae65f79ba85d9ae6814fb1aef290eb5766",
+      "private": "true"
+    },
+    {
+      "name": "02 Hawk in the Fog.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "02 Hawk in the Fog.mp3",
+      "mtime": "1649370187",
+      "size": "46064",
+      "md5": "e384ee051a97f32e10acc7fb9020d6f8",
+      "crc32": "d113f9f2",
+      "sha1": "fed23bdfe782c58b003017a83e375604ad3506f9",
+      "private": "true"
+    },
+    {
+      "name": "02 Hawk in the Fog.mp3",
+      "source": "original",
+      "mtime": "1645753545",
+      "size": "15911792",
+      "md5": "c45baee781d9e34b5957295af5de1cb3",
+      "crc32": "609046df",
+      "sha1": "97d4db7290143363fd87bcf8237d65fece756a7d",
+      "format": "VBR MP3",
+      "length": "397.74",
+      "title": "Hawk in the Fog by Tri-State",
+      "creator": "The Maravines",
+      "album": "Nylon Covers",
+      "track": "2",
+      "artist": "The Maravines",
+      "genre": "Acoustic rock",
+      "comment": "(Comments) 2/6",
+      "external-identifier": "urn:acoustid:3a719938-ab53-493a-8afc-c7caed4e2625"
+    },
+    {
+      "name": "02 Hawk in the Fog.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "02 Hawk in the Fog.mp3",
+      "mtime": "1645754854",
+      "size": "35098",
+      "md5": "f0374630d9e573723fcc8007423bbe77",
+      "crc32": "e4903fec",
+      "sha1": "5861c7c615bbdee18c1eced6e146ae85030674a4"
+    },
+    {
+      "name": "02 Hawk in the Fog_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "02 Hawk in the Fog.mp3",
+      "mtime": "1645754964",
+      "size": "280693",
+      "md5": "4b4e83db74d6a421eb963be2dd7c410a",
+      "crc32": "6e82704e",
+      "sha1": "82962a4ddc985a0c823f6bbe3a73818a68aeb7cd",
+      "private": "true"
+    },
+    {
+      "name": "03 Fairmont 8.5.jpg",
+      "source": "original",
+      "mtime": "1645753572",
+      "size": "87560",
+      "md5": "fed6dc7c7e30d1bd526eff72a2683e0f",
+      "crc32": "22ea4d9c",
+      "sha1": "5bb22a371da30e90dc1463c055e22c8fcb3115ac",
+      "format": "JPEG",
+      "rotation": "0",
+      "title": "The 8 1/2 Liner Page"
+    },
+    {
+      "name": "03 Fairmont 8.5_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "03 Fairmont 8.5.jpg",
+      "mtime": "1645754819",
+      "size": "24129",
+      "md5": "80a896e19842eb1141e903be40c9eea0",
+      "crc32": "b84dbe43",
+      "sha1": "180f9c31eedd9e9dcbfd09f7d96fc7c8e9d67eed"
+    },
+    {
+      "name": "03 J for Jazzy.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "03 J for Jazzy.mp3",
+      "mtime": "1649370204",
+      "size": "21280",
+      "md5": "46510588b37f1b2dab76e67c720c528f",
+      "crc32": "a7d5ed41",
+      "sha1": "180f0bf3e56b65f3f276ad1f665e804cd2198301",
+      "private": "true"
+    },
+    {
+      "name": "03 J for Jazzy.mp3",
+      "source": "original",
+      "mtime": "1645753550",
+      "size": "5296674",
+      "md5": "941a27dc6672c63ced36e047066fed02",
+      "crc32": "3c54e190",
+      "sha1": "7458fcdf97fd5835663344cebc4aeb2965bd22a7",
+      "format": "VBR MP3",
+      "length": "132.36",
+      "title": "J for Jazzy by Sink Tapes",
+      "creator": "The Maravines",
+      "album": "Nylon Covers",
+      "track": "3",
+      "artist": "The Maravines",
+      "genre": "Acoustic rock",
+      "comment": "(Comments) 3/6",
+      "external-identifier": "urn:acoustid:5b381a83-c1fa-4d3e-b371-aba33d6f169a"
+    },
+    {
+      "name": "03 J for Jazzy.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "03 J for Jazzy.mp3",
+      "mtime": "1645754875",
+      "size": "41616",
+      "md5": "045fafe5464f069cfdcb4796775f395e",
+      "crc32": "b7aee0ca",
+      "sha1": "8613e2e1575080a4d64cecaeb905e5b377e154a1"
+    },
+    {
+      "name": "03 J for Jazzy_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "03 J for Jazzy.mp3",
+      "mtime": "1645754975",
+      "size": "288731",
+      "md5": "8724f2b15e1c868173d32246d4491c61",
+      "crc32": "243a3b55",
+      "sha1": "af7b35e69e0e24573ef9319a5f0a69e02747874b",
+      "private": "true"
+    },
+    {
+      "name": "07 Wanting One Blues.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "07 Wanting One Blues.mp3",
+      "mtime": "1649370280",
+      "size": "28360",
+      "md5": "bdbea8cbb0c91e4d4207b682de34f7eb",
+      "crc32": "e8305645",
+      "sha1": "086179e31d008c266c8bd87a9344ed9ae6c7c198",
+      "private": "true"
+    },
+    {
+      "name": "07 Wanting One Blues.mp3",
+      "source": "original",
+      "mtime": "1649370080",
+      "size": "9855563",
+      "md5": "9ac281dce3a73849673610ad20478363",
+      "crc32": "57487a61",
+      "sha1": "8700ea092d86949955c5205658854a7bed7d9d16",
+      "format": "VBR MP3",
+      "length": "246.33",
+      "title": "Wanting One Blues by Sink Tapes",
+      "creator": "The Maravines",
+      "album": "Nylon Covers",
+      "track": "7",
+      "artist": "The Maravines",
+      "genre": "Acoustical rock",
+      "comment": "(Comments) 7/7",
+      "external-identifier": "urn:acoustid:a5125313-58cc-4bb0-8396-60278d4bc236"
+    },
+    {
+      "name": "07 Wanting One Blues.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "07 Wanting One Blues.mp3",
+      "mtime": "1649370118",
+      "size": "37861",
+      "md5": "02109dd4b607aeb74a4511c3c50bb9e4",
+      "crc32": "dcf8a25c",
+      "sha1": "34493a35e9887445a342db96173dd3a684d53a22"
+    },
+    {
+      "name": "07 Wanting One Blues_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "07 Wanting One Blues.mp3",
+      "mtime": "1649370139",
+      "size": "280311",
+      "md5": "84429ed34d8c344dae7b64a4b4d6b613",
+      "crc32": "81034184",
+      "sha1": "d3003b41b1f581c041e031fd5645be2cc35a962c",
+      "private": "true"
+    },
+    {
+      "name": "MARAV056M_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "b21a6a1c4652ec732f5b222d8a265d6d",
+      "summation": "md5",
+      "title": "The Files' Meta data"
+    },
+    {
+      "name": "MARAV056M_meta.sqlite",
+      "source": "original",
+      "mtime": "1742844897",
+      "size": "90112",
+      "md5": "cb0400c8a3d9fe4464384cf10e22a0a0",
+      "crc32": "cce0ff65",
+      "sha1": "9a3bdb0e633e1c9c498b7dbb86050d3295f7e513",
+      "format": "Metadata",
+      "title": "The Item's SQLite data"
+    },
+    {
+      "name": "MARAV056M_meta.xml",
+      "source": "original",
+      "mtime": "1751408842",
+      "size": "6050",
+      "md5": "0d67d1a09be6388828b4e130efb862e5",
+      "crc32": "5c7abd6f",
+      "sha1": "e39f4be355074c0dfc5deddec8fd24b86e071d59",
+      "format": "Metadata",
+      "title": "The Item's Meta data"
+    },
+    {
+      "name": "Song List.txt",
+      "source": "original",
+      "mtime": "1739136886",
+      "size": "2334",
+      "md5": "3c95370e1da623d322c3030f7a31b334",
+      "crc32": "1cc18a5b",
+      "sha1": "7455cc0f4496f96e90f45db4faaed2f04b3f77ce",
+      "format": "Text",
+      "title": "Song List"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1645753603",
+      "size": "18152",
+      "md5": "4229dbf36e8fcb693bf8cba92446d427",
+      "crc32": "4b933fbb",
+      "sha1": "0fdd9104b8063da229a69d659e6a26b1aedab600",
+      "format": "Item Tile",
+      "rotation": "0",
+      "title": "The Front Cover thumb"
+    }
+  ],
+  "files_count": 25,
+  "item_last_updated": 1751408842,
+  "item_size": 40152119,
+  "metadata": {
+    "identifier": "MARAV056M",
+    "mediatype": "audio",
+    "album": "Nylon Covers",
+    "artist": "The Maravines",
+    "catalog": "MARAV056M",
+    "collection-catalog-number": "69",
+    "country": "The United States of America",
+    "creator": "the Maravines",
+    "date": "2018-12-17",
+    "description": "<div><i>Nylon Covers</i> is recorded in Nutley, New Jersey, during the middle of December, 2018. It was privately released to fans during the end of that month, and then as an audio download on Friday, February 25th, 2022. It is a collection of songs by Fairmont, Tri-State, Sink Tapes, Alice in Chains, and the Beach Boys. The first song, \"Gone\" is by Fairmont, and Chris Lee sings the second verse and the chorus harmony on the studio version of the song, on the album <i>8½</i>. In a review for Fairmont's album, the music web site <i>Independent Clauses</i> describes \"Gone\" as having \"rainy-day vibes [with] descending keys, fitting drums, and guest vocals from I. C. faves the Maravines.\" The music promotion company Pirate! writes that the Maravines exhibit a \"gentle side as they delicately add amazing harmonies to [the song].\" On Fairmont's album, he also sings harmony on \"Love &amp; War.\" Pirate! compares Chris Lee's vocals to the Radiohead lead singer, Thom Yorke, noting the melody's big crescendos.</div><div><br /></div><div>The cover of the Tri-State song \"Hawk in the Fog\" debuted on the on line radio station BlowUpRadio on Monday, March 20th, 2022, ending the 7 P. m. New N. J. Music playlist. Following its' airing, they say the cover version is \"very different from the original of that song, but I rather love that, and I love, love, love the original,\" adding that the listeners \"should definitely seek out both the Maravines' version, and the Tri-State original.\" The album is classified at the free music web site clongclongmoo as acoustic, contemporary, and rock music, and it was listed on the music web site Groovy Library, on March 22nd, 2022. The seventh track, a second song by Sink Tapes also recorded in December, is added on Thursday afternoon, April 7th, 2022. </div><div><br /></div><div>Chris Lee plays the nylon stringed handmade Stagg Classic acoustic guitar, and sings. The recording, mixing, and mastering is made in Nutley, New Jersey, 07110, in between December 9th and 17th, 2018, with Acoustica Mixcraft Version 5. The mastering is with Acoustica Mixcraft Version 8. The front cover painting is by Chris Lee, in 2002. The liner page is from <i>8 ½ </i>by Fairmont, and it is photographed with a Canon 30D EOS, and is all rights reserved.</div><div><br /></div><div>The songs play for 26 minutes, and 20 seconds, and they are 63, 250, 432 bytes. The audio in MPEG 1, Audio Layer III, at 320, 000 bytes per second, in Stereophonic sound, is in the VBR MP3 file list. The front cover, the <i>8 ½</i> liner page, are in the JPEG file list. The writers, the albums, and the database identification numbers are in the Song List text file. Email for the Alice in Chains, and Beach Boys covers. Gone is written by Fairmont, Avarice Society 2015, Hawk in the Fog is written by Tri-State, Fog Music, Brady McNamara Publishing, Mason Rather Music, Marginal Road, ASCAP 2013, J for Jazzy by Sink Tapes, All Selections ASCAP 2016, Wanting One Blues by Sink Tapes, ASCAP 2015, Alice in Chains with Jack Lord Music, Buttnuggett Publishing, Michael Inez Music, Sony 1994, and Beach Boys with Guild Music Company, BMI 1974, and they are all rights reserved. The renditions are free, with attribution to the writers.</div><div><br /></div><div><i>Nylon Covers</i> is the sixty ninth <a href=\"http://archive.org/details/netlabel-Maravines?sort=date\" rel=\"ugc nofollow\">release</a>. The previous is <i><a href=\"http://archive.org/details/MARAV020A\" rel=\"ugc nofollow\">Belmar</a></i>, and following is <i><a href=\"http://archive.org/details/MARAV021A\" rel=\"ugc nofollow\">Covers</a></i>.</div>",
+    "genre": [
+      "Acoustic Rock",
+      "Cover songs"
+    ],
+    "language": "eng",
+    "mastering": "Chris Lee",
+    "mixing": "Chris Lee",
+    "recording": "Chris Lee",
+    "scanner": "Internet Archive HTML5 Uploader 1.6.4",
+    "software": [
+      "Acoustica Mixcraft Version 5.2 Build 152",
+      "Acoustica Mixcraft Version 8.1 Home Studio 32 Bit Build 418"
+    ],
+    "state": "New Jersey",
+    "subject": [
+      "Short Album",
+      "Computer Audio Recorder"
+    ],
+    "title": "Nylon Covers",
+    "uploader": "maravines@mail.com",
+    "publicdate": "2022-02-25 01:46:01",
+    "addeddate": "2022-02-25 01:46:01",
+    "year": "2018",
+    "runtime": "26: 20",
+    "coordinates": "40.8172386, -74.1680304",
+    "collection": [
+      "netlabel-Maravines",
+      "netlabels",
+      "stream_only"
+    ],
+    "show_related_music_by_track": "true",
+    "nylon_stringed_acoustic_guitar": "Stagg Handmade Classic Guitar Model C546TCE-BLS",
+    "nylon_stringed_acoustic_guitar_serial_number": "0704/1019",
+    "taper": "Maravines",
+    "start_time": "2018-12-09",
+    "stop_time": "2018-12-17",
+    "city": "Nutley",
+    "zip_code": "07110",
+    "pick": "0",
+    "source": "Asus",
+    "hidden": "0",
+    "tracks": "7",
+    "rating": "Clean",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "noarchivetorrent": "true",
+    "curation": "[curator]Jeff Kaplan[/curator][date]20250324180552[/date][state]un-dark[/state][comment][/comment]",
+    "access-restricted-item": "true"
+  },
+  "server": "dn601306.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn601306": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5545206536"
+        },
+        "sys_last_changed": "2026-08-04 05:00:58.300742"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 1432365758,
+  "workable_servers": [
+    "dn601306.us.archive.org"
+  ]
+}
