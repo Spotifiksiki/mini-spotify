@@ -131,7 +131,11 @@ Do not use force push on `main` and do not bypass branch protection rules.
 - **Formatting and linting:** follow the formatter/linter configured for each application once initialized (planned: Ruff for Python, ESLint for frontend).
 - **Testing:** cover behavior, failures, authorization boundaries, and regressions. Prefer deterministic tests.
 - **Types:** use Python type hints and TypeScript types where appropriate.
-- **Dependencies:** use the repository's selected package managers and commit the relevant lockfiles (`uv.lock`, `package-lock.json`) after initialization. Do not upgrade dependencies without explaining the reason.
+- **Dependencies:** use `uv` for the backend and `npm` for the frontend, and commit their lockfiles (`uv.lock`, `package-lock.json`).
+  - Install exactly what the lockfile pins: `uv sync --locked` and `npm ci`.
+  - Change a lockfile only together with its manifest (`pyproject.toml`, `package.json`) in the same PR, and never edit it by hand.
+  - Do not upgrade dependencies without explaining the reason.
+- **Line endings:** text files are stored with LF, enforced by `.gitattributes`.
 - **Configuration:** keep credentials out of Git. Commit example variable names to `.env.example`, never real passwords or tokens.
 - **Documentation:** update the README, API contract, and development docs when behavior or setup changes.
 
