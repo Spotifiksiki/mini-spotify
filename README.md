@@ -69,6 +69,27 @@ mini-spotify/
 └── README.md
 ```
 
+## Requirements
+
+| Tool | Version |
+| --- | --- |
+| Git | 2.40 or newer |
+| Docker Engine | 29.9.2 |
+| Docker Compose | 5.6.1 |
+
+On Windows and macOS, Docker Desktop 4.96.2 or newer provides both Docker Engine and Docker Compose.
+
+Local development outside Docker additionally requires:
+
+| Tool | Version |
+| --- | --- |
+| Python | 3.12.15 |
+| uv | 0.13.5 |
+| Node.js | 24.22.1 |
+| npm | 11.19.1 |
+
+PostgreSQL 17.11 runs in Docker and does not need to be installed locally.
+
 ## Getting started
 
 The development environment is not yet available from a clean clone. Setup commands, environment variables, database migrations, and service URLs will be documented here alongside the first runnable version.

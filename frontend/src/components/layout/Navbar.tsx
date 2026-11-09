@@ -1,0 +1,44 @@
+import { NavLink, useNavigate } from "react-router";
+import { session } from '../../api';
+import { useSession } from "../../app/useSession";
+
+const linkClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-link nav-link--active' : 'nav-link')
+
+export default function Navbar(){
+    const { isAuthenticated } = useSession()
+    const navigate = useNavigate()
+
+    function handleLogout(){
+        session.clear()
+        void navigate('/login')
+    }
+
+    return(
+        <header className="navbar">
+            <NavLink to="/" className="navbar__brand">
+                Mini-Spotify
+            </NavLink>
+            <nav className="navbar__links" aria-label="Main navigation">
+                {isAuthenticated ? (
+                    <>
+                        <NavLink to="/catalog" className={linkClass}>
+                            Каталог
+                        </NavLink>
+                        <button type="button" className="button button--ghost" onClick={handleLogout}>
+                            Выйти
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <NavLink to="/login" className={linkClass}>
+                            Вход
+                        </NavLink>
+                        <NavLink to="/register" className={linkClass}>
+                            Регистрация
+                        </NavLink>
+                    </>
+                )}
+            </nav>
+        </header>
+    )
+}

@@ -1,0 +1,887 @@
+openapi: 3.1.0
+info:
+  title: Mini-Spotify Core API
+  version: 0.1.0-draft
+  description: >-
+    Draft of the mandatory Mini-Spotify API. Implementations based on FastAPI
+    must install a custom RequestValidationError handler so validation failures
+    use the ApiError schema documented here instead of FastAPI's default detail
+    array.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Catalog
+  - name: Audio
+  - name: Playlists
+  - name: Favorites
+  - name: Listening
+  - name: Recommendations
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: registerUser
+      security: []
+      summary: Register a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201':
+          description: Created user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/EmailAlreadyRegistered' }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: loginUser
+      security: []
+      summary: Issue an access token
+      description: >-
+        Authenticates exclusively by email and password. On success, returns an
+        access JWT valid for eight hours and starts a refresh session whose
+        absolute lifetime is at most 14 days. The refresh token is sent only in
+        an HttpOnly cookie and is not part of the JSON response. Clients should
+        refresh the access JWT five minutes before its exp claim.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Access token
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/InvalidCredentials' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshAccessToken
+      security:
+        - refreshCookie: []
+      summary: Rotate the refresh token and issue a new access JWT
+      description: >-
+        Validates the refresh cookie, atomically rotates the refresh token, and
+        returns a new eight-hour access JWT. The previous refresh token becomes
+        invalid immediately and must never be accepted again. Rotation does not
+        extend the refresh session's absolute expiry, which remains at most 14
+        days after the original login. Cookie-authenticated requests require an
+        explicit credentialed CORS allowlist and CSRF protection appropriate to
+        the deployment; wildcard origins are not permitted with credentials.
+      responses:
+        '200':
+          description: New access token and rotated refresh cookie
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/RefreshCookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/InvalidRefreshSession' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutUser
+      security:
+        - refreshCookie: []
+      summary: Revoke the current refresh session
+      description: >-
+        Revokes the current refresh session and clears its cookie. A revoked
+        refresh token must never be accepted again. OPEN DECISION: immediate
+        revocation of access JWTs issued before logout is not approved; until a
+        revocation mechanism is agreed, an already issued access JWT remains
+        valid until its exp claim.
+      responses:
+        '204':
+          description: Refresh session revoked
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/ClearRefreshCookie' }
+        '401': { $ref: '#/components/responses/InvalidRefreshSession' }
+
+  /users/me:
+    get:
+      tags: [Auth]
+      operationId: getCurrentUser
+      summary: Get the authenticated user's profile
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /tracks:
+    get:
+      tags: [Catalog]
+      operationId: listTracks
+      summary: List, search, and filter tracks
+      description: Search title and artist; combine the query with an optional genre filter.
+      # Нормализация поиска и порядок сортировки.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: q
+          in: query
+          description: Search text for track title or artist.
+          schema: { type: string, minLength: 1 }
+        - name: genre
+          in: query
+          schema: { type: string, minLength: 1 }
+      responses:
+        '200':
+          description: Paginated tracks
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrackPage' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /tracks/{trackId}:
+    get:
+      tags: [Catalog]
+      operationId: getTrack
+      summary: Get track metadata
+      parameters: [ { $ref: '#/components/parameters/TrackId' } ]
+      responses:
+        '200':
+          description: Track
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Track' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /tracks/{trackId}/audio-url:
+    post:
+      tags: [Audio]
+      operationId: createTrackAudioUrl
+      summary: Create a temporary URL for browser audio playback
+      description: >-
+        Returns a URL that can be assigned directly to an HTML audio element.
+        The URL is valid for 15 minutes, is bound to the authenticated user and
+        track, and may be reused for Range requests until expires_at. It must
+        not be stored or shared.
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+      responses:
+        '200':
+          description: Temporary audio URL
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AudioUrl' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /tracks/{trackId}/audio:
+    get:
+      tags: [Audio]
+      operationId: streamTrack
+      security:
+        - audioToken: []
+      summary: Stream audio using a temporary signed URL
+      description: >-
+        The token is issued by POST /tracks/{trackId}/audio-url and is bound to
+        the requested track and user. It remains reusable until its expiry so
+        that the browser can make multiple requests. A request without Range
+        returns 200 and the full MP3 file. A satisfiable single byte range
+        returns 206. Multiple ranges are not supported. An unsatisfiable range
+        returns 416.
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+        - name: Range
+          in: header
+          description: Single byte range, including open-ended and suffix forms.
+          schema: { type: string, example: 'bytes=0-1023' }
+      responses:
+        '200':
+          description: Full audio file
+          headers:
+            Accept-Ranges: { $ref: '#/components/headers/AcceptRanges' }
+            Content-Length: { $ref: '#/components/headers/ContentLength' }
+            Cache-Control: { $ref: '#/components/headers/PrivateAudioCache' }
+          content:
+            audio/mpeg:
+              schema: { type: string, format: binary }
+        '206':
+          description: Partial audio file
+          headers:
+            Accept-Ranges: { $ref: '#/components/headers/AcceptRanges' }
+            Content-Length: { $ref: '#/components/headers/ContentLength' }
+            Content-Range: { $ref: '#/components/headers/PartialContentRange' }
+            Cache-Control: { $ref: '#/components/headers/PrivateAudioCache' }
+          content:
+            audio/mpeg:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/InvalidAudioUrl' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '416':
+          description: Unsatisfiable range
+          headers:
+            Accept-Ranges: { $ref: '#/components/headers/AcceptRanges' }
+            Content-Range: { $ref: '#/components/headers/UnsatisfiedContentRange' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /playlists:
+    get:
+      tags: [Playlists]
+      operationId: listPlaylists
+      summary: List playlists visible to the current user
+      # Видимость чужих публичных плейлистов.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Paginated playlists
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlaylistPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    post:
+      tags: [Playlists]
+      operationId: createPlaylist
+      summary: Create a playlist owned by the current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaylistWrite' }
+      responses:
+        '201':
+          description: Created playlist
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Playlist' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /playlists/{playlistId}:
+    parameters: [ { $ref: '#/components/parameters/PlaylistId' } ]
+    get:
+      tags: [Playlists]
+      operationId: getPlaylist
+      summary: Get a public or owned playlist
+      description: A private playlist owned by another user is reported as not found.
+      responses:
+        '200':
+          description: Playlist with ordered tracks
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Playlist' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      tags: [Playlists]
+      operationId: updatePlaylist
+      summary: Rename or change visibility of an owned playlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaylistPatch' }
+      responses:
+        '200':
+          description: Updated playlist
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Playlist' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Playlists]
+      operationId: deletePlaylist
+      summary: Delete an owned playlist
+      responses:
+        '204': { description: Playlist deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /playlists/{playlistId}/tracks:
+    parameters: [ { $ref: '#/components/parameters/PlaylistId' } ]
+    post:
+      tags: [Playlists]
+      operationId: addPlaylistTrack
+      summary: Append a track to an owned playlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaylistTrackWrite' }
+      responses:
+        '200':
+          description: Updated playlist
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Playlist' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    put:
+      tags: [Playlists]
+      operationId: reorderPlaylistTracks
+      summary: Replace the track order of an owned playlist
+      # Возможность дублирования треков.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaylistOrderWrite' }
+      responses:
+        '200':
+          description: Updated playlist
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Playlist' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /playlists/{playlistId}/tracks/{trackId}:
+    delete:
+      tags: [Playlists]
+      operationId: removePlaylistTrack
+      summary: Remove a track from an owned playlist
+      parameters:
+        - $ref: '#/components/parameters/PlaylistId'
+        - $ref: '#/components/parameters/TrackId'
+      responses:
+        '200':
+          description: Updated playlist
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Playlist' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /users/me/favorites:
+    get:
+      tags: [Favorites]
+      operationId: listFavorites
+      summary: List the current user's favorite tracks
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Paginated favorite tracks
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrackPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /users/me/favorites/{trackId}:
+    parameters: [ { $ref: '#/components/parameters/TrackId' } ]
+    put:
+      tags: [Favorites]
+      operationId: addFavorite
+      summary: Mark a track as favorite
+      description: Repeating the request has the same effect.
+      responses:
+        '204': { description: Track is a favorite }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Favorites]
+      operationId: removeFavorite
+      summary: Remove a track from favorites
+      description: Repeating the request has the same effect.
+      responses:
+        '204': { description: Track is not a favorite }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /listening-events:
+    post:
+      tags: [Listening]
+      operationId: recordListeningEvent
+      summary: Record a listening event for the current user
+      description: >-
+        Draft rule: a completed event counts when position_ms is at least 90%
+        of track duration_ms. A repeated client_event_id for the same user
+        returns the existing event without adding another completion.
+      # Порог, источник времени и ключ повторов.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListeningEventWrite' }
+      responses:
+        '201':
+          description: Event created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListeningEvent' }
+        '200':
+          description: Existing event returned after an identical retry
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListeningEvent' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /users/me/listening-history:
+    get:
+      tags: [Listening]
+      operationId: listListeningHistory
+      summary: List the current user's listening events
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Events ordered by occurred_at descending, then id ascending
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListeningEventPage' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /recommendations/popular:
+    get:
+      tags: [Recommendations]
+      operationId: getPopularTracks
+      summary: Get popular tracks
+      description: >-
+        Draft score: number of distinct completed events recorded in the last
+        seven days in UTC. Sort by score descending, then track id ascending.
+        Tracks with zero score are omitted.
+      # Правила расчёта популярности должны совпадать в обеих реализациях.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Ranked tracks
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrackPage' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /tracks/{trackId}/similar:
+    get:
+      tags: [Recommendations]
+      operationId: getSimilarTracks
+      summary: Get tracks similar to the source track
+      description: >-
+        Draft score: number of distinct public playlists containing both the
+        source and candidate track. Exclude the source and zero-score tracks.
+        Sort by score descending, then track id ascending.
+      # Похожесть рассчитывается по публичным плейлистам.
+      # Пустой результат требует явного описания.
+      parameters:
+        - $ref: '#/components/parameters/TrackId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Ranked tracks
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrackPage' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        Eight-hour access JWT sent as Authorization: Bearer <token>. It is
+        separate from the refresh token and is never read from the refresh
+        cookie.
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+      description: >-
+        Rotating refresh token for one server-side session. The production
+        cookie must be HttpOnly and Secure, scoped to /api/v1/auth, and limited
+        to the remaining absolute session lifetime. SameSite must match the
+        deployment: prefer Lax or Strict for same-site deployments; cross-site
+        use requires SameSite=None with Secure, an explicit credentialed CORS
+        allowlist, Origin validation, and an agreed CSRF defense. The server
+        stores only a cryptographic token digest, never the raw token.
+    audioToken:
+      type: apiKey
+      in: query
+      name: token
+      description: >-
+        Short-lived signed token issued for one user and track by
+        POST /tracks/{trackId}/audio-url.
+
+  parameters:
+    TrackId:
+      name: trackId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    PlaylistId:
+      name: playlistId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Page:
+      name: page
+      in: query
+      description: One-based page number.
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: page_size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  # UUID, размер страницы и порядок элементов требуют проверки.
+
+  headers:
+    AcceptRanges:
+      description: Byte range support.
+      schema: { type: string, const: bytes }
+    ContentLength:
+      description: Number of bytes in this response body.
+      schema: { type: integer, minimum: 0 }
+    PartialContentRange:
+      description: Inclusive range and full file size.
+      schema: { type: string, example: 'bytes 0-1023/4096' }
+    UnsatisfiedContentRange:
+      description: Full file size for an unsatisfiable range.
+      schema: { type: string, example: 'bytes */4096' }
+    NoStore:
+      description: Prevents storage of temporary credentials and URLs.
+      schema: { type: string, const: 'no-store' }
+    PrivateAudioCache:
+      description: Restricts cached audio bytes to the current user agent.
+      schema: { type: string, const: 'private, no-store' }
+    RefreshCookie:
+      description: >-
+        Issued or rotated refresh token. Set-Cookie must include HttpOnly, the
+        deployment's required Secure and SameSite attributes,
+        Path=/api/v1/auth, and an expiry no later than the remaining 14-day
+        absolute session lifetime.
+      schema: { type: string }
+    ClearRefreshCookie:
+      description: >-
+        Clears the refresh cookie using the same name, Path, Secure, and
+        SameSite attributes with an expiry in the past or Max-Age=0.
+      schema: { type: string }
+
+  responses:
+    ValidationError:
+      description: >-
+        Request validation failed. FastAPI must map RequestValidationError to
+        this response instead of returning its default detail array.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: validation_error
+            message: Invalid request data
+    Unauthorized:
+      description: Missing, invalid, or expired access token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: unauthorized
+            message: Authentication required
+    InvalidCredentials:
+      description: Invalid email or password
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: unauthorized
+            message: Invalid email or password
+    InvalidRefreshSession:
+      description: Missing, invalid, expired, or revoked refresh token
+      headers:
+        Set-Cookie: { $ref: '#/components/headers/ClearRefreshCookie' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: unauthorized
+            message: Invalid refresh session
+    InvalidAudioUrl:
+      description: Missing, invalid, expired, or wrong-track audio token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: audio_url_invalid_or_expired
+            message: Request a new audio URL.
+    Forbidden:
+      description: Authenticated user cannot access this resource
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: forbidden
+            message: Access denied
+    NotFound:
+      description: Resource does not exist
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: not_found
+            message: Resource not found
+    Conflict:
+      description: Request conflicts with existing state
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: conflict
+            message: Resource already exists
+    EmailAlreadyRegistered:
+      description: Email is already registered
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example:
+            code: conflict
+            message: Email is already registered
+
+  schemas:
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [validation_error, unauthorized, forbidden, not_found, conflict, range_not_satisfiable, audio_url_invalid_or_expired]
+        message:
+          type: string
+          minLength: 1
+
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [email, login, password]
+      properties:
+        email:
+          type: string
+          format: email
+          description: Unique account email used for authentication.
+        login:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Non-unique display nickname; never used for authentication.
+        password:
+          type: string
+          format: password
+          minLength: 8
+          writeOnly: true
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          description: Account email; login by nickname is not supported.
+        password:
+          type: string
+          format: password
+          writeOnly: true
+    TokenResponse:
+      type: object
+      additionalProperties: false
+      required: [access_token, token_type, expires_in]
+      properties:
+        access_token:
+          type: string
+          description: Access JWT; distinct from the refresh token stored in the cookie.
+        token_type: { type: string, const: bearer }
+        expires_in:
+          type: integer
+          const: 28800
+          description: Access-token lifetime in seconds. Refresh five minutes before expiry.
+    User:
+      type: object
+      description: Account response. Passwords and password hashes are never exposed.
+      additionalProperties: false
+      required: [id, email, login]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        login:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Non-unique display nickname.
+
+    Attribution:
+      type: object
+      additionalProperties: false
+      required: [creator, source_url, license]
+      properties:
+        creator: { type: string }
+        source_url: { type: string, format: uri }
+        license: { type: string }
+        license_url: { type: [string, 'null'], format: uri }
+    Track:
+      type: object
+      additionalProperties: false
+      required: [id, title, artist, album, genre, duration_ms, cover_url, attribution]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        artist: { type: string }
+        album: { type: string }
+        genre: { type: string }
+        duration_ms: { type: integer, minimum: 1 }
+        cover_url: { type: [string, 'null'], format: uri }
+        attribution: { $ref: '#/components/schemas/Attribution' }
+      # Поля трека требуют сверки с общим медианабором.
+    AudioUrl:
+      type: object
+      additionalProperties: false
+      required: [url, expires_at, expires_in]
+      properties:
+        url:
+          type: string
+          format: uri-reference
+          description: Relative or absolute URL suitable for an HTML audio src.
+          example: /api/v1/tracks/2f1c0db0-74f8-4fd2-9552-e3679a521f45/audio?token=eyJ...
+        expires_at:
+          type: string
+          format: date-time
+          description: UTC instant after which the URL is rejected.
+        expires_in:
+          type: integer
+          const: 900
+          description: URL lifetime in seconds.
+    TrackPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, page_size, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Track' } }
+        page: { type: integer, minimum: 1 }
+        page_size: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+
+    PlaylistWrite:
+      type: object
+      additionalProperties: false
+      required: [name, visibility]
+      properties:
+        name: { type: string, minLength: 1 }
+        visibility: { type: string, enum: [private, public] }
+    PlaylistPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1 }
+        visibility: { type: string, enum: [private, public] }
+    PlaylistTrackWrite:
+      type: object
+      additionalProperties: false
+      required: [track_id]
+      properties:
+        track_id: { type: string, format: uuid }
+    PlaylistOrderWrite:
+      type: object
+      additionalProperties: false
+      required: [track_ids]
+      properties:
+        track_ids:
+          type: array
+          items: { type: string, format: uuid }
+      # Формат порядка треков зависит от поддержки дубликатов.
+    Playlist:
+      type: object
+      additionalProperties: false
+      required: [id, owner_id, name, visibility, tracks]
+      properties:
+        id: { type: string, format: uuid }
+        owner_id: { type: string, format: uuid }
+        name: { type: string }
+        visibility: { type: string, enum: [private, public] }
+        tracks: { type: array, items: { $ref: '#/components/schemas/Track' } }
+    PlaylistPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, page_size, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Playlist' } }
+        page: { type: integer, minimum: 1 }
+        page_size: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+
+    ListeningEventWrite:
+      type: object
+      additionalProperties: false
+      required: [track_id, event_type, position_ms, client_event_id]
+      properties:
+        track_id: { type: string, format: uuid }
+        event_type: { type: string, enum: [started, completed, skipped] }
+        position_ms: { type: integer, minimum: 0 }
+        client_event_id: { type: string, format: uuid }
+    ListeningEvent:
+      type: object
+      additionalProperties: false
+      required: [id, track_id, event_type, position_ms, client_event_id, occurred_at]
+      properties:
+        id: { type: string, format: uuid }
+        track_id: { type: string, format: uuid }
+        event_type: { type: string, enum: [started, completed, skipped] }
+        position_ms: { type: integer, minimum: 0 }
+        client_event_id: { type: string, format: uuid }
+        occurred_at: { type: string, format: date-time }
+    ListeningEventPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, page_size, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ListeningEvent' } }
+        page: { type: integer, minimum: 1 }
+        page_size: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
