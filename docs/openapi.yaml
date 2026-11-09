@@ -39,7 +39,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/User' }
         '422': { $ref: '#/components/responses/ValidationError' }
-        '409': { $ref: '#/components/responses/EmailAlreadyRegistered' }
+        '409': { $ref: '#/components/responses/RegistrationConflict' }
 
   /auth/login:
     post:
@@ -178,7 +178,11 @@ paths:
         Returns a URL that can be assigned directly to an HTML audio element.
         The URL is valid for 15 minutes, is bound to the authenticated user and
         track, and may be reused for Range requests until expires_at. It must
-        not be stored or shared.
+        not be stored or shared. The frontend should proactively request a
+        replacement one to two minutes before expires_at, without needlessly
+        changing the active audio source. If playback later fails due to an
+        expired URL, the frontend should use a fresh URL and restore playback
+        position. Seamless recovery is not guaranteed.
       parameters:
         - $ref: '#/components/parameters/TrackId'
       responses:
@@ -250,7 +254,10 @@ paths:
       tags: [Playlists]
       operationId: listPlaylists
       summary: List playlists visible to the current user
-      # Видимость чужих публичных плейлистов.
+      description: >-
+        Returns public and private playlists owned by the current user, plus
+        public playlists owned by other users. Other users' private playlists
+        are never included in this listing.
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
@@ -332,6 +339,9 @@ paths:
       tags: [Playlists]
       operationId: addPlaylistTrack
       summary: Append a track to an owned playlist
+      description: >-
+        A track may appear only once in a given playlist. Adding a track that
+        is already in this playlist returns 409 Conflict.
       requestBody:
         required: true
         content:
@@ -352,7 +362,7 @@ paths:
       tags: [Playlists]
       operationId: reorderPlaylistTracks
       summary: Replace the track order of an owned playlist
-      # Возможность дублирования треков.
+      description: Track IDs in the requested order must not repeat.
       requestBody:
         required: true
         content:
@@ -433,10 +443,15 @@ paths:
       operationId: recordListeningEvent
       summary: Record a listening event for the current user
       description: >-
-        Draft rule: a completed event counts when position_ms is at least 90%
-        of track duration_ms. A repeated client_event_id for the same user
-        returns the existing event without adding another completion.
-      # Порог, источник времени и ключ повторов.
+        Team-agreed event thresholds: started is recorded after 10 seconds
+        of listening; skipped is recorded when the user abandons the track
+        before reaching 10 seconds of listening; completed requires listening
+        to at least 90% of the track duration. Pausing without abandoning a
+        track is not, by itself, skipped. The playback position (position_ms)
+        is not proof of actual listening time. The precise client-side counting
+        method for completed still needs confirmation. A repeated
+        client_event_id for the same user returns the existing event without
+        adding another completion.
       requestBody:
         required: true
         content:
@@ -675,14 +690,14 @@ components:
           example:
             code: conflict
             message: Resource already exists
-    EmailAlreadyRegistered:
-      description: Email is already registered
+    RegistrationConflict:
+      description: Email or username is already registered
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
           example:
             code: conflict
-            message: Email is already registered
+            message: Email or username is already registered
 
   schemas:
     ApiError:
@@ -710,7 +725,7 @@ components:
           type: string
           minLength: 1
           maxLength: 50
-          description: Non-unique display nickname; never used for authentication.
+          description: Required unique public username (1-50 characters). Authentication is by email only.
         password:
           type: string
           format: password
@@ -754,7 +769,7 @@ components:
           type: string
           minLength: 1
           maxLength: 50
-          description: Non-unique display nickname.
+          description: Unique public username, not an authentication identifier.
 
     Attribution:
       type: object
@@ -773,8 +788,18 @@ components:
         id: { type: string, format: uuid }
         title: { type: string }
         artist: { type: string }
-        album: { type: string }
-        genre: { type: string }
+        album:
+          type: string
+          minLength: 1
+          description: >-
+            Required release title. For a standalone single without a distinct
+            release title, use the track title.
+        genre:
+          type: string
+          minLength: 1
+          description: >-
+            Required non-empty genre assigned during track import. Unknown
+            source genre tags should be handled by the importer, not by null.
         duration_ms: { type: integer, minimum: 1 }
         cover_url: { type: [string, 'null'], format: uri }
         attribution: { $ref: '#/components/schemas/Attribution' }
@@ -834,17 +859,30 @@ components:
       properties:
         track_ids:
           type: array
+          uniqueItems: true
           items: { type: string, format: uuid }
-      # Формат порядка треков зависит от поддержки дубликатов.
+    PlaylistOwner:
+      type: object
+      description: Public owner identity without private account data such as email.
+      additionalProperties: false
+      required: [id, login]
+      properties:
+        id: { type: string, format: uuid }
+        login: { type: string, minLength: 1, maxLength: 50 }
     Playlist:
       type: object
       additionalProperties: false
-      required: [id, owner_id, name, visibility, tracks]
+      required: [id, owner_id, owner, name, visibility, cover_url, tracks]
       properties:
         id: { type: string, format: uuid }
         owner_id: { type: string, format: uuid }
+        owner: { $ref: '#/components/schemas/PlaylistOwner' }
         name: { type: string }
         visibility: { type: string, enum: [private, public] }
+        cover_url:
+          type: [string, 'null']
+          format: uri-reference
+          description: Null means the frontend uses the default playlist cover.
         tracks: { type: array, items: { $ref: '#/components/schemas/Track' } }
     PlaylistPage:
       type: object
@@ -863,7 +901,10 @@ components:
       properties:
         track_id: { type: string, format: uuid }
         event_type: { type: string, enum: [started, completed, skipped] }
-        position_ms: { type: integer, minimum: 0 }
+        position_ms:
+          type: integer
+          minimum: 0
+          description: Playback cursor in milliseconds; not verified listening duration.
         client_event_id: { type: string, format: uuid }
     ListeningEvent:
       type: object
