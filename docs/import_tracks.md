@@ -34,25 +34,30 @@ Discovery reads live source results; only the committed manifest is pinned.
 
 ## Schema and attribution
 
-`tracks` matches the supplied ER diagram exactly:
+`tracks` follows the catalog constraints agreed in PR #31:
 
 | Column | Type |
 | --- | --- |
 | id | UUID primary key |
 | title | varchar |
 | artist | varchar |
-| album | varchar |
-| genre | varchar |
+| album | varchar(255), NOT NULL |
+| genre | varchar(100), NOT NULL |
 | duration_ms | positive integer |
-| audio_key | text, path relative to the audio root |
-| cover_url | text |
+| audio_key | text, NOT NULL UNIQUE, relative to the audio root |
+| cover_url | nullable text |
 
-The related `track_licenses` table stores `track_id`, `license`, `license_url`,
-`source_url` and `attribution`. Track and attribution commit in one transaction.
-The application should expose the attribution alongside each track or in a
-credits page. Retain any additional notices in the source snapshots when
-redistributing the catalog. Licensing is recorded as declared by the uploader;
-these metadata records are evidence, not an independent rights audit.
+The proposed public mapping uses `track_licenses` as the source of
+`Track.attribution`. `TrackResponse.from_catalog` emits `creator`, `source_url`,
+`license` and nullable `license_url`, matching the OpenAPI contract. It keeps
+the internal audio key and credit text out of the response. New manifests can
+specify a creator distinct from the artist. For the pinned catalog, the
+collector originally populated `artist` from source creator metadata, so older
+manifest rows default `creator` to that value.
+
+Track and credit commit in one transaction. Retain the original notices in the
+source snapshots when redistributing. Attribution mapping still requires team
+approval and integration into the shared Backend response path.
 
 The collector uses a repository-created cover at `data/covers/default.svg`
 instead of redistributing album artwork. The web service must mount/serve
@@ -72,36 +77,35 @@ export POSTGRES_PASSWORD='spotify_local'
 docker compose -f compose.import.yaml --profile import run --build --rm import-tracks
 ```
 
-This starts PostgreSQL 17, waits for readiness and runs the Python 3.12 importer.
-Tables/data persist in the `catalog_db` volume. It does not expose a host port.
-Repeat the same command: existing IDs are skipped. It never overwrites existing
-metadata. `ON CONFLICT DO NOTHING` also handles concurrent imports atomically.
-Different UUIDs denote different catalog tracks; the collector additionally
-removes files with identical source checksums.
+This starts a dedicated PostgreSQL 17 database, applies Alembic revision
+`catalog_0001` and imports the catalog with Python 3.12. Compose uses project
+`mini-spotify-catalog` and database `mini_spotify_catalog`, with a separate
+volume from the earlier prototype. Existing IDs are skipped on rerun. A
+different ID with an occupied audio key produces a validation report error.
+The collector also removes files with identical source checksums.
 
-For a different existing database:
+For local use against a fresh **standalone** PostgreSQL database:
 
 ```sh
-python3.12 -m venv .venv
-. .venv/bin/activate
-pip install -r requirements-import.txt
-export DATABASE_URL='postgresql+psycopg://user:password@localhost:5432/mini_spotify'
-python -m scripts.import_tracks data/tracks.json --audio-root data/audio --init-schema
+uv sync --locked --python 3.12
+export DATABASE_URL='postgresql+psycopg://user:password@localhost:5432/mini_spotify_catalog'
+uv run --locked python -m scripts.import_tracks data/tracks.json --audio-root data/audio --migrate-standalone
 ```
 
-`--init-schema` creates missing tables for standalone development only; it does
-not alter existing tables. A database created using the earlier draft model
-must be migrated before importing. Integrate these tables into the team's
-Alembic migrations when the backend scaffold lands. Do not drop existing tables.
-The standalone Compose file must be coordinated with the owner of the main stack.
+The standalone revision has its own version table. After Issue #5 lands,
+move the models to the shared SQLAlchemy Base, adapt this revision to the
+current Backend head, and recheck that Alembic has one head. The isolated
+Compose setup is the proposed workflow pending DevOps approval.
 
 ## Manifest and error handling
 
 JSON is an array of objects. CSV uses UTF-8 (optional BOM), a comma delimiter and
-a header with the same field names. Required fields are the eight Track columns
-plus `license`, `license_url`, `source_url`, `attribution`. Unknown source fields
-are retained in JSON but ignored by the importer. Title, artist, album, genre and
-license are non-empty strings up to 255 characters. Duration is a positive
+a header with the same field names. Required input fields are `id`, `title`,
+`artist`, `genre`, `duration_ms`, `audio_key`, `license`, `source_url` and
+`attribution` (credit text). The importer uses the title as the album for a
+single without a named release. Missing or blank cover and license URLs become
+NULL. Unknown source fields are ignored. Genre is limited to 100 characters.
+Title, artist, album, creator and license are limited to 255 characters. Duration is a positive
 32-bit integer in milliseconds. IDs must be UUIDs. Source/license URLs use
 HTTP(S); cover URLs may also be local absolute URL paths such as `/covers/default.svg`.
 
@@ -125,8 +129,7 @@ docker compose -f compose.import.yaml --profile test run --build --rm test-impor
 
 Tests run under Python 3.12 against SQLite and PostgreSQL 17. PostgreSQL tests use
 unique temporary schemas and remove those schemas afterwards, leaving catalog
-records intact. For local pytest use `pip install -r requirements-test.txt` and
-set `TEST_DATABASE_URL` to a dedicated test database; without it PostgreSQL cases
+records intact. For local pytest use `uv run --locked pytest` and set `TEST_DATABASE_URL` to a dedicated test database; without it PostgreSQL cases
 are explicitly skipped.
 
 To check downloaded audio and source evidence:
@@ -138,5 +141,5 @@ docker compose -f compose.import.yaml --profile test run --rm --entrypoint pytho
 To inspect the populated database:
 
 ```sh
-docker compose -f compose.import.yaml exec db psql -U spotify -d mini_spotify -c 'SELECT count(*) FROM tracks; SELECT count(*) FROM track_licenses;'
+docker compose -f compose.import.yaml exec db psql -U spotify -d mini_spotify_catalog -c 'SELECT count(*) FROM tracks; SELECT count(*) FROM track_licenses;'
 ```

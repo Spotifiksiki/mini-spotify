@@ -8,17 +8,19 @@ import sys
 from urllib.parse import urlparse
 from uuid import UUID
 
+from alembic.util.exc import CommandError
 from sqlalchemy import create_engine
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from backend.models import Base, Track, TrackLicense
+from scripts.catalog_models import Track, TrackLicense
+from scripts.catalog_schema import upgrade_catalog
 
 TEXT_FIELDS = {
-    "id": 255, "title": 255, "artist": 255, "album": 255, "genre": 255,
-    "audio_key": 2048, "cover_url": 2048, "license": 255,
-    "license_url": 2048, "source_url": 2048,
+    "id": 255, "title": 255, "artist": 255, "genre": 100,
+    "audio_key": 2048, "license": 255,
+    "source_url": 2048,
 }
 
 
@@ -44,8 +46,16 @@ def validate(row, audio_root):
     if not isinstance(row, dict):
         raise ValueError("track must be an object")
     values = {}
-    for field, limit in TEXT_FIELDS.items():
+    fields = dict(TEXT_FIELDS, album=255, creator=255, cover_url=2048, license_url=2048)
+    for field, limit in fields.items():
         value = row.get(field)
+        if field == "album" and (value is None or isinstance(value, str) and not value.strip()):
+            value = values["title"]
+        if field == "creator" and (value is None or isinstance(value, str) and not value.strip()):
+            value = values["artist"]
+        if field in ("cover_url", "license_url") and (value is None or isinstance(value, str) and not value.strip()):
+            values[field] = None
+            continue
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"{field}: non-empty string required")
         value = value.strip()
@@ -67,14 +77,17 @@ def validate(row, audio_root):
         raise ValueError("attribution: non-empty string required")
     values["attribution"] = attribution.strip()
     for field in ("license_url", "source_url"):
+        if values[field] is None:
+            continue
         url = urlparse(values[field])
         if url.scheme not in ("http", "https") or not url.netloc:
             raise ValueError(f"{field}: HTTP(S) URL required")
     cover = values["cover_url"]
-    parsed_cover = urlparse(cover)
-    if not ((cover.startswith("/") and not cover.startswith("//") and ".." not in Path(cover).parts)
-            or (parsed_cover.scheme in ("http", "https") and parsed_cover.netloc)):
-        raise ValueError("cover_url: HTTP(S) URL or local absolute URL path required")
+    if cover is not None:
+        parsed_cover = urlparse(cover)
+        local_cover = cover.startswith("/") and not cover.startswith("//") and ".." not in Path(cover).parts
+        if not (local_cover or parsed_cover.scheme in ("http", "https") and parsed_cover.netloc):
+            raise ValueError("cover_url: HTTP(S) URL or local absolute URL path required")
     relative = Path(values["audio_key"])
     root = audio_root.resolve()
     target = (root / relative).resolve()
@@ -115,14 +128,17 @@ def import_tracks(engine, manifest, audio_root):
                 added = session.execute(statement).scalar_one_or_none()
                 if added is not None:
                     session.add(TrackLicense(
-                        track_id=added, license=values["license"],
+                        track_id=added, creator=values["creator"], license=values["license"],
                         license_url=values["license_url"], source_url=values["source_url"],
                         attribution=values["attribution"],
                     ))
             report["imported" if added is not None else "skipped"] += 1
-        except SQLAlchemyError:
-            # Do not expose connection strings, credentials or SQL parameters.
-            report["errors"].append(f"Record {number}: database write failed; check database availability and schema")
+        except SQLAlchemyError as exc:
+            # Report expected conflicts without exposing SQL or credentials.
+            if isinstance(exc, IntegrityError) and getattr(getattr(exc.orig, "diag", None), "constraint_name", None) == "uq_tracks_audio_key":
+                report["errors"].append(f"Record {number}: audio_key already belongs to another track")
+            else:
+                report["errors"].append(f"Record {number}: database write failed; check database availability and schema")
     return report
 
 
@@ -130,7 +146,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--audio-root", type=Path, required=True)
-    parser.add_argument("--init-schema", action="store_true", help="Create missing tables for initial development only")
+    parser.add_argument("--migrate-standalone", "--init-schema", action="store_true",
+                        help="Apply isolated catalog migrations to a dedicated standalone database")
     args = parser.parse_args()
     url = os.environ.get("DATABASE_URL", "")
     if not url.startswith("postgresql+psycopg://"):
@@ -138,10 +155,11 @@ def main():
     engine = None
     try:
         engine = create_engine(url, connect_args={"connect_timeout": 5})
-        if args.init_schema:
-            Base.metadata.create_all(engine)
+        if args.migrate_standalone:
+            with engine.begin() as connection:
+                upgrade_catalog(connection)
         report = import_tracks(engine, args.manifest, args.audio_root)
-    except (SQLAlchemyError, ValueError):
+    except (CommandError, SQLAlchemyError, ValueError):
         report = {"read": 0, "imported": 0, "skipped": 0, "errors": ["Database initialization failed; check DATABASE_URL and schema"]}
     finally:
         if engine is not None:

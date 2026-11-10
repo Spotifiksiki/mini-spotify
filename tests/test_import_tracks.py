@@ -6,10 +6,12 @@ import wave
 from uuid import UUID
 
 import pytest
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine, func, select, update
+from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.models import Base, Track, TrackLicense
+from scripts.catalog_models import Track, TrackLicense
+from scripts.catalog_schema import TrackResponse, upgrade_catalog
 from scripts.import_tracks import import_tracks, validate
 
 
@@ -41,7 +43,8 @@ def engine(request):
         engine = engine.execution_options(schema_translate_map={None: schema})
     else:
         engine = create_engine("sqlite://")
-    Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        upgrade_catalog(connection)
     yield engine
     if request.param == "postgresql":
         with engine.begin() as connection:
@@ -184,3 +187,61 @@ def test_concurrent_imports(engine, catalog):
     assert all(not result["errors"] for result in results)
     with Session(engine) as session:
         assert session.scalar(select(func.count()).select_from(TrackLicense)) == 1
+
+
+def test_public_track_attribution_and_optional_cover(engine, catalog):
+    manifest, root, rows = catalog
+    row = {**rows[0], "creator": "Recording author", "album": "", "cover_url": None, "license_url": None}
+    manifest.write_text(json.dumps([row]))
+
+    assert import_tracks(engine, manifest, root)["imported"] == 1
+    with Session(engine) as session:
+        track = session.get(Track, UUID(row["id"]))
+        credit = session.get(TrackLicense, track.id)
+        response = TrackResponse.from_catalog(track, credit).model_dump(mode="json")
+    assert response == {
+        "id": row["id"],
+        "title": row["title"],
+        "artist": row["artist"],
+        "album": row["title"],
+        "genre": row["genre"],
+        "duration_ms": row["duration_ms"],
+        "cover_url": None,
+        "attribution": {
+            "creator": "Recording author",
+            "source_url": row["source_url"],
+            "license": row["license"],
+            "license_url": None,
+        },
+    }
+
+
+def test_same_audio_key_with_different_id_is_rejected(engine, catalog):
+    manifest, root, rows = catalog
+    manifest.write_text(json.dumps([
+        rows[0], {**rows[0], "id": "a252f38d-377e-4aa9-95a8-cf63bd54cc2a"},
+    ]))
+    report = import_tracks(engine, manifest, root)
+    assert report["imported"] == 1
+    assert report["skipped"] == 0
+    assert len(report["errors"]) == 1
+    if engine.dialect.name == "postgresql":
+        assert "audio_key already belongs to another track" in report["errors"][0]
+    with Session(engine) as session:
+        assert session.scalar(select(func.count()).select_from(TrackLicense)) == 1
+
+
+@pytest.mark.parametrize("field,value,error", [
+    ("audio_key", None, IntegrityError),
+    ("album", None, IntegrityError),
+    ("genre", None, IntegrityError),
+    ("genre", "x" * 101, DataError),
+    ("duration_ms", 0, IntegrityError),
+])
+def test_database_enforces_track_constraints(engine, catalog, field, value, error):
+    if engine.dialect.name != "postgresql":
+        pytest.skip("Production schema is checked on PostgreSQL")
+    manifest, root, _ = catalog
+    assert import_tracks(engine, manifest, root)["imported"] == 1
+    with pytest.raises(error), engine.begin() as connection:
+        connection.execute(update(Track).values({field: value}))

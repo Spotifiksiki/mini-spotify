@@ -1,14 +1,16 @@
-FROM python:3.12-slim AS runtime
+FROM ghcr.io/astral-sh/uv:0.8.17 AS uv
+FROM python:3.12-slim AS base
+COPY --from=uv /uv /uvx /bin/
 WORKDIR /app
-COPY requirements-import.txt .
-RUN pip install --no-cache-dir -r requirements-import.txt
-COPY backend backend
+ENV UV_PYTHON_DOWNLOADS=never
+COPY pyproject.toml uv.lock ./
 COPY scripts scripts
-ENTRYPOINT ["python", "-m", "scripts.import_tracks"]
 
-FROM runtime AS tests
-COPY requirements-test.txt .
-RUN pip install --no-cache-dir -r requirements-test.txt
+FROM base AS runtime
+RUN uv sync --locked --no-dev
+ENTRYPOINT ["/app/.venv/bin/python", "-m", "scripts.import_tracks"]
+
+FROM base AS tests
+RUN uv sync --locked
 COPY tests tests
-COPY pyproject.toml .
-ENTRYPOINT ["python", "-m", "pytest"]
+ENTRYPOINT ["/app/.venv/bin/python", "-m", "pytest"]

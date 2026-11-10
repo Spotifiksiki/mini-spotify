@@ -1,25 +1,27 @@
-# Catalog verification
+# Catalog verification for PR #26
 
-Verified on 2026-11-05 using Python 3.12 containers and PostgreSQL 17.11.
+Verified against main revision `eca10d0` (PR #31), with Python 3.12.16,
+PostgreSQL 17.11 and dependencies installed with `uv sync --locked`.
 
-- Manifest: 250 tracks, 250 unique UUIDs and unique source audio checksums.
-- Download: 250 original MP3 files, 1,686,875,491 bytes (1.69 GB).
-- Audio verification: all files match source size/MD5; MP3 headers parse;
-  measured durations differ from manifest values by at most one second.
-- Source verification: all selected release snapshots explicitly declare CC BY 4.0;
-  each selected file/checksum exists in its saved source metadata.
-- First import: read 250, imported 250, skipped 0, errors 0.
-- Repeat import: read 250, imported 0, skipped 250, errors 0.
-- Database checks: public.tracks contains 250 rows; public.track_licenses contains
-  250 rows. Tracks has the eight columns from the supplied ER diagram, with UUID
-  IDs and integer duration_ms.
-- Automated tests: 43 passed, 1 skipped. Only SQLite's concurrency scenario is
-  skipped; the corresponding PostgreSQL concurrency test passes.
+- Alembic applied `catalog_0001` to a fresh standalone database.
+- First import read and inserted 250 tracks with zero errors.
+- Repeat import read and skipped 250 tracks with zero inserts or errors.
+- SQL verified 250 tracks, 250 distinct audio keys and 250 license rows with
+  creators. The database reports `audio_key NOT NULL UNIQUE`, `album NOT NULL`,
+  `genre VARCHAR(100) NOT NULL` and nullable `cover_url`. The duration check
+  and license foreign key are present.
+- Pytest reported **52 passed, 6 skipped**. All PostgreSQL cases ran. The
+  skipped cases are the SQLite variants of the five PostgreSQL constraint
+  checks and the concurrency check.
+- Tests verified that a duplicate audio key with a different track ID fails,
+  and that public attribution includes creator, source and license without
+  exposing the audio key.
 
-Database: `mini_spotify`, user `spotify`, Compose service `db`, container
-`mini-spotify-db-1`, persistent Docker volume `mini-spotify_catalog_db`.
-Audio: `data/audio/`; default cover: `data/covers/default.svg`.
-See `docs/import_tracks.md` for exact reproduction and inspection commands.
+The Compose project `mini-spotify-catalog-pr26` used a separate catalog database
+and volume. Commands to reproduce the checks are in
+[the catalog guide](import_tracks.md).
 
-This verifies the standalone local catalog stack. Main-stack integration,
-Alembic integration and independent code review remain team follow-up work.
+Issues #8 and #9 remain open. Once Issue #5 provides the shared Base and
+baseline migration, integrate the models, make the catalog revision descend
+from the current backend head, and test the combined migration chain.
+The public attribution mapping and Compose integration await team approval.

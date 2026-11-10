@@ -83,7 +83,7 @@ def discover(root, count):
                 continue
             title = text(file.get("title"))
             artist = text(file.get("creator") or info.get("creator"))
-            album = text(file.get("album") or info.get("title"))
+            album = text(file.get("album")) or text(info.get("title")) or title
             if not all((title, artist, album)) or max(map(len, (title, artist, album))) > 255:
                 continue
             source = "https://archive.org/details/" + quote(identifier)
@@ -95,7 +95,7 @@ def discover(root, count):
             tracks.append({
                 "id": track_id, "title": title, "artist": artist, "album": album,
                 "genre": genre, "duration_ms": duration, "audio_key": track_id + ".mp3",
-                "cover_url": "/covers/default.svg", "license": "CC-BY-4.0",
+                "cover_url": "/covers/default.svg", "creator": artist, "license": "CC-BY-4.0",
                 "license_url": LICENSE, "source_url": source,
                 "attribution": f'{title} — {artist}. {album}. CC BY 4.0 ({LICENSE}). Source: {source}. Audio unchanged.',
                 "download_url": audio_url, "source_filename": name,
