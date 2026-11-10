@@ -1,0 +1,492 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn710001.ca.archive.org",
+        "dir": "/0/items/psychI4"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn710001.ca.archive.org",
+        "dir": "/0/items/psychI4"
+      }
+    ]
+  },
+  "created": 1793884917,
+  "d1": "dn801700.us.archive.org",
+  "dir": "/0/items/psychI4",
+  "files": [
+    {
+      "name": "01.Преодоление.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "Психические расстройства(CD1)/01.Преодоление.mp3",
+      "mtime": "1778377701",
+      "size": "37425",
+      "md5": "1e32857eb1049500483420f67f2f521f",
+      "crc32": "d25e7a98",
+      "sha1": "08eba49481617265c8b95844da9202a24c5d4c9b"
+    },
+    {
+      "name": "01.Преодоление_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "Психические расстройства(CD1)/01.Преодоление.mp3",
+      "mtime": "1778377757",
+      "size": "256429",
+      "md5": "af3d85f2efcbb973d508566a3cd750d7",
+      "crc32": "ae4c4d9c",
+      "sha1": "e42cf7d87eb6e4c0c6ff136304d45a44f1651a47"
+    },
+    {
+      "name": "02.Голое тело.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "Психические расстройства(CD1)/02.Голое тело.mp3",
+      "mtime": "1778378007",
+      "size": "85160",
+      "md5": "c0586335912b9463d6ce7d31b4e396dc",
+      "crc32": "794fa61c",
+      "sha1": "daa65ec5f3d0f967e2972c6592bcadb2f9a310df"
+    },
+    {
+      "name": "02.Голое тело.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "Психические расстройства(CD1)/02.Голое тело.mp3",
+      "mtime": "1778377669",
+      "size": "19292",
+      "md5": "585fe5156869ffc2a3c2b0dcfa81f69d",
+      "crc32": "bf5bc56f",
+      "sha1": "8e57ab978b2f3645023ad9656a3a0504fc331958"
+    },
+    {
+      "name": "02.Голое тело_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "Психические расстройства(CD1)/02.Голое тело.mp3",
+      "mtime": "1778377784",
+      "size": "288195",
+      "md5": "978f505501123b82e4365202623a6e38",
+      "crc32": "9d347371",
+      "sha1": "4886c57a48e0e6ca708aa3477a3b51c72bc89acd"
+    },
+    {
+      "name": "03.Неврастения.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "Психические расстройства(CD1)/03.Неврастения.mp3",
+      "mtime": "1778377809",
+      "size": "215768",
+      "md5": "d1d11c6070a4f223a171b7bc6ced786c",
+      "crc32": "f6e6a721",
+      "sha1": "a106c966448671a4dc89c6071bbd5c7de09161c9"
+    },
+    {
+      "name": "03.Неврастения.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "Психические расстройства(CD1)/03.Неврастения.mp3",
+      "mtime": "1778377622",
+      "size": "35671",
+      "md5": "af130f053bae29f77f68a8b6660764fe",
+      "crc32": "7624390a",
+      "sha1": "274c4eed872cfda60f1420488b5d8d78641c043b"
+    },
+    {
+      "name": "03.Неврастения_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "Психические расстройства(CD1)/03.Неврастения.mp3",
+      "mtime": "1778377772",
+      "size": "274722",
+      "md5": "a914418c362964437599aa52b985cf05",
+      "crc32": "5b69f257",
+      "sha1": "cbd3dba0cf94cecca4b76cad035b932f1d8d7e6c"
+    },
+    {
+      "name": "04.Психоз.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "Психические расстройства(CD1)/04.Психоз.mp3",
+      "mtime": "1778377888",
+      "size": "251352",
+      "md5": "3c9ad15dcad123396ee519bb988f2646",
+      "crc32": "90cac9b1",
+      "sha1": "459853ac710bf508eeebdc3e3b9e14cd34de8a9c"
+    },
+    {
+      "name": "04.Психоз.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "Психические расстройства(CD1)/04.Психоз.mp3",
+      "mtime": "1778377653",
+      "size": "29333",
+      "md5": "7d96ea30209674cefe67e034dc14d68f",
+      "crc32": "e1df4290",
+      "sha1": "46a695ea237855bbb8e7b86aff037d1575dadcab"
+    },
+    {
+      "name": "04.Психоз_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "Психические расстройства(CD1)/04.Психоз.mp3",
+      "mtime": "1778377732",
+      "size": "282398",
+      "md5": "1e7288b7d61bdf4fce1bae83ceeab480",
+      "crc32": "88ddc3a3",
+      "sha1": "401ee68102ca5114c8993d440f172c31ae477943"
+    },
+    {
+      "name": "05.Глыбы льда.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "Психические расстройства(CD1)/05.Глыбы льда.mp3",
+      "mtime": "1778378022",
+      "size": "38288",
+      "md5": "92796a79f585ea824cae9a33fd8defe7",
+      "crc32": "8a4acaa2",
+      "sha1": "7a8adba2156f374d2b1f22fbdfb22adc076fd93a"
+    },
+    {
+      "name": "05.Глыбы льда.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "Психические расстройства(CD1)/05.Глыбы льда.mp3",
+      "mtime": "1778377637",
+      "size": "25091",
+      "md5": "97f6a793a89e8c71c32f8358c497c2e1",
+      "crc32": "df249e90",
+      "sha1": "e07f8fbfc2764ee7589686ba6098a6854bf5afee"
+    },
+    {
+      "name": "05.Глыбы льда_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "Психические расстройства(CD1)/05.Глыбы льда.mp3",
+      "mtime": "1778377746",
+      "size": "346602",
+      "md5": "080327d0dd78c79368d5c39f362a3737",
+      "crc32": "93d71062",
+      "sha1": "b04e8c1e5bc6c40c81fc876ab581482ba5a9f9e8"
+    },
+    {
+      "name": "06.Жить-Умирать.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "Психические расстройства(CD1)/06.Жить-Умирать.mp3",
+      "mtime": "1778377926",
+      "size": "290192",
+      "md5": "7467623ad164be1640a07b30482a88af",
+      "crc32": "8392d36c",
+      "sha1": "075d3e58897ae6209188e21791f60afad1e3b440"
+    },
+    {
+      "name": "06.Жить-Умирать.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "Психические расстройства(CD1)/06.Жить-Умирать.mp3",
+      "mtime": "1778377686",
+      "size": "45321",
+      "md5": "c48d7bd04b1cec3b81067a688982c039",
+      "crc32": "2d2e1954",
+      "sha1": "c947127a4732d3881c6829ab930eaf4c2d1cdcc8"
+    },
+    {
+      "name": "06.Жить-Умирать_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "Психические расстройства(CD1)/06.Жить-Умирать.mp3",
+      "mtime": "1778377716",
+      "size": "228962",
+      "md5": "7cf678d3aa9ebb398443aef00c08a319",
+      "crc32": "b6635b5e",
+      "sha1": "f5f6a91c5eb43dbc32ad87b0a1cce3feee6c19e6"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1778376169",
+      "size": "13029",
+      "md5": "f3cc1a660d3b15f4033f7b8066fee1ef",
+      "crc32": "1d538469",
+      "sha1": "f18ee561175cf5c31d4c5abd37a7f9bb117be02d",
+      "format": "Item Tile"
+    },
+    {
+      "name": "psychI4_archive.torrent",
+      "source": "metadata",
+      "btih": "0e4310cf5020a1e00687bd1a4bb24a27fd3f5c45",
+      "mtime": "1778378317",
+      "size": "13568",
+      "md5": "e2d7692bf4bcc5004d999ed77bc36699",
+      "crc32": "d860149f",
+      "sha1": "e8506720c8fc27623d04c8ce50857f6f7dfb1192",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "psychI4_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "270162ad555fdda9525b21cd363c50cb",
+      "summation": "md5"
+    },
+    {
+      "name": "psychI4_meta.sqlite",
+      "source": "original",
+      "mtime": "1778377595",
+      "size": "73728",
+      "md5": "4c1de495ec391e3b84d6d10b8c802a2c",
+      "crc32": "13be39b4",
+      "sha1": "1cde9b8fc0579140972f4c2f73db33c543e89f68",
+      "format": "Metadata"
+    },
+    {
+      "name": "psychI4_meta.xml",
+      "source": "original",
+      "mtime": "1778378308",
+      "size": "2015",
+      "md5": "a35ca2d4060ae55f9c7c7f59bc4a3474",
+      "crc32": "a2e580d6",
+      "sha1": "caf3ee92e9835448a195f1411e1bd4bcb9888282",
+      "format": "Metadata"
+    },
+    {
+      "name": "Психические расстройства(CD1)/01.Преодоление.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "Психические расстройства(CD1)/01.Преодоление.mp3",
+      "mtime": "1778378040",
+      "size": "50064",
+      "md5": "cf8c1c294ed529b67b090feb97153303",
+      "crc32": "c2f036d0",
+      "sha1": "42080e7961b53077cbb09288d6de9301162be2ba"
+    },
+    {
+      "name": "Психические расстройства(CD1)/01.Преодоление.mp3",
+      "source": "original",
+      "mtime": "1778376514",
+      "size": "7701987",
+      "md5": "00b3e139d383c0e08f49300a56fb4c19",
+      "crc32": "874ea624",
+      "sha1": "c43520e57e211e1d3fb3a21aad56628b2a432efc",
+      "format": "VBR MP3",
+      "length": "192.44",
+      "title": "Преодоление",
+      "creator": "Kim Raison & Нестандартное video мира",
+      "album": "Психические расстройства как структура нормальности",
+      "track": "1",
+      "artist": "Kim Raison & Нестандартное video мира",
+      "genre": "Noise/Acoustic",
+      "external-identifier": "urn:acoustid:17725f5d-5f62-491b-922f-7828892122d7"
+    },
+    {
+      "name": "Психические расстройства(CD1)/01.Преодоление.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "Психические расстройства(CD1)/01.Преодоление.mp3",
+      "mtime": "1778377978",
+      "size": "37425",
+      "md5": "d5574d6a1699fa9e4fa93dc791252ee2",
+      "crc32": "d515c2ea",
+      "sha1": "8a539bce55c4f01de68ba371c2edef5a8ee25168"
+    },
+    {
+      "name": "Психические расстройства(CD1)/01.Преодоление_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "Психические расстройства(CD1)/01.Преодоление.mp3",
+      "mtime": "1778377990",
+      "size": "256551",
+      "md5": "34e493cd8b036f100e4eea6b1f02632b",
+      "crc32": "cf1a1baa",
+      "sha1": "415d125d3471802c850f738a36ea6902cf3cc38e"
+    },
+    {
+      "name": "Психические расстройства(CD1)/02.Голое тело.mp3",
+      "source": "original",
+      "mtime": "1778376568",
+      "size": "13238902",
+      "md5": "476fc81907f786731a5c1ab1205acefd",
+      "crc32": "77074f4c",
+      "sha1": "e72a327c3251c633f213fcede32db3d7ceaff667",
+      "format": "VBR MP3",
+      "length": "330.87",
+      "title": "Голое тело",
+      "creator": "Kim Raison & Нестандартное video мира",
+      "album": "Психические расстройства как структура нормальности",
+      "track": "2",
+      "artist": "Kim Raison & Нестандартное video мира",
+      "genre": "Other",
+      "external-identifier": "urn:acoustid:704442e1-a183-4b3f-811b-bac7d9508d02"
+    },
+    {
+      "name": "Психические расстройства(CD1)/03.Неврастения.mp3",
+      "source": "original",
+      "mtime": "1778376864",
+      "size": "29911293",
+      "md5": "09800071fb8cee9f435b7702e2432856",
+      "crc32": "1a4da5dd",
+      "sha1": "3915ed87296ffe9be83183457c044850387a6f5f",
+      "format": "VBR MP3",
+      "length": "747.68",
+      "title": "Неврастения",
+      "creator": "Kim Raison & Нестандартное video мира",
+      "album": "Психические расстройства как структура нормальности",
+      "track": "3",
+      "artist": "Kim Raison & Нестандартное video мира",
+      "genre": "Other",
+      "external-identifier": "urn:acoustid:27f8b58a-1ec5-4554-8b30-91b54c6aaadc"
+    },
+    {
+      "name": "Психические расстройства(CD1)/04.Психоз.mp3",
+      "source": "original",
+      "mtime": "1778377253",
+      "size": "43769775",
+      "md5": "b2b06c7d72c3c47dd5d1cb81e56d0b90",
+      "crc32": "b9f5a88a",
+      "sha1": "18e7c112949edff749723e7c713cff511a562413",
+      "format": "VBR MP3",
+      "length": "1094.14",
+      "title": "Психоз",
+      "creator": "Kim Raison & Нестандартное video мира",
+      "album": "Психические расстройства как структура нормальности",
+      "track": "4",
+      "artist": "Kim Raison & Нестандартное video мира",
+      "genre": "Other",
+      "external-identifier": "urn:acoustid:5fc5557c-67b6-4020-9ed8-7a6bd71f2906"
+    },
+    {
+      "name": "Психические расстройства(CD1)/05.Глыбы льда.mp3",
+      "source": "original",
+      "mtime": "1778377269",
+      "size": "8798085",
+      "md5": "3f18de90fd877d695b164d7376ce3164",
+      "crc32": "443ceb1f",
+      "sha1": "03950aeee282ae6fe8de759f8c2e0b1ea924e377",
+      "format": "VBR MP3",
+      "length": "219.85",
+      "creator": "Kim Raison & Нестандартное video мира",
+      "album": "Психические расстройства как структура нормальности",
+      "track": "5",
+      "title": "Глыбы льда",
+      "artist": "Kim Raison & Нестандартное video мира",
+      "genre": "Other",
+      "external-identifier": "urn:acoustid:efe40dfb-ba35-4cca-aa70-b4ff950be1e5"
+    },
+    {
+      "name": "Психические расстройства(CD1)/06.Жить-Умирать.mp3",
+      "source": "original",
+      "mtime": "1778377590",
+      "size": "44156387",
+      "md5": "3174abdcd748e3cec818791127901cbc",
+      "crc32": "a893965a",
+      "sha1": "961bdacf7c2827dcf9a5e00cca6aa65434e33281",
+      "format": "VBR MP3",
+      "length": "1103.8",
+      "title": "Жить/Умирать",
+      "creator": "Kim Raison & Нестандартное video мира",
+      "album": "Психические расстройства как структура нормальности",
+      "track": "6",
+      "artist": "Kim Raison & Нестандартное video мира",
+      "genre": "Other",
+      "external-identifier": "urn:acoustid:505b010e-d3d6-4971-a017-038946441b29"
+    },
+    {
+      "name": "Психические расстройства(CD1)/Kim Raison & HVM(CD1) Play list.jpg",
+      "source": "original",
+      "mtime": "1714097023",
+      "size": "19087",
+      "md5": "f2932a781c5625993d1ba806c68175db",
+      "crc32": "93c1f766",
+      "sha1": "24046aa8fff972d95fbb223a038171e652803e14",
+      "format": "JPEG"
+    },
+    {
+      "name": "Психические расстройства(CD1)/Kim Raison & НVM(CD1).jpg",
+      "source": "original",
+      "mtime": "1714097025",
+      "size": "27244",
+      "md5": "c0a3e4934bd9019508408f0b16dd5d16",
+      "crc32": "a2a51a71",
+      "sha1": "2b3287eef2fcd79a369e97cef5cdf9596fa6b067",
+      "format": "JPEG"
+    },
+    {
+      "name": "Психические расстройства(CD1)/Play list.txt",
+      "source": "original",
+      "mtime": "1714097028",
+      "size": "351",
+      "md5": "1269fd004e224888c9018e3eebd6f65f",
+      "crc32": "2a387ab6",
+      "sha1": "411cd663604310f5aaea6b1b54da8e44f949d825",
+      "format": "Text"
+    },
+    {
+      "name": "Психические расстройства(CD1)/desktop.ini",
+      "source": "original",
+      "mtime": "1714097020",
+      "size": "46",
+      "md5": "15478b340a8362bb79fd2a6ea0dde1a0",
+      "crc32": "d17437a5",
+      "sha1": "d48418a9c291d7272431cc5a93102aaba7a94e04",
+      "format": "Unknown"
+    }
+  ],
+  "files_count": 35,
+  "item_last_updated": 1778378317,
+  "item_size": 150819738,
+  "metadata": {
+    "identifier": "psychI4",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": [
+      "Kim Raison",
+      "Нестандартное video мира"
+    ],
+    "date": "2012",
+    "description": "<div>1.Преодоление(3:12)</div><div>2.Голое тело(5:31)</div><div>3.Неврастения(12:28)</div><div>4.Психоз(18:14)</div><div>5.Глыбы льда(3:40)</div><div>6.Жить/Умирать(18:24)</div><div><br /></div><div>Total time:01:01:28</div><div><br /></div><div>Stanislav Patient№2:Гитара(1,6)Обработка(1,4,6)Шумы(4,6)Drum section(4,6)Манипуляции(6)</div><div><br /></div><div>Kim Raison:Вокал(2,5)Текст(2,5)Гитара(1,6)Обработка(2,3,5)Клавиши(2,3,4,5)Бас(2,4,5)Шумы(2,5,6)Drum section(2,5)</div><div><br /></div><div>KIM005<br /></div>",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "noise",
+      "acoustic",
+      "experimental",
+      "electronic",
+      "techno",
+      "power noise",
+      "ambient",
+      "chiptune",
+      "freak neoclassical",
+      "industrial",
+      "post-rock"
+    ],
+    "title": "Kim Raison & Нестандартное video мира - 2012 - Психические расстройства (CD1)",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2024-04-26 01:44:23",
+    "addeddate": "2024-04-26 01:44:23",
+    "year": "2012"
+  },
+  "server": "dn801700.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn801700": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5694155987"
+        },
+        "sys_last_changed": "2026-10-09 07:42:30.258343"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 1566562100,
+  "workable_servers": [
+    "dn801700.us.archive.org"
+  ]
+}

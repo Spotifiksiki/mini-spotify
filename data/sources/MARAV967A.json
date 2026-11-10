@@ -1,0 +1,453 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn720305.ca.archive.org",
+        "dir": "/0/items/MARAV967A"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn720305.ca.archive.org",
+        "dir": "/0/items/MARAV967A"
+      }
+    ]
+  },
+  "created": 1793884886,
+  "d1": "dn601208.us.archive.org",
+  "dir": "/0/items/MARAV967A",
+  "files": [
+    {
+      "name": "01 Front Cover.jpg",
+      "source": "original",
+      "mtime": "1671493547",
+      "size": "227210",
+      "md5": "2bc6588fba98525c0f84a2a2da80f960",
+      "crc32": "559c3987",
+      "sha1": "04aaf68d5ed97488b6957856a0754673aa2c1316",
+      "format": "JPEG",
+      "rotation": "0",
+      "title": "The Front Cover"
+    },
+    {
+      "name": "01 Front Cover_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "01 Front Cover.jpg",
+      "mtime": "1671493665",
+      "size": "10379",
+      "md5": "1f43c24bc9cc7521e52e4d112bb8fe77",
+      "crc32": "ca7110ea",
+      "sha1": "2bc30fc95a3a58fa2b307a55e4790d240e264360"
+    },
+    {
+      "name": "02 Compilation Cover.jpg",
+      "source": "original",
+      "mtime": "1677108938",
+      "size": "245231",
+      "md5": "14eb9fa05b606ab54658f5e282d5d6ca",
+      "crc32": "0ec06d81",
+      "sha1": "d08caeaf68ea8ab5dd04c0f874a06d0d29dfe0fe",
+      "format": "JPEG",
+      "rotation": "0",
+      "title": "Giving a Second Chance Webathon"
+    },
+    {
+      "name": "02 Compilation Cover_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "02 Compilation Cover.jpg",
+      "mtime": "1677108960",
+      "size": "11604",
+      "md5": "f6928912d4df589e86a420367b3ff4bc",
+      "crc32": "130ecc35",
+      "sha1": "345a0ac5d38d7d3d0a95effc1684b56bb39a753e"
+    },
+    {
+      "name": "02 Feeling Cold.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "02 Feeling Cold.mp3",
+      "mtime": "1671494094",
+      "size": "37344",
+      "md5": "01f464361c94cbab30da40f2225198a3",
+      "crc32": "fcf1d876",
+      "sha1": "2b47e04b463f578da076608e708759016688d6cc"
+    },
+    {
+      "name": "02 Feeling Cold.mp3",
+      "source": "original",
+      "mtime": "1671493535",
+      "size": "8651423",
+      "md5": "99da3ea9bf090a555fab4c4737c0a9cd",
+      "crc32": "9282e59d",
+      "sha1": "adf5f10c47e280fe19aee5a907d2d6e27e702c0a",
+      "format": "VBR MP3",
+      "length": "270.29",
+      "title": "Feeling Cold",
+      "creator": "Diamond Eyes",
+      "album": "Feeling Cold",
+      "track": "1",
+      "artist": "Diamond Eyes",
+      "genre": "Electronic Rock",
+      "external-identifier": "urn:acoustid:9bfe0b50-b964-44af-900c-075ff94b8ad3"
+    },
+    {
+      "name": "02 Feeling Cold.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "02 Feeling Cold.mp3",
+      "mtime": "1671493797",
+      "size": "30499",
+      "md5": "bee0a7714f44f4686d44110616ec80ba",
+      "crc32": "800e1b6d",
+      "sha1": "da722f76090461add422032b2aa1ca22d4cc0fa3"
+    },
+    {
+      "name": "02 Feeling Cold_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "02 Feeling Cold.mp3",
+      "mtime": "1671493970",
+      "size": "311192",
+      "md5": "a822e202f5ff5ebcf3df8d84fe1a239e",
+      "crc32": "e812ad81",
+      "sha1": "828a570e96302798c61015223ad52ec0b775ee43"
+    },
+    {
+      "name": "03 Cadence Sample.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "04 Cadence Sample.mp3",
+      "mtime": "1710158409",
+      "size": "30245",
+      "md5": "1b7690ee3b87bc78cebb816674c2cf79",
+      "crc32": "5946432e",
+      "sha1": "0351069b2a8bb0bda0ada5ad0e7300b3ec6e5edf"
+    },
+    {
+      "name": "03 Cadence Sample_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "04 Cadence Sample.mp3",
+      "mtime": "1710158666",
+      "size": "331845",
+      "md5": "3daee641b43b79651ec4f6857f90f1c8",
+      "crc32": "31c61eee",
+      "sha1": "7ed7210a24d270d96512fff2cc52688b54d7b889"
+    },
+    {
+      "name": "03 Nights into Dreams.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "03 Nights into Dreams.mp3",
+      "mtime": "1681706365",
+      "size": "34672",
+      "md5": "99792eb36b750a8ea25730c596cfc8be",
+      "crc32": "db49474f",
+      "sha1": "1eeaa6bf805e7dd451038dac2bd5bd7634567186"
+    },
+    {
+      "name": "03 Nights into Dreams.mp3",
+      "source": "original",
+      "mtime": "1681692932",
+      "size": "6468840",
+      "md5": "c42e5f720a240b0f6263ecb8ee4b2049",
+      "crc32": "1983ce93",
+      "sha1": "3298fa96dde5a12163eb4d9ab041271901a5cd3a",
+      "format": "VBR MP3",
+      "length": "202.08",
+      "title": "Nights into Dreams",
+      "creator": "Diamond Eyes",
+      "track": "2",
+      "artist": "Diamond Eyes",
+      "album": "Feeling Cold",
+      "genre": "Electronic Rock",
+      "external-identifier": "urn:acoustid:60f914ca-c358-4bbe-9bf8-9d2fcadd7542"
+    },
+    {
+      "name": "03 Nights into Dreams.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "03 Nights into Dreams.mp3",
+      "mtime": "1681693433",
+      "size": "38137",
+      "md5": "6ee5d3d252d3fe26e7fef46e248b9792",
+      "crc32": "6c58419e",
+      "sha1": "13c6f352d1b53de703814ac7ee1f0004a3185c1d"
+    },
+    {
+      "name": "03 Nights into Dreams_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "03 Nights into Dreams.mp3",
+      "mtime": "1681695215",
+      "size": "330381",
+      "md5": "b5e753f80d1ac5c5a0aee80328f7fd4b",
+      "crc32": "007f4b64",
+      "sha1": "06081561ad17262881620f4ed132487717a74bc6"
+    },
+    {
+      "name": "04 Cadence Sample.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "04 Cadence Sample.mp3",
+      "mtime": "1710158913",
+      "size": "20776",
+      "md5": "58f74459284482967c533f4fafba8c52",
+      "crc32": "211afa6d",
+      "sha1": "67649ed093451461a4e5ca52f284efc13cf63add"
+    },
+    {
+      "name": "04 Cadence Sample.mp3",
+      "source": "original",
+      "mtime": "1710157840",
+      "size": "2828103",
+      "md5": "522c07cb316cb68d43cc0bb5751afce6",
+      "crc32": "36294d69",
+      "sha1": "cc58c2820678ae20c5f47b07d83938e8241a28ec",
+      "format": "VBR MP3",
+      "length": "141.3",
+      "title": "A Letter to Cadence",
+      "creator": "Diamond Eyes",
+      "album": "Feeling Cold",
+      "track": "3",
+      "artist": "Diamond Eyes",
+      "genre": "Rock",
+      "comment": "(Comments) Sample",
+      "external-identifier": "urn:acoustid:9b627e02-f74a-4a6b-9c43-02b6379c9655"
+    },
+    {
+      "name": "04 Cadence Sample.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "04 Cadence Sample.mp3",
+      "mtime": "1710158822",
+      "size": "30245",
+      "md5": "9ea7038bd256eb151693c5d44e6ac94b",
+      "crc32": "5a274f83",
+      "sha1": "655f74d075dc973ee0e423bf0924f8d6273df30a"
+    },
+    {
+      "name": "04 Cadence Sample_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "04 Cadence Sample.mp3",
+      "mtime": "1710158848",
+      "size": "331844",
+      "md5": "e962c97661f92e0776f7122410cfd988",
+      "crc32": "f74012af",
+      "sha1": "82e90e2229588bc56f863ed1cab50d46f7e97ebf"
+    },
+    {
+      "name": "04 Radio)).afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "04 Radio)).mp3",
+      "mtime": "1743889973",
+      "size": "30488",
+      "md5": "d72afffa01c30eb686606b9973133b12",
+      "crc32": "5891b7c0",
+      "sha1": "10ce149bb25639e2afbc5311b8e06870cc55e5ed"
+    },
+    {
+      "name": "04 Radio)).mp3",
+      "source": "original",
+      "mtime": "1743889903",
+      "size": "5356233",
+      "md5": "49a69f5c08f481c1685384202192ec4f",
+      "crc32": "e835f6a2",
+      "sha1": "21a9e8f9d12321790f969a17eeac49ed06228c9d",
+      "format": "VBR MP3",
+      "length": "167.31",
+      "title": "Radio))",
+      "creator": "Diamond Eyes",
+      "album": "Feeling Cold",
+      "track": "4",
+      "artist": "Diamond Eyes",
+      "genre": "Electronic Rock",
+      "external-identifier": "urn:acoustid:a57ac8af-02f9-4c1b-968e-c3aeda82a54a"
+    },
+    {
+      "name": "04 Radio)).png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "04 Radio)).mp3",
+      "mtime": "1743889944",
+      "size": "38338",
+      "md5": "da08eed7cf8fabed3ab7371745cc213a",
+      "crc32": "4d028a1f",
+      "sha1": "6fb874ca07086b42ec8529247530ad376f0683c3"
+    },
+    {
+      "name": "04 Radio))_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "04 Radio)).mp3",
+      "mtime": "1743889958",
+      "size": "321674",
+      "md5": "9a5e21675d2b91e267ffce135010347e",
+      "crc32": "ae89d30d",
+      "sha1": "01339f5fc0d6f3980a5094116ac10ce4a123a4f9"
+    },
+    {
+      "name": "05 Bridges.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "05 Bridges.mp3",
+      "mtime": "1753887106",
+      "size": "6480",
+      "md5": "0812a646c7fdeccac87b3fc4027c427b",
+      "crc32": "6d7a9a89",
+      "sha1": "a99eb44d5234ee6b13619810e26511415b9d85ef"
+    },
+    {
+      "name": "05 Bridges.mp3",
+      "source": "original",
+      "mtime": "1753887037",
+      "size": "1157664",
+      "md5": "0bedfd729ef8045df09a30ace048bf7f",
+      "crc32": "aca77bbe",
+      "sha1": "defdb574790278120ce8fbed20b30150dbe2a84c",
+      "format": "VBR MP3",
+      "length": "48.07",
+      "track": "05",
+      "comment": "(iTunSMPB) 00000000 00000210 00000930 0000000000204CC0 00000000 00118688 00000000 00000000 00000000 00000000 00000000 00000000",
+      "title": "Bridges",
+      "creator": "Diamond Eyes",
+      "album": "Feeling Cold"
+    },
+    {
+      "name": "05 Bridges.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "05 Bridges.mp3",
+      "mtime": "1753887065",
+      "size": "30057",
+      "md5": "c803f31d92a6f9264003375f81d67d71",
+      "crc32": "f6c61f8d",
+      "sha1": "a96f0458b3afa216f2f41c41162f2530536b48ed"
+    },
+    {
+      "name": "05 Bridges_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "05 Bridges.mp3",
+      "mtime": "1753887075",
+      "size": "329465",
+      "md5": "460fdea1fd29c0d84c091494ee641c4f",
+      "crc32": "1cd6fbc3",
+      "sha1": "e35c978225846fa9f9bf7de7a9f25a84ae325752"
+    },
+    {
+      "name": "MARAV967A_archive.torrent",
+      "source": "metadata",
+      "btih": "aa6231b18a7ad6908740ce0365fb92cdda90d696",
+      "mtime": "1753887307",
+      "size": "7268",
+      "md5": "f53406422c574825127e39e9a354a12d",
+      "crc32": "e739c816",
+      "sha1": "fa2a6aca881cba35b0bb253fa137e7f0d71088ca",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "MARAV967A_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "a81e3155fdd3eb1210cfc03350a9cd8c",
+      "summation": "md5",
+      "title": "The Files' Meta data"
+    },
+    {
+      "name": "MARAV967A_meta.sqlite",
+      "source": "original",
+      "mtime": "1753887041",
+      "size": "36864",
+      "md5": "ace481e098918fa0cfa7ee6ce91bce36",
+      "crc32": "7cf3746e",
+      "sha1": "2f6f562957059d37110638576962febb4f73fa8e",
+      "format": "Metadata",
+      "title": "The Item's SQLite data"
+    },
+    {
+      "name": "MARAV967A_meta.xml",
+      "source": "original",
+      "mtime": "1753887297",
+      "size": "3592",
+      "md5": "f9d16f6f373bb0ca49987833fc31796a",
+      "crc32": "0a1eb6be",
+      "sha1": "25d4e73e6c066c5dbcdb9dd2018816b279d97310",
+      "format": "Metadata",
+      "title": "The Item's Meta data"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1671493587",
+      "size": "4651",
+      "md5": "a79d8d20af0f0d1629d60bfc66a545f9",
+      "crc32": "d06b9300",
+      "sha1": "56235aae27ed5c9858a3d9df0a0ca88fea59ef1d",
+      "format": "Item Tile",
+      "rotation": "0",
+      "title": "The Front Cover thumb"
+    }
+  ],
+  "files_count": 31,
+  "item_last_updated": 1753887308,
+  "item_size": 27292744,
+  "metadata": {
+    "identifier": "MARAV967A",
+    "mediatype": "audio",
+    "artist": "Diamond Eyes",
+    "catalog": "MARAV967A",
+    "catalog-collection-number": "102",
+    "city": [
+      "Wall",
+      "North Bergan"
+    ],
+    "collection": [
+      "netlabel-Maravines",
+      "netlabels"
+    ],
+    "country": "The United States of America",
+    "creator": "Diamond Eyes",
+    "date": "2022-12-10",
+    "description": "Feeling Cold is the demo album, with song writing by Adam Salsano, who plays the digital piano, and programs the drums, and by Chris Lee, who writes the lyrics, and sings. The opening track is released as an audio download on the <i>Giving a Second Chance</i> 2023 Compilation, on March 4th, 2023. A live acoustical set list with Diamond Eyes songs was broadcast on Saturday, March 4th, 2023, on BlowUpRadio.com. The duration of the four songs is 10 minutes, and 11 seconds. The unmastered demos are free to download, with attribution.<div><div><br />The first song, Feeling Cold, is 4 minutes, and 30 seconds.</div><div>Bringing in food, it comes all at once. There was a sound, and I am alone, or in love? When it becomes a horde of thought inside, I can not begin to remember. So here we are, and then it goes. And, I am stuck in the middle, when you never left a spot on anything. But it has not been a good run until you wait out the whole lens. Beginning now the Sun won't come out. And, I recall your face. So many days I had no plans. I am throwing the chord up. So, when I go, will you hold everything that you had? Ready to remember when you had a hole. Instead of a spider spiralling a matchstick. It broke apart when it left, I know. Don't get fast when you are ready to go.<br /><div><br /></div><div>The second song, Nights into Dreams, is 3 minutes, and 22 seconds</div><div>If you find the path that will lead you to the wall, I will go when you don't. Well, you had to know that it was not where I was going. I want to tear you to the wall, I want to tear you to the wall. And, you don't have to go around now. Far away, I can make believe that you are no where. And, you had a way, that a single day was the end. I want to tear you to the wall. I want to tear you to the wall. And, you had to breath that you don't believe that you know, I want to tear you to the wall.</div><div><br /></div><div>The third song is an instrumental, A Letter to Cadence, the fourth is a Radio)).</div><div><br /></div><div><i>Feeling Cold</i> is the one hundred and third <a href=\"http://archive.org/details/netlabel-Maravines?sort=date\" rel=\"ugc nofollow\">release</a>.<br /></div></div></div>",
+    "genre": "Electronic Rock",
+    "language": "eng",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "Demo Album",
+      "Computer Audio Recorder"
+    ],
+    "title": "Feeling Cold",
+    "uploader": "maravines@mail.com",
+    "publicdate": "2022-12-19 23:45:51",
+    "addeddate": "2022-12-19 23:45:51",
+    "year": "2022",
+    "pick": "0",
+    "hidden": "0",
+    "runtime": "10: 39",
+    "rating": "Clean",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "notes": "Febuary 22nd, 2023. 2nd Annual Giving a Second Chance Webathon. BlowUpRadio.\nhttp://blowupradio.com/nftbenefit2023pr.html"
+  },
+  "server": "dn601208.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn601208": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5546191164"
+        },
+        "sys_last_changed": "2026-08-04 15:10:59.107416"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 103782988,
+  "workable_servers": [
+    "dn601208.us.archive.org"
+  ]
+}
