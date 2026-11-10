@@ -697,14 +697,6 @@ components:
           example:
             code: conflict
             message: Email or username is already registered
-    EmailAlreadyRegistered:
-      description: Email is already registered
-      content:
-        application/json:
-          schema: { $ref: '#/components/schemas/ApiError' }
-          example:
-            code: conflict
-            message: Email is already registered
     PlaylistTrackAlreadyExists:
       description: Track is already in this playlist
       content:
@@ -814,7 +806,7 @@ components:
         album: { type: string }
         genre: { type: string }
         duration_ms: { type: integer, minimum: 1 }
-        cover_url: { type: [string, 'null'], format: uri }
+        cover_url: { type: [string, 'null'], format: uri-reference }
         attribution: { $ref: '#/components/schemas/Attribution' }
       # Поля трека требуют сверки с общим медианабором.
     AudioUrl:
@@ -898,7 +890,7 @@ components:
         visibility: { type: string, enum: [private, public] }
         cover_url:
           type: [string, 'null']
-          format: uri
+          format: uri-reference
           description: When null, the frontend displays its default cover.
         tracks: { type: array, items: { $ref: '#/components/schemas/Track' } }
     PlaylistPage:
