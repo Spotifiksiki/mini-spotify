@@ -154,6 +154,8 @@ erDiagram
         uuid track_id FK
         varchar event_type
         int position_ms
+        int played_ms
+        numeric listen_ratio
         uuid client_event_id
         timestamptz occurred_at
     }
