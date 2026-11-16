@@ -52,7 +52,7 @@ export interface paths {
         put?: never;
         /**
          * Rotate the refresh token and issue a new access JWT
-         * @description Validates the refresh cookie, atomically rotates the refresh token, and returns a new eight-hour access JWT. The previous refresh token becomes invalid immediately and must never be accepted again. Rotation does not extend the refresh session's absolute expiry, which remains at most 14 days after the original login. Cookie-authenticated requests require an explicit credentialed CORS allowlist and CSRF protection appropriate to the deployment; wildcard origins are not permitted with credentials.
+         * @description Validates the refresh cookie, atomically rotates the refresh token, and returns a new eight-hour access JWT. The previous refresh token becomes invalid immediately and must never be accepted again. Rotation does not extend the refresh session's absolute expiry, which remains at most 14 days after the original login. The server verifies Origin for this cookie-authenticated request.
          */
         post: operations["refreshAccessToken"];
         delete?: never;
@@ -72,7 +72,7 @@ export interface paths {
         put?: never;
         /**
          * Revoke the current refresh session
-         * @description Revokes the current refresh session and clears its cookie. A revoked refresh token must never be accepted again. OPEN DECISION: immediate revocation of access JWTs issued before logout is not approved; until a revocation mechanism is agreed, an already issued access JWT remains valid until its exp claim.
+         * @description Revokes the current refresh session and clears its cookie. A revoked refresh token must never be accepted again. The server verifies Origin. Already issued access JWTs remain valid until their exp claim; logout does not revoke them immediately.
          */
         post: operations["logoutUser"];
         delete?: never;
@@ -146,7 +146,7 @@ export interface paths {
         put?: never;
         /**
          * Create a temporary URL for browser audio playback
-         * @description Returns a URL that can be assigned directly to an HTML audio element. The URL is valid for 15 minutes, is bound to the authenticated user and track, and may be reused for Range requests until expires_at. It must not be stored or shared.
+         * @description Returns a URL that can be assigned directly to an HTML audio element. The URL is valid for 15 minutes, is bound to the authenticated user and track, and may be reused for Range requests until expires_at. It must not be stored or shared. The client requests a replacement one to two minutes before expiry without replacing an active audio src unless needed. If replacement is necessary, it attempts to preserve playback position. Expiry of this audio URL does not imply expiry of the user's access JWT.
          */
         post: operations["createTrackAudioUrl"];
         delete?: never;
@@ -182,7 +182,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List playlists visible to the current user */
+        /**
+         * List owned and public playlists
+         * @description Includes the current user's public and private playlists and other users' public playlists. Other users' private playlists are excluded.
+         */
         get: operations["listPlaylists"];
         put?: never;
         /** Create a playlist owned by the current user */
@@ -229,7 +232,10 @@ export interface paths {
         get?: never;
         /** Replace the track order of an owned playlist */
         put: operations["reorderPlaylistTracks"];
-        /** Append a track to an owned playlist */
+        /**
+         * Append a track to an owned playlist
+         * @description A track can appear only once in a playlist.
+         */
         post: operations["addPlaylistTrack"];
         delete?: never;
         options?: never;
@@ -308,7 +314,7 @@ export interface paths {
         put?: never;
         /**
          * Record a listening event for the current user
-         * @description Draft rule: a completed event counts when position_ms is at least 90% of track duration_ms. A repeated client_event_id for the same user returns the existing event without adding another completion.
+         * @description Each playback produces exactly one final event: completed when played_ms is at least 70% of track duration_ms; otherwise listened when played_ms is at least max(10000, 10% of duration_ms); otherwise skipped. Evaluate in that order, including exact threshold values. A short track can be completed before 10 seconds of actual playback. played_ms is the length of the union of unique intervals actually played in this playback; seeking and replaying an interval do not increase it. Pausing alone or starting the player without actual playback produces no event. position_ms is only the final player position, not proof of listening. A later playback of the same track may produce another event. The client keeps the same client_event_id when retrying this event. An identical retry returns the existing event with 200; the same ID with different content returns 409. The server checks numerical bounds and consistency of the reported event, but client data alone cannot prove that playback actually occurred.
          */
         post: operations["recordListeningEvent"];
         delete?: never;
@@ -389,7 +395,7 @@ export interface components {
              * @description Unique account email used for authentication.
              */
             email: string;
-            /** @description Non-unique display nickname; never used for authentication. */
+            /** @description Required unique public username; never used for authentication. */
             login: string;
             /** Format: password */
             password: string;
@@ -420,7 +426,7 @@ export interface components {
             id: string;
             /** Format: email */
             email: string;
-            /** @description Non-unique display nickname. */
+            /** @description Unique public username; authentication uses email only. */
             login: string;
         };
         Attribution: {
@@ -439,7 +445,7 @@ export interface components {
             album: string;
             genre: string;
             duration_ms: number;
-            /** Format: uri */
+            /** Format: uri-reference */
             cover_url: string | null;
             attribution: components["schemas"]["Attribution"];
         };
@@ -484,14 +490,27 @@ export interface components {
         PlaylistOrderWrite: {
             track_ids: string[];
         };
+        /** @description Public owner identity; email is not exposed. */
+        PlaylistOwner: {
+            /** Format: uuid */
+            id: string;
+            /** @description Unique public username. */
+            login: string;
+        };
         Playlist: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
             owner_id: string;
+            owner: components["schemas"]["PlaylistOwner"];
             name: string;
             /** @enum {string} */
             visibility: "private" | "public";
+            /**
+             * Format: uri-reference
+             * @description When null, the frontend displays its default cover.
+             */
+            cover_url: string | null;
             tracks: components["schemas"]["Track"][];
         };
         PlaylistPage: {
@@ -503,9 +522,17 @@ export interface components {
         ListeningEventWrite: {
             /** Format: uuid */
             track_id: string;
-            /** @enum {string} */
-            event_type: "started" | "completed" | "skipped";
+            /**
+             * @description Final status determined from the unique played duration.
+             * @enum {string}
+             */
+            event_type: "skipped" | "listened" | "completed";
+            /** @description Final player position in milliseconds, bounded by track duration; not evidence of playback. */
             position_ms: number;
+            /** @description Milliseconds in the union of unique intervals actually played during this playback; must not exceed the track duration. Seeking and replaying an interval do not increase this value. */
+            played_ms: number;
+            /** @description min(played_ms / track duration_ms, 1). */
+            listen_ratio: number;
             /** Format: uuid */
             client_event_id: string;
         };
@@ -514,9 +541,17 @@ export interface components {
             id: string;
             /** Format: uuid */
             track_id: string;
-            /** @enum {string} */
-            event_type: "started" | "completed" | "skipped";
+            /**
+             * @description Final status of this playback.
+             * @enum {string}
+             */
+            event_type: "skipped" | "listened" | "completed";
+            /** @description Final player position in milliseconds, bounded by track duration; not evidence of playback. */
             position_ms: number;
+            /** @description Milliseconds in the union of unique intervals actually played. */
+            played_ms: number;
+            /** @description min(played_ms / track duration_ms, 1). */
+            listen_ratio: number;
             /** Format: uuid */
             client_event_id: string;
             /** Format: date-time */
@@ -651,8 +686,8 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Email is already registered */
-        EmailAlreadyRegistered: {
+        /** @description Email or username is already registered */
+        AccountAlreadyRegistered: {
             headers: {
                 [name: string]: unknown;
             };
@@ -660,7 +695,37 @@ export interface components {
                 /**
                  * @example {
                  *       "code": "conflict",
-                 *       "message": "Email is already registered"
+                 *       "message": "Email or username is already registered"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description Track is already in this playlist */
+        PlaylistTrackAlreadyExists: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "conflict",
+                 *       "message": "Track is already in this playlist"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description The client_event_id was already used with different content */
+        ListeningEventConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "conflict",
+                 *       "message": "Event ID is already used for another event"
                  *     }
                  */
                 "application/json": components["schemas"]["ApiError"];
@@ -688,9 +753,9 @@ export interface components {
         NoStore: "no-store";
         /** @description Restricts cached audio bytes to the current user agent. */
         PrivateAudioCache: "private, no-store";
-        /** @description Issued or rotated refresh token. Set-Cookie must include HttpOnly, the deployment's required Secure and SameSite attributes, Path=/api/v1/auth, and an expiry no later than the remaining 14-day absolute session lifetime. */
+        /** @description Issued or rotated refresh token. Set-Cookie must include HttpOnly, the SameSite=Lax attribute, Secure on HTTPS, Path=/api/v1/auth, and an expiry no later than the remaining 14-day absolute session lifetime. */
         RefreshCookie: string;
-        /** @description Clears the refresh cookie using the same name, Path, Secure, and SameSite attributes with an expiry in the past or Max-Age=0. */
+        /** @description Clears the refresh cookie using the same name, Path, SameSite=Lax, and Secure on HTTPS with an expiry in the past or Max-Age=0. */
         ClearRefreshCookie: string;
     };
     pathItems: never;
@@ -719,7 +784,7 @@ export interface operations {
                     "application/json": components["schemas"]["User"];
                 };
             };
-            409: components["responses"]["EmailAlreadyRegistered"];
+            409: components["responses"]["AccountAlreadyRegistered"];
             422: components["responses"]["ValidationError"];
         };
     };
@@ -1136,7 +1201,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
+            409: components["responses"]["PlaylistTrackAlreadyExists"];
             422: components["responses"]["ValidationError"];
         };
     };
@@ -1271,7 +1336,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["Conflict"];
+            409: components["responses"]["ListeningEventConflict"];
             422: components["responses"]["ValidationError"];
         };
     };
