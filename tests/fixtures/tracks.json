@@ -1,0 +1,16 @@
+[
+  {
+    "id": "7f8583ba-13f9-54af-9792-d2ec27c4ee52",
+    "title": "Synthetic test track",
+    "artist": "Test artist",
+    "album": "Test album",
+    "genre": "Test",
+    "cover_url": "https://example.org/cover.png",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_url": "https://example.org/synthetic-fixture",
+    "duration_ms": 1000,
+    "audio_key": "sample.wav",
+    "attribution": "Synthetic test track by Test artist. CC0-1.0."
+  }
+]

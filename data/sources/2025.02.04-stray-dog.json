@@ -1,0 +1,150 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn721701.ca.archive.org",
+        "dir": "/0/items/2025.02.04-stray-dog"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn721701.ca.archive.org",
+        "dir": "/0/items/2025.02.04-stray-dog"
+      }
+    ]
+  },
+  "created": 1793884729,
+  "d1": "ia600404.us.archive.org",
+  "d2": "ia800404.us.archive.org",
+  "dir": "/28/items/2025.02.04-stray-dog",
+  "files": [
+    {
+      "name": "2025.02.04 - stray dog.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2025.02.04 - stray dog.mp3",
+      "mtime": "1738625964",
+      "size": "37840",
+      "md5": "d0d89b29129765bf0c2d66eb11280d51",
+      "crc32": "6de77c27",
+      "sha1": "bc83df11fe94142a3f50470b2d1288838196835e"
+    },
+    {
+      "name": "2025.02.04 - stray dog.mp3",
+      "source": "original",
+      "mtime": "1738625823",
+      "size": "7323827",
+      "md5": "414f625cc894cd20be5d9a2675fa7f9e",
+      "crc32": "f84e82a8",
+      "sha1": "8f91d55a735f7cfec890f56e444a46dc1109400e",
+      "format": "VBR MP3",
+      "length": "183.07",
+      "title": "stray dog",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai",
+      "comment": "Created with LMMS"
+    },
+    {
+      "name": "2025.02.04 - stray dog.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2025.02.04 - stray dog.mp3",
+      "mtime": "1738625899",
+      "size": "30707",
+      "md5": "7f2a0a1e2509e3d935972a60766eb5ff",
+      "crc32": "3fd88ca0",
+      "sha1": "d2beb92a6e29a317704a6885e00f77de4d484f3b"
+    },
+    {
+      "name": "2025.02.04 - stray dog_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2025.02.04 - stray dog.mp3",
+      "mtime": "1738625928",
+      "size": "261723",
+      "md5": "f130360bb43fd84173e3af9911de917d",
+      "crc32": "0e19e9f8",
+      "sha1": "87379e0496c9a347a6bd11f598480f5b69c459e6"
+    },
+    {
+      "name": "2025.02.04-stray-dog_archive.torrent",
+      "source": "metadata",
+      "btih": "0332a891711b79bc6fe9194b562f3543a6d9c76e",
+      "mtime": "1738625992",
+      "size": "2735",
+      "md5": "a88420e2a2bf61afa67b186aefc6894d",
+      "crc32": "96826524",
+      "sha1": "69b9404af70404348c8b9ee5eef08a19f82680db",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "2025.02.04-stray-dog_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "5846e80db17f623836efe304a4094fc0",
+      "summation": "md5"
+    },
+    {
+      "name": "2025.02.04-stray-dog_meta.sqlite",
+      "source": "original",
+      "mtime": "1738625858",
+      "size": "20480",
+      "md5": "9d8e3ecf3ddf4af7c0724e71c0ab462d",
+      "crc32": "4285606a",
+      "sha1": "802acb5788f45717486c70f1ea5f2436417b9c2f",
+      "format": "Metadata"
+    },
+    {
+      "name": "2025.02.04-stray-dog_meta.xml",
+      "source": "original",
+      "mtime": "1738625988",
+      "size": "731",
+      "md5": "abd95deecb7b87800147892e43f336e0",
+      "crc32": "4b7bcecd",
+      "sha1": "7b12270c73b53e056509846be0b8ceed6d595caa",
+      "format": "Metadata"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1738625992",
+      "size": "3619",
+      "md5": "f3289fddd5c878edf055a132d036ecb4",
+      "crc32": "0228db9a",
+      "sha1": "9548451740ea4183c2ca0277747b713cd24a33c9",
+      "format": "Item Tile"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1738625993,
+  "item_size": 7681662,
+  "metadata": {
+    "identifier": "2025.02.04-stray-dog",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2025-02-04",
+    "description": "https://youtu.be/ywmfRHDN0-U",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "ambient",
+      "electronic"
+    ],
+    "title": "stray dog",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2025-02-03 23:37:19",
+    "addeddate": "2025-02-03 23:37:19"
+  },
+  "server": "ia800404.us.archive.org",
+  "uniq": 853892324,
+  "workable_servers": [
+    "ia800404.us.archive.org",
+    "ia600404.us.archive.org"
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn710600.ca.archive.org",
+        "dir": "/0/items/2018.08.16-crestfallen-instr"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn710600.ca.archive.org",
+        "dir": "/0/items/2018.08.16-crestfallen-instr"
+      }
+    ]
+  },
+  "created": 1793880896,
+  "d1": "ia600807.us.archive.org",
+  "d2": "ia800807.us.archive.org",
+  "dir": "/15/items/2018.08.16-crestfallen-instr",
+  "files": [
+    {
+      "name": "2018.08.16 - crestfallen (instr).afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2018.08.16 - crestfallen (instr).mp3",
+      "mtime": "1767983654",
+      "size": "41968",
+      "md5": "bc02892c67b4154ff8af80adc30298ed",
+      "crc32": "0f85d2a3",
+      "sha1": "3d9d1146ebc5a45e65212826a3e5a719eb73e8ab"
+    },
+    {
+      "name": "2018.08.16 - crestfallen (instr).mp3",
+      "source": "original",
+      "mtime": "1767983572",
+      "size": "11888940",
+      "md5": "05ad1dcb30c95f846c23ec0cfed27ae4",
+      "crc32": "6d6b1d5d",
+      "sha1": "d04cbce35d9e1a57f823d378ab66495eac1d80a4",
+      "format": "VBR MP3",
+      "length": "297.2",
+      "title": "crestfallen (instrumental)",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai"
+    },
+    {
+      "name": "2018.08.16 - crestfallen (instr).png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2018.08.16 - crestfallen (instr).mp3",
+      "mtime": "1767983611",
+      "size": "38119",
+      "md5": "5e2127b764c23221512570004a106139",
+      "crc32": "092e1aad",
+      "sha1": "5593a076ea00f9481905c9d5aecbc3f78f396f19"
+    },
+    {
+      "name": "2018.08.16 - crestfallen (instr)_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2018.08.16 - crestfallen (instr).mp3",
+      "mtime": "1767983622",
+      "size": "254831",
+      "md5": "00166f129d5ee02e9b57a1283e5678bf",
+      "crc32": "94cebb33",
+      "sha1": "e95fc9b2266be39c64ac2f3d91d10ab10a4472ae"
+    },
+    {
+      "name": "2018.08.16-crestfallen-instr_archive.torrent",
+      "source": "metadata",
+      "btih": "3a0580cb157da208f7715629786c7dcf82a5b9a4",
+      "mtime": "1767983674",
+      "size": "3028",
+      "md5": "575a46892311d1e05d0b03d61aa72caa",
+      "crc32": "580d0e73",
+      "sha1": "049cd52adecdb9114b2cb1167af4425a48eb2e81",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "2018.08.16-crestfallen-instr_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "14270cb87bb1d3bf96c26b521be97464",
+      "summation": "md5"
+    },
+    {
+      "name": "2018.08.16-crestfallen-instr_meta.sqlite",
+      "source": "original",
+      "mtime": "1767983593",
+      "size": "20480",
+      "md5": "97b45702a5240d100abffe05b07098ab",
+      "crc32": "a9ef6acb",
+      "sha1": "867f02e8c309ab228e7cceaab45048841f266a83",
+      "format": "Metadata"
+    },
+    {
+      "name": "2018.08.16-crestfallen-instr_meta.xml",
+      "source": "original",
+      "mtime": "1767983669",
+      "size": "770",
+      "md5": "7b75a060d4285261f830dd5e101e5d78",
+      "crc32": "862c8dc0",
+      "sha1": "5380f437721cec9a1c5cf227a81d74ced6847820",
+      "format": "Metadata"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1767983673",
+      "size": "3668",
+      "md5": "8d55f08d83c4430c92c817d4299a9400",
+      "crc32": "7dc9632d",
+      "sha1": "a9d1e1d0b2581bcf1048d8c534e86850ffb5563e",
+      "format": "Item Tile"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1767983674,
+  "item_size": 12251804,
+  "metadata": {
+    "identifier": "2018.08.16-crestfallen-instr",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2026-01-09",
+    "description": "почистил раз-раз-раз",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "acoustic",
+      "slowcore"
+    ],
+    "title": "crestfallen (instrumental, 2018)",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2026-01-09 18:33:05",
+    "addeddate": "2026-01-09 18:33:05"
+  },
+  "server": "ia800807.us.archive.org",
+  "uniq": 252694757,
+  "workable_servers": [
+    "ia800807.us.archive.org",
+    "ia600807.us.archive.org"
+  ]
+}

@@ -1,24 +1,33 @@
+
 /loc_docs/
 
+# Environment and secrets
 .env
 .env.*
 !.env.example
 
+# Python
+.venv/
 __pycache__/
 *.py[cod]
-.venv/
+*.egg-info/
 .pytest_cache/
 .ruff_cache/
 .coverage
 htmlcov/
 
+# Node.js / Frontend
 node_modules/
 dist/
 *.tsbuildinfo
 
+# Audio and import reports
 data/audio/
+data/download-report.json
+data/import-report*.json
 *.mp3
 
+# IDE and system files
 .vscode/
 .idea/
 .DS_Store

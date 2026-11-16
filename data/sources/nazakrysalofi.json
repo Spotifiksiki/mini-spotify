@@ -1,0 +1,161 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn721800.ca.archive.org",
+        "dir": "/0/items/nazakrysalofi"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn721800.ca.archive.org",
+        "dir": "/0/items/nazakrysalofi"
+      }
+    ]
+  },
+  "created": 1793884899,
+  "d1": "dn801303.us.archive.org",
+  "dir": "/0/items/nazakrysalofi",
+  "files": [
+    {
+      "name": "2023.04.13 - На заброшенных крышах (lo-fi retro radio version).afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2023.04.13 - На заброшенных крышах (lo-fi retro radio version).mp3",
+      "mtime": "1702865642",
+      "size": "25296",
+      "md5": "2ab5c4a3cd9ea843bdc39371fd1d0619",
+      "crc32": "3d3bd362",
+      "sha1": "440d732fa7f4da4db7e3d99a29f7711e910c3e9b"
+    },
+    {
+      "name": "2023.04.13 - На заброшенных крышах (lo-fi retro radio version).mp3",
+      "source": "original",
+      "mtime": "1702864515",
+      "size": "2882505",
+      "md5": "4137dc82ded53839b6f7d4deb3cff577",
+      "crc32": "70888154",
+      "sha1": "76807e5b70b615281f104b745f6468815bd05304",
+      "format": "VBR MP3",
+      "length": "180.11",
+      "title": "На заброшенных крышах (lo-fi retro radio version)",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai",
+      "genre": "lo-fi, singer-songwriter"
+    },
+    {
+      "name": "2023.04.13 - На заброшенных крышах (lo-fi retro radio version).png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2023.04.13 - На заброшенных крышах (lo-fi retro radio version).mp3",
+      "mtime": "1702865042",
+      "size": "31848",
+      "md5": "0fd0c401ccf679a951526f65bdf1f1eb",
+      "crc32": "4e204e00",
+      "sha1": "7b1a680ed69974656bcbf2a4306e2cdd361f3607"
+    },
+    {
+      "name": "2023.04.13 - На заброшенных крышах (lo-fi retro radio version)_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2023.04.13 - На заброшенных крышах (lo-fi retro radio version).mp3",
+      "mtime": "1702865413",
+      "size": "303703",
+      "md5": "7e7dcb9ebe6706b8f12607bd750cc7cf",
+      "crc32": "2c75ea4c",
+      "sha1": "52787f75fe4fb11cca5cd58ee7b853bd8ddb77a4"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1702865750",
+      "size": "3229",
+      "md5": "c9e47eba6c64a5e9fa765380403c374f",
+      "crc32": "35d9a087",
+      "sha1": "0794ad366867fdd5ec59d53ae585f2f56c661f58",
+      "format": "Item Tile",
+      "rotation": "0"
+    },
+    {
+      "name": "nazakrysalofi_archive.torrent",
+      "source": "metadata",
+      "btih": "f7c6e65967ca562323b113ba40868a07860a205a",
+      "mtime": "1702865752",
+      "size": "2244",
+      "md5": "935221ef8d9fe68d83bc21b0709b81cb",
+      "crc32": "fcebf940",
+      "sha1": "2c98301730a0b80b464b5c648358712d3ddb150e",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "nazakrysalofi_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "78f874cc2edec3f862ab6e3a093f5330",
+      "summation": "md5"
+    },
+    {
+      "name": "nazakrysalofi_meta.sqlite",
+      "source": "original",
+      "mtime": "1702864551",
+      "size": "20480",
+      "md5": "8b22794868ae5d7c46f975539f50ed5b",
+      "crc32": "425692b4",
+      "sha1": "68eb96fcb105927601f6e7e63079612d220474a4",
+      "format": "Metadata"
+    },
+    {
+      "name": "nazakrysalofi_meta.xml",
+      "source": "original",
+      "mtime": "1702865748",
+      "size": "777",
+      "md5": "b4a73fb0a04dde7e69a8d06dac833c16",
+      "crc32": "820be31b",
+      "sha1": "fc3a8d24e6b68b48c2f2e18ed00210d1499e1fdb",
+      "format": "Metadata"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1702865752,
+  "item_size": 3270082,
+  "metadata": {
+    "identifier": "nazakrysalofi",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2023-04-13",
+    "description": "Другая версия.",
+    "language": "rus",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "singer-songwriter",
+      "lo-fi"
+    ],
+    "title": "2023.04.13 - На заброшенных крышах (lo-fi retro radio version)",
+    "uploader": "onlyrealkrai@gmail.com",
+    "publicdate": "2023-12-18 01:55:29",
+    "addeddate": "2023-12-18 01:55:29"
+  },
+  "server": "dn801303.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn801303": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5652865112"
+        },
+        "sys_last_changed": "2026-09-23 01:31:18.681415"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 274491974,
+  "workable_servers": [
+    "dn801303.us.archive.org"
+  ]
+}

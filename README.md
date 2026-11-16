@@ -137,3 +137,9 @@ Music and artwork must only be used according to their respective licenses. Attr
 Built and maintained by **[Spotifiksiki](https://github.com/Spotifiksiki)**.
 
 Contributions and technical discussions are managed through GitHub Issues and Pull Requests.
+
+## Catalog importer
+
+The standalone catalog importer, proposed manifest format, Docker Compose command,
+and test instructions are documented in [docs/import_tracks.md](docs/import_tracks.md).
+The pinned catalog contains 250 CC BY 4.0 tracks; audio files can be downloaded with the documented collector.

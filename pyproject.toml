@@ -1,0 +1,17 @@
+[project]
+name = "mini-spotify-catalog"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14,<2",
+    "pydantic>=2,<3",
+    "psycopg[binary]==3.2.13",
+    "sqlalchemy==2.0.46",
+]
+
+[dependency-groups]
+dev = ["pytest==8.4.2", "mutagen==1.47.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

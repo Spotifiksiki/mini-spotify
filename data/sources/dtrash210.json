@@ -1,0 +1,501 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn710902.ca.archive.org",
+        "dir": "/0/items/dtrash210"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn710902.ca.archive.org",
+        "dir": "/0/items/dtrash210"
+      }
+    ]
+  },
+  "created": 1793884767,
+  "d1": "dn601709.us.archive.org",
+  "dir": "/0/items/dtrash210",
+  "files": [
+    {
+      "name": "00_dtrash210_thumb xl.jpg",
+      "source": "original",
+      "mtime": "1562100588",
+      "size": "1261081",
+      "md5": "f860b295adfcfed51e62345f20152a4b",
+      "crc32": "18af53e5",
+      "sha1": "9c3b8bfd27fc4b1d9afecfba345ff9cb1751ca5c",
+      "format": "JPEG",
+      "rotation": "0"
+    },
+    {
+      "name": "00_dtrash210_thumb xl_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "00_dtrash210_thumb xl.jpg",
+      "mtime": "1562101481",
+      "size": "8901",
+      "md5": "298f11e833aa65a7649ad2e8d1c40df1",
+      "crc32": "69f14c6e",
+      "sha1": "8bcde9916a9cc4e891a3c1807004154f6da72c80"
+    },
+    {
+      "name": "53167503_2503807632982476_5865337318012878848_n.jpg",
+      "source": "original",
+      "mtime": "1562100608",
+      "size": "704636",
+      "md5": "a946c67e19a78493b47a5b4dcc352f4b",
+      "crc32": "8caf86cb",
+      "sha1": "4857731d1888f15e267d1b1c09de55387d967173",
+      "format": "JPEG",
+      "rotation": "0"
+    },
+    {
+      "name": "53167503_2503807632982476_5865337318012878848_n_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "53167503_2503807632982476_5865337318012878848_n.jpg",
+      "mtime": "1562101479",
+      "size": "7479",
+      "md5": "ab7eccf7ac71bbeb2d89ccc46ea554bd",
+      "crc32": "ea6d58e1",
+      "sha1": "fc25974cbab1696888f01cfb91f626400a05ce92"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1562100613",
+      "size": "19930",
+      "md5": "704275384fe505a7f79b0665ac0103c0",
+      "crc32": "43420fe5",
+      "sha1": "4ca2521be0115ada96eec10dc3bb9d88c49576d5",
+      "format": "Item Tile",
+      "rotation": "0"
+    },
+    {
+      "name": "dtrash210_01_zammo-plan_phone_with_evens.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "dtrash210_01_zammo-plan_phone_with_evens.mp3",
+      "mtime": "1562101562",
+      "size": "78136",
+      "md5": "77435393a65d78cc5d1156cd77a7c519",
+      "crc32": "953b5179",
+      "sha1": "72709749420c565051f8fb38cbda9903ce5106d5"
+    },
+    {
+      "name": "dtrash210_01_zammo-plan_phone_with_evens.mp3",
+      "source": "original",
+      "mtime": "1562100761",
+      "size": "15434399",
+      "md5": "1928eda0f0013397af362784b91ff9db",
+      "crc32": "e26731a9",
+      "sha1": "8a6a4f6cfb06879c4a0d45702c1c12c971d44ba2",
+      "format": "VBR MP3",
+      "length": "354.06",
+      "height": "1400",
+      "width": "1400",
+      "title": "Zammo-Plan Phone (With Evens)",
+      "creator": "BlipVert",
+      "album": "DTRASH210 - Billions Of Cicadas",
+      "track": "1/5",
+      "artist": "BlipVert",
+      "genre": "Digital Hardcore",
+      "external-identifier": "urn:acoustid:696fa32d-9958-449f-8fc3-a81033217bd1"
+    },
+    {
+      "name": "dtrash210_01_zammo-plan_phone_with_evens.ogg",
+      "source": "derivative",
+      "format": "Ogg Vorbis",
+      "original": "dtrash210_01_zammo-plan_phone_with_evens.mp3",
+      "mtime": "1562101469",
+      "size": "4173638",
+      "md5": "18bb28e8720b029468f73d6f56790ac9",
+      "crc32": "3d1798b1",
+      "sha1": "568b7269fe14823a8a965602f6289eb168706b01",
+      "length": "354.06",
+      "height": "0",
+      "width": "0"
+    },
+    {
+      "name": "dtrash210_01_zammo-plan_phone_with_evens.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "dtrash210_01_zammo-plan_phone_with_evens.mp3",
+      "mtime": "1562101494",
+      "size": "13857",
+      "md5": "bb4bd18e0fd905ff38833227973686b6",
+      "crc32": "94dc1e27",
+      "sha1": "9ac04ed7dfb9577fe95d2bdbb9a961661210a921"
+    },
+    {
+      "name": "dtrash210_01_zammo-plan_phone_with_evens_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "dtrash210_01_zammo-plan_phone_with_evens.mp3",
+      "mtime": "1562101522",
+      "size": "323275",
+      "md5": "8c8738512bea4ab46d7807aff9bffe2f",
+      "crc32": "824ddee9",
+      "sha1": "2f1760fb161f5fce5609397887bff5fb051ddbfa"
+    },
+    {
+      "name": "dtrash210_02_blast_dimension_642.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "dtrash210_02_blast_dimension_642.mp3",
+      "mtime": "1562101542",
+      "size": "65272",
+      "md5": "7dab3fbf386ef0fa7dff94d3630c33b3",
+      "crc32": "b7d6f8fb",
+      "sha1": "2f08710271a8061ad03efd4a4a661f707fe21d51"
+    },
+    {
+      "name": "dtrash210_02_blast_dimension_642.mp3",
+      "source": "original",
+      "mtime": "1562100885",
+      "size": "13280855",
+      "md5": "4d5b5d4111b9b290c0c3474894a7a5a6",
+      "crc32": "1f351535",
+      "sha1": "03f7daa06c8b0f960b2e0ba94af2b3971ba70d0d",
+      "format": "VBR MP3",
+      "length": "300.23",
+      "height": "1400",
+      "width": "1400",
+      "title": "Blast Dimension 642",
+      "creator": "BlipVert",
+      "album": "DTRASH210 - Billions Of Cicadas",
+      "track": "2/5",
+      "artist": "BlipVert",
+      "genre": "Digital Hardcore",
+      "external-identifier": "urn:acoustid:66815456-6eea-4892-81d6-3a2e440457fc"
+    },
+    {
+      "name": "dtrash210_02_blast_dimension_642.ogg",
+      "source": "derivative",
+      "format": "Ogg Vorbis",
+      "original": "dtrash210_02_blast_dimension_642.mp3",
+      "mtime": "1562101412",
+      "size": "3729540",
+      "md5": "348cc178f6b8a2031ae7e3ea78e16ee3",
+      "crc32": "83b968d0",
+      "sha1": "3d655762e1ce429fcd45721f89ac2708e3a9c0b4",
+      "length": "300.23",
+      "height": "0",
+      "width": "0"
+    },
+    {
+      "name": "dtrash210_02_blast_dimension_642.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "dtrash210_02_blast_dimension_642.mp3",
+      "mtime": "1562101488",
+      "size": "13203",
+      "md5": "612fe87c86c4d30b85d76eaf0fb14368",
+      "crc32": "170e1cd6",
+      "sha1": "a1cce6fbba3baa9b044d3dac614ed45f90a05e2d"
+    },
+    {
+      "name": "dtrash210_02_blast_dimension_642_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "dtrash210_02_blast_dimension_642.mp3",
+      "mtime": "1562101509",
+      "size": "320274",
+      "md5": "ccae44c0923a44997ff33f49717a2388",
+      "crc32": "d10862ce",
+      "sha1": "f28ef79a70cefe4bfe1516b0ac9370282d49f225"
+    },
+    {
+      "name": "dtrash210_03_frog_pyramid.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "dtrash210_03_frog_pyramid.mp3",
+      "mtime": "1562101534",
+      "size": "38216",
+      "md5": "4403fb275fc1b2027bce5e8be6bd9b65",
+      "crc32": "0355c567",
+      "sha1": "61f0e79d234b3896cee5bb988034705217240759"
+    },
+    {
+      "name": "dtrash210_03_frog_pyramid.mp3",
+      "source": "original",
+      "mtime": "1562100974",
+      "size": "8671803",
+      "md5": "2aed962e9ae0d1e9231374d258b4acf9",
+      "crc32": "4da7ac77",
+      "sha1": "f6ac91c12e459ce509675fe84f28d2d56435a009",
+      "format": "VBR MP3",
+      "length": "185",
+      "height": "1400",
+      "width": "1400",
+      "title": "Frog Pyramid",
+      "creator": "BlipVert",
+      "album": "DTRASH210 - Billions Of Cicadas",
+      "track": "3/5",
+      "artist": "BlipVert",
+      "genre": "Digital Hardcore",
+      "external-identifier": "urn:acoustid:b36bde3b-7bad-44d9-b77c-1438affd31ab"
+    },
+    {
+      "name": "dtrash210_03_frog_pyramid.ogg",
+      "source": "derivative",
+      "format": "Ogg Vorbis",
+      "original": "dtrash210_03_frog_pyramid.mp3",
+      "mtime": "1562101477",
+      "size": "2162071",
+      "md5": "2c940f3bd2470fc5b1af30c0b0562c78",
+      "crc32": "a74f592a",
+      "sha1": "129053e09b2301fa72d7e81c45a339d34b34397e",
+      "length": "185",
+      "height": "0",
+      "width": "0"
+    },
+    {
+      "name": "dtrash210_03_frog_pyramid.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "dtrash210_03_frog_pyramid.mp3",
+      "mtime": "1562101484",
+      "size": "13052",
+      "md5": "c9598a0a16ab53308f5c87e6062cdc1a",
+      "crc32": "f85c86ac",
+      "sha1": "2b070b88247de38edcdb216629af535eebc404d5"
+    },
+    {
+      "name": "dtrash210_03_frog_pyramid_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "dtrash210_03_frog_pyramid.mp3",
+      "mtime": "1562101512",
+      "size": "330506",
+      "md5": "d131696a11332747d50abcf08cfcac4d",
+      "crc32": "b4e34161",
+      "sha1": "3c1b6473ec8319a454edfa3f37f318bcc72f7e4f"
+    },
+    {
+      "name": "dtrash210_04_laser_bones_and_dirty_combs.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "dtrash210_04_laser_bones_and_dirty_combs.mp3",
+      "mtime": "1562101553",
+      "size": "100240",
+      "md5": "ecb9999101f275b81a204fc4926cec3d",
+      "crc32": "ff55f811",
+      "sha1": "b50fcb6de1132f668fbbc89a6658a5e93964a0cb"
+    },
+    {
+      "name": "dtrash210_04_laser_bones_and_dirty_combs.mp3",
+      "source": "original",
+      "mtime": "1562101160",
+      "size": "19314103",
+      "md5": "49b2b109c88c620a72550d56e8993258",
+      "crc32": "373dcea2",
+      "sha1": "f41f7144ab40f20e8663ffe8275b31e4156a1d1a",
+      "format": "VBR MP3",
+      "length": "451.06",
+      "height": "1400",
+      "width": "1400",
+      "title": "Laser Bones And Dirty Combs",
+      "creator": "BlipVert",
+      "album": "DTRASH210 - Billions Of Cicadas",
+      "track": "4/5",
+      "artist": "BlipVert",
+      "genre": "Digital Hardcore",
+      "external-identifier": "urn:acoustid:ec308241-66e1-449e-a1c9-1becadafa67f"
+    },
+    {
+      "name": "dtrash210_04_laser_bones_and_dirty_combs.ogg",
+      "source": "derivative",
+      "format": "Ogg Vorbis",
+      "original": "dtrash210_04_laser_bones_and_dirty_combs.mp3",
+      "mtime": "1562101432",
+      "size": "5039350",
+      "md5": "59a0f239480b5a4cdbdabe0a4e2f6c1e",
+      "crc32": "2b2896da",
+      "sha1": "5b98d8b443f8b053979438f423b61d83f7f9e897",
+      "length": "451.06",
+      "height": "0",
+      "width": "0"
+    },
+    {
+      "name": "dtrash210_04_laser_bones_and_dirty_combs.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "dtrash210_04_laser_bones_and_dirty_combs.mp3",
+      "mtime": "1562101500",
+      "size": "13460",
+      "md5": "c2f005d56a8d1e16381913da7479e63f",
+      "crc32": "960d5948",
+      "sha1": "42fd96f7a4db6f877ffebd849473278ea9be99c9"
+    },
+    {
+      "name": "dtrash210_04_laser_bones_and_dirty_combs_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "dtrash210_04_laser_bones_and_dirty_combs.mp3",
+      "mtime": "1562101518",
+      "size": "328354",
+      "md5": "3268cc6c3d271b94b90dabcd1dbd13e2",
+      "crc32": "9a917da6",
+      "sha1": "9700dd13540007a7d5d72abc7cef46aa5df149db"
+    },
+    {
+      "name": "dtrash210_05_the_dave_sustrick_meltdown.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "dtrash210_05_the_dave_sustrick_meltdown.mp3",
+      "mtime": "1562101573",
+      "size": "111120",
+      "md5": "1000d58605b50ccbcb3d9cbe529a5d2c",
+      "crc32": "56d01714",
+      "sha1": "68b317a016537dae256ec336fcdccfe95183a697"
+    },
+    {
+      "name": "dtrash210_05_the_dave_sustrick_meltdown.mp3",
+      "source": "original",
+      "mtime": "1562101372",
+      "size": "21710053",
+      "md5": "a62e0f3a815d516eb77486cee0b1b63e",
+      "crc32": "03742af0",
+      "sha1": "cc81921d8f59ca45abf960b4a08eacd06dba6a14",
+      "format": "VBR MP3",
+      "length": "510.96",
+      "height": "1400",
+      "width": "1400",
+      "title": "The Dave Sustrick Meltdown",
+      "creator": "BlipVert",
+      "album": "DTRASH210 - Billions Of Cicadas",
+      "track": "5/5",
+      "artist": "BlipVert",
+      "genre": "Digital Hardcore",
+      "external-identifier": "urn:acoustid:fca0601d-0660-4dae-9603-c39adea7fc0a"
+    },
+    {
+      "name": "dtrash210_05_the_dave_sustrick_meltdown.ogg",
+      "source": "derivative",
+      "format": "Ogg Vorbis",
+      "original": "dtrash210_05_the_dave_sustrick_meltdown.mp3",
+      "mtime": "1562101454",
+      "size": "6073400",
+      "md5": "7fd4425c9f624e6975beb4d269f9617f",
+      "crc32": "3e8ec866",
+      "sha1": "c912b3f9e2d1c29913cb5f3414135dd356f82cb5",
+      "length": "510.96",
+      "height": "0",
+      "width": "0"
+    },
+    {
+      "name": "dtrash210_05_the_dave_sustrick_meltdown.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "dtrash210_05_the_dave_sustrick_meltdown.mp3",
+      "mtime": "1562101504",
+      "size": "12650",
+      "md5": "d6e10cc150b8f95ce78f34d992eb4c40",
+      "crc32": "681fb493",
+      "sha1": "45a5be86ed00dc9a38d0c6349fd6fb48311b4e1b"
+    },
+    {
+      "name": "dtrash210_05_the_dave_sustrick_meltdown_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "dtrash210_05_the_dave_sustrick_meltdown.mp3",
+      "mtime": "1562101528",
+      "size": "328189",
+      "md5": "9d3875ad25b390b42c04421ca502ac87",
+      "crc32": "45f6ac8a",
+      "sha1": "651e043f08912ba1ff8d51edfd55f296842014b4"
+    },
+    {
+      "name": "dtrash210_archive.torrent",
+      "source": "metadata",
+      "btih": "d3ce2e004571cf871e364cca2791f08a8608d719",
+      "mtime": "1596990298",
+      "size": "11238",
+      "md5": "5c2e9d69c964c3a07ea04ee09e93cfcd",
+      "crc32": "d5b5fcc6",
+      "sha1": "4384f7c41b1673be6d1c017f8264c4ad82636a42",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "dtrash210_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "c1e2eb6f37d12bc2774eec08bc4b6126",
+      "summation": "md5"
+    },
+    {
+      "name": "dtrash210_meta.sqlite",
+      "source": "original",
+      "mtime": "1562101380",
+      "size": "46080",
+      "format": "Metadata",
+      "md5": "8d0b242c7cf324837bfa1deef0b56daf",
+      "crc32": "3c8c6ecc",
+      "sha1": "8a2984b16ff63cf6782d4ec7556164df2cb91768"
+    },
+    {
+      "name": "dtrash210_meta.xml",
+      "source": "original",
+      "mtime": "1790967656",
+      "size": "3132",
+      "format": "Metadata",
+      "md5": "d035918928ede62d3bf9e6141a04b003",
+      "crc32": "9ecc6d4f",
+      "sha1": "30a194100104e089be0f8969215b58fe156ef280"
+    }
+  ],
+  "files_count": 34,
+  "item_last_updated": 1790967657,
+  "item_size": 103741493,
+  "metadata": {
+    "identifier": "dtrash210",
+    "mediatype": "audio",
+    "collection": [
+      "d-trash-records",
+      "netlabels"
+    ],
+    "creator": "BlipVert",
+    "description": "<div>Billions of Cicadas, the new release by BlipVert (aka Will Northlich-Redmond), presents a complex and dynamic 73 minute sonic mountain of fractured drum breaks, 8-bit synth blasts, alien R&B choirs, and warm ambient soundscapes. The record consists of two distinct cycles of music, primarily influenced by the unique and compelling idiosyncrasies of the cicada. \"Stridulation\" attempts to symbolize the resonant power and variability of cicada singing, while \"Courtship\" illustrates the more delicate essences of mating rituals - i.e. \"tenderness at a higher resolution.\" Through the cicada's inspiration, two profoundly contrasting artistic identities of BlipVert are displayed, fury and calm, hence allowing the listener to explore this record from differing perspectives. </div><div><br /></div><div>Cycle 1 is proudly presented on D-Trash Records for digital download. The complete record may be purchased as a full-color printed CD package, or downloaded in full at the BlipVert bandcamp page - blipvert.bandcamp.com</div><div>credits</div><div>released April 10, 2019 </div><div><br /></div><div>Tracks 1-5: Cycle 1 - Stridulation </div><div>Tracks 6-10: Cycle 2 - Courtship * go to blipvert.bandcamp.com for FULL album </div><div><br /></div><div>Everything composed, performed, produced by </div><div>Will Northlich-Redmond </div><div><br /></div><div>Gene V Baker, organ and rhodes on </div><div>Laser Bones and Dirty Combs </div><div><br /></div><div>Mastered by Michael Fossenkemper, Turtletone Studios, NYC </div><div>Artwork by Will Northlich-Redmond </div><div>Produced in cooperation with D-Trash Records </div><div>and Comorbid Productions </div><div>Copyright 2019 Will Northlich-Redmond</div>",
+    "language": "eng",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.6.4",
+    "subject": [
+      "experimental; electronic; experimental electronic; glitch; noise; rhythmic noise; USA; other; ambient; Blipvert;",
+      "electronic",
+      "experimental electronic",
+      "glitch",
+      "noise",
+      "rhythmic noise",
+      "USA",
+      "other",
+      "ambient",
+      "Blipvert"
+    ],
+    "title": "DTRASH210 - BlipVert - Billions Of Cicadas",
+    "publicdate": "2019-07-02 20:49:49",
+    "uploader": "jschizoid@gmail.com",
+    "addeddate": "2019-07-02 20:49:49",
+    "date": "2019-05-01",
+    "year": "2019",
+    "backup_location": "ia906906_31"
+  },
+  "server": "dn601709.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn601709": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5678044638"
+        },
+        "sys_last_changed": "2026-10-02 19:01:02.531234"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 1903335238,
+  "workable_servers": [
+    "dn601709.us.archive.org"
+  ]
+}

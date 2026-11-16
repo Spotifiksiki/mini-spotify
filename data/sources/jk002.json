@@ -1,0 +1,161 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn710207.ca.archive.org",
+        "dir": "/0/items/jk002"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn710207.ca.archive.org",
+        "dir": "/0/items/jk002"
+      }
+    ]
+  },
+  "created": 1793884853,
+  "d1": "dn801700.us.archive.org",
+  "dir": "/0/items/jk002",
+  "files": [
+    {
+      "name": "2023.12.28 - jim & krai - 2.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2023.12.28 - jim & krai - 2.mp3",
+      "mtime": "1703731337",
+      "size": "224544",
+      "md5": "7c0198d5e41ebce9ca97bc42aab63f83",
+      "crc32": "02a34cc3",
+      "sha1": "da0b240997823152aebf101fc14b1391c7d8ed5f"
+    },
+    {
+      "name": "2023.12.28 - jim & krai - 2.mp3",
+      "source": "original",
+      "mtime": "1703731197",
+      "size": "22713694",
+      "md5": "7c0501020aa8b25323cfc906def97f54",
+      "crc32": "4629b87f",
+      "sha1": "7ea7a8244f0ab56babeb40dff9c6ea204708c0e0",
+      "format": "VBR MP3",
+      "length": "567.82",
+      "title": "2",
+      "creator": "jim||krai",
+      "track": "01",
+      "artist": "jim||krai",
+      "genre": "drone/noise"
+    },
+    {
+      "name": "2023.12.28 - jim & krai - 2.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2023.12.28 - jim & krai - 2.mp3",
+      "mtime": "1703731264",
+      "size": "32884",
+      "md5": "62773c6f3a78e0357d0c8f139c310ab2",
+      "crc32": "0fc129a3",
+      "sha1": "de0710b28c2c43d6357dbe482be11fd45a6cc49c"
+    },
+    {
+      "name": "2023.12.28 - jim & krai - 2_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2023.12.28 - jim & krai - 2.mp3",
+      "mtime": "1703731288",
+      "size": "263230",
+      "md5": "66c2bf48d3e973d4e44484cf2f57f734",
+      "crc32": "0168a160",
+      "sha1": "d00f3638c81fb86a7d7021b6878031516a00980d"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1703731367",
+      "size": "3363",
+      "md5": "db6d525531cba7df36521a5d7c772105",
+      "crc32": "e1d01975",
+      "sha1": "39b152320f5d6e3678379a6f2b4f94d9640e5dbc",
+      "format": "Item Tile",
+      "rotation": "0"
+    },
+    {
+      "name": "jk002_archive.torrent",
+      "source": "metadata",
+      "btih": "4eba499168a3fa941eaec2b4db5ac4782d560a44",
+      "mtime": "1703731368",
+      "size": "3220",
+      "md5": "872dea42b84222458d5527f13b2025c0",
+      "crc32": "e28121b9",
+      "sha1": "5bfaf1759045ffdaa9d4248c0fbbeffe76d3aced",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "jk002_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "66376c71c2c5394c252a6fd68b213ea1",
+      "summation": "md5"
+    },
+    {
+      "name": "jk002_meta.sqlite",
+      "source": "original",
+      "mtime": "1703731226",
+      "size": "20480",
+      "md5": "389c314d488798ae6b899d625c0f2415",
+      "crc32": "26071440",
+      "sha1": "3a35fd3ec05b0d5ba728fd83d762148ad5b9efd3",
+      "format": "Metadata"
+    },
+    {
+      "name": "jk002_meta.xml",
+      "source": "original",
+      "mtime": "1703731364",
+      "size": "665",
+      "md5": "151de7e551dcd23d17fa6dc079eaab3f",
+      "crc32": "d802c33e",
+      "sha1": "b85d039717c1d7303eb78d5cb46277ae337483c0",
+      "format": "Metadata"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1703731368,
+  "item_size": 23262080,
+  "metadata": {
+    "identifier": "jk002",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "jim||krai",
+    "date": "2023-12-28",
+    "description": "loop it",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "drone",
+      "noise",
+      "lo-fi"
+    ],
+    "title": "jk2",
+    "uploader": "onlyrealkrai@gmail.com",
+    "publicdate": "2023-12-28 02:40:16",
+    "addeddate": "2023-12-28 02:40:16"
+  },
+  "server": "dn801700.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn801700": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5655947589"
+        },
+        "sys_last_changed": "2026-09-24 04:16:13.994321"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 5434311,
+  "workable_servers": [
+    "dn801700.us.archive.org"
+  ]
+}
