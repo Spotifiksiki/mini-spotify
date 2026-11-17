@@ -55,3 +55,44 @@ jobs:
           python-version: "3.12.15"
       - run: uv sync --locked
       - run: uv run --locked pytest
+
+  backend-tests:
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:17.11-bookworm
+        env:
+          POSTGRES_USER: spotify
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: mini_spotify_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spotify -d mini_spotify_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: spotify
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: mini_spotify_test
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.5"
+          python-version: "3.12.15"
+
+      - run: uv sync --locked
+      - run: uv run --locked pytest -v
+      - run: uv run --locked alembic current
