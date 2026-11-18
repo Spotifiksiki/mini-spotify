@@ -5,13 +5,14 @@ import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import RegisterPage from "../pages/RegisterPage";
 import RouteErrorPage from "../pages/RouteErrorPage";
-import { redirectIfAuthenticated, requireAuth } from "./guards";
+import { redirectIfAuthenticated, requireAuth, restoreOnStart } from "./guards";
 
 export const router = createBrowserRouter([
     {
         path: '/',
         element: <Layout/>,
         errorElement: <RouteErrorPage/>,
+        loader: restoreOnStart,
         children: [
             { index: true, loader:() => redirect('/catalog') },
             { path: 'login', loader: redirectIfAuthenticated, element: <LoginPage/> },

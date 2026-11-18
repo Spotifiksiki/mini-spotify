@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router";
-import { session } from '../../api';
+import { api } from '../../api';
 import { useSession } from "../../app/useSession";
 
 const linkClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-link nav-link--active' : 'nav-link')
@@ -9,8 +9,10 @@ export default function Navbar(){
     const navigate = useNavigate()
 
     function handleLogout(){
-        session.clear()
-        void navigate('/login')
+        void api
+            .logoutUser()
+            .catch(() => undefined)
+            .then(() => navigate('/login'))
     }
 
     return(
