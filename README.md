@@ -115,7 +115,9 @@ The `db` and `backend` services should be healthy. The one-shot `migrate` servic
 - Health endpoint: http://127.0.0.1:8000/health
 - API documentation: http://127.0.0.1:8000/docs
 
-The health endpoint checks HTTP availability, not database connectivity. Check the applied migration with `docker compose exec backend alembic current` and migration output with `docker compose logs migrate`. PostgreSQL is accessible only inside the Compose network; backend is published only on the local computer.
+The health endpoint checks HTTP availability. Check the database connection and applied migration with `docker compose exec backend alembic current`, and view migration output with `docker compose logs migrate`.
+
+The backend container connects to PostgreSQL at `db:5432`. A backend running directly in Python connects to the same database at `127.0.0.1:5433`. See the [local backend setup](docs/backend_local_development.md) for instructions.
 
 Stop the services with `docker compose down`. This preserves database data. `docker compose down -v` also deletes the database volume and its contents.
 
