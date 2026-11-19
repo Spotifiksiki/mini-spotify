@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import type { InputHTMLAttributes } from 'react'
+import './ui.css'
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string
@@ -18,11 +19,11 @@ export function TextField({
   const generatedId = useId()
   const inputId = id ?? generatedId
   const descriptionId = error || hint ? `${inputId}-description` : undefined
-  const classes = ['field__input', className].filter(Boolean).join(' ')
+  const classes = ['ui-field__input', className].filter(Boolean).join(' ')
 
   return (
-    <div className="field">
-      <label className="field__label" htmlFor={inputId}>
+    <div className="ui-field">
+      <label className="ui-field__label" htmlFor={inputId}>
         {label}
       </label>
       <input
@@ -33,12 +34,12 @@ export function TextField({
         {...props}
       />
       {error ? (
-        <span className="field__message field__message--error" id={descriptionId}>
+        <span className="ui-field__message ui-field__message--error" id={descriptionId}>
           {error}
         </span>
       ) : null}
       {!error && hint ? (
-        <span className="field__message" id={descriptionId}>
+        <span className="ui-field__message" id={descriptionId}>
           {hint}
         </span>
       ) : null}

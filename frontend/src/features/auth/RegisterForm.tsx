@@ -49,10 +49,13 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         value={values.email}
       />
       <TextField
-        autoComplete="nickname"
+        autoComplete="username"
         error={errors.login}
-        label="Display name"
+        label="Username"
+        maxLength={50}
+        minLength={1}
         onChange={(event) => setValues({ ...values, login: event.target.value })}
+        required
         value={values.login}
       />
       <TextField

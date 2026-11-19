@@ -28,8 +28,12 @@ export function validateLogin(values: LoginValues): FieldErrors<LoginValues> {
 export function validateRegister(values: RegisterValues): FieldErrors<RegisterValues> {
   const errors: FieldErrors<RegisterValues> = validateLogin(values)
 
-  if (!values.login.trim()) {
-    errors.login = 'Enter a display name.'
+  const username = values.login.trim()
+
+  if (!username) {
+    errors.login = 'Enter a username.'
+  } else if (username.length > 50) {
+    errors.login = 'Username must be 1 to 50 characters long.'
   }
 
   if (values.password.length < 8) {

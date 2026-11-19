@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react'
+import './ui.css'
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 
@@ -12,7 +13,7 @@ export function Button({
   variant = 'primary',
   ...props
 }: ButtonProps) {
-  const classes = ['button', `button--${variant}`, className]
+  const classes = ['ui-button', `ui-button--${variant}`, className]
     .filter(Boolean)
     .join(' ')
 
