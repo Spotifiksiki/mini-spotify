@@ -32,7 +32,7 @@ export function validateRegister(values: RegisterValues): FieldErrors<RegisterVa
 
   if (!username) {
     errors.login = 'Enter a username.'
-  } else if (username.length > 50) {
+  } else if ([...username].length > 50) {
     errors.login = 'Username must be 1 to 50 characters long.'
   }
 

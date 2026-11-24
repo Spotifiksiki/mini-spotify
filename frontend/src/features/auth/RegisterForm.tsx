@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { isApiError } from '../../api/errors'
 import { Button, TextField } from '../../components/ui'
 import './auth.css'
 import { validateRegister } from './validation'
 import type { RegisterValues } from './validation'
 
 type RegisterFormProps = {
-  onSubmit?: (values: RegisterValues) => void | Promise<void>
+  onSubmit: (values: RegisterValues) => void | Promise<void>
 }
 
 const initialValues: RegisterValues = {
@@ -19,10 +20,13 @@ const initialValues: RegisterValues = {
 export function RegisterForm({ onSubmit }: RegisterFormProps) {
   const [errors, setErrors] = useState<Partial<Record<keyof RegisterValues, string>>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formError, setFormError] = useState('')
   const [values, setValues] = useState(initialValues)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (isSubmitting) return
+    setFormError('')
     const nextErrors = validateRegister(values)
 
     setErrors(nextErrors)
@@ -32,14 +36,16 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
 
     setIsSubmitting(true)
     try {
-      await onSubmit?.(values)
+      await onSubmit(values)
+    } catch (error) {
+      setFormError(isApiError(error) ? error.message : 'Не удалось создать аккаунт.')
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <form className="auth-form" noValidate onSubmit={handleSubmit}>
+    <form aria-busy={isSubmitting} className="auth-form" noValidate onSubmit={handleSubmit}>
       <TextField
         autoComplete="email"
         error={errors.email}
@@ -52,7 +58,6 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         autoComplete="username"
         error={errors.login}
         label="Username"
-        maxLength={50}
         minLength={1}
         onChange={(event) => setValues({ ...values, login: event.target.value })}
         required
@@ -70,6 +75,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
       <Button disabled={isSubmitting} type="submit">
         {isSubmitting ? 'Creating account…' : 'Create account'}
       </Button>
+      {formError && <p className="error" role="alert">{formError}</p>}
     </form>
   )
 }

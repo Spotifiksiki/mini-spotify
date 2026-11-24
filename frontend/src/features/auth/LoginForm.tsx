@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { isApiError } from '../../api/errors'
 import { Button, TextField } from '../../components/ui'
 import './auth.css'
 import { validateLogin } from './validation'
 import type { LoginValues } from './validation'
 
 type LoginFormProps = {
-  onSubmit?: (values: LoginValues) => void | Promise<void>
+  onSubmit: (values: LoginValues) => void | Promise<void>
 }
 
 const initialValues: LoginValues = {
@@ -18,10 +19,13 @@ const initialValues: LoginValues = {
 export function LoginForm({ onSubmit }: LoginFormProps) {
   const [errors, setErrors] = useState<Partial<Record<keyof LoginValues, string>>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formError, setFormError] = useState('')
   const [values, setValues] = useState(initialValues)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (isSubmitting) return
+    setFormError('')
     const nextErrors = validateLogin(values)
 
     setErrors(nextErrors)
@@ -31,14 +35,16 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
 
     setIsSubmitting(true)
     try {
-      await onSubmit?.(values)
+      await onSubmit(values)
+    } catch (error) {
+      setFormError(isApiError(error) ? error.message : 'Не удалось выполнить вход.')
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <form className="auth-form" noValidate onSubmit={handleSubmit}>
+    <form aria-busy={isSubmitting} className="auth-form" noValidate onSubmit={handleSubmit}>
       <TextField
         autoComplete="email"
         error={errors.email}
@@ -58,6 +64,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
       <Button disabled={isSubmitting} type="submit">
         {isSubmitting ? 'Signing in…' : 'Sign in'}
       </Button>
+      {formError && <p className="error" role="alert">{formError}</p>}
     </form>
   )
 }
