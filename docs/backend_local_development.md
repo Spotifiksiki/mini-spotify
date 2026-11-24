@@ -11,22 +11,21 @@
 - Git
 
 Backend является отдельным Python-проектом внутри каталога `backend/`.
-Все приведённые ниже команды, кроме клонирования репозитория,
-выполняются из этого каталога.
-
-Я лично всё делал из под VirtualBox на Ubuntu, по идее под Windows с wsl будет также всё устанавливаться.
+Команды Docker Compose выполняются из корня репозитория, а команды `uv` из каталога `backend/`.
 
 ## 2. Получение проекта
 
 ```bash
 git clone https://github.com/Spotifiksiki/mini-spotify.git
-cd mini-spotify/backend
+cd mini-spotify
 ```
 
 Если изменения Backend ещё не объединены с `main`, необходимо
 переключиться на соответствующую ветку разработки.
 
 ## 3. Установка зависимостей
+
+Из каталога `backend/`:
 
 ```bash
 uv sync --locked
@@ -37,26 +36,15 @@ uv sync --locked
 
 ## 4. Настройка переменных окружения
 
-Создать локальный файл `.env` на основе примера:
+При первом запуске создать `.env` из соответствующего `.env.example` в корне репозитория и в каталоге `backend/`. Выполнить в каждом из этих каталогов:
 
 ```bash
 cp .env.example .env
 ```
 
-Сгенерировать пароль:
+В командной строке Windows использовать `copy .env.example .env`. Если `.env` уже есть, пропустить копирование.
 
-```bash
-openssl rand -hex 16
-```
-
-Открыть `.env` и указать полученный пароль:
-
-```dotenv
-POSTGRES_PASSWORD=your_generated_password
-```
-
-Файл `.env` содержит секреты и не должен попадать в Git.
-В репозитории хранится только `.env.example`.
+Перед созданием общей базы задать локальный пароль `POSTGRES_PASSWORD` в корневом `.env` и указать тот же пароль в `backend/.env`. Если база уже создана, использовать пароль, заданный при её инициализации. Если в корневом файле изменены `POSTGRES_DB` или `POSTGRES_USER`, указать те же значения в `backend/.env`. Файлы `.env` содержат локальные настройки и пароли.
 
 Настройки подключения по умолчанию:
 
@@ -67,40 +55,41 @@ POSTGRES_PASSWORD=your_generated_password
 
 ## 5. Запуск PostgreSQL
 
+Из корня репозитория запустить только общую базу:
+
 ```bash
-docker compose -f compose.dev.yaml up -d db
+docker compose up -d --wait db
 ```
 
 Проверить состояние контейнера:
 
 ```bash
-docker compose -f compose.dev.yaml ps
+docker compose ps db
 ```
 
 Ожидаемый статус: `healthy`.
 
-Проверить готовность PostgreSQL:
-
-```bash
-docker compose -f compose.dev.yaml exec db \
-  pg_isready -U spotify -d mini_spotify
-```
+Если порт `5433` занят прежним контейнером PostgreSQL, остановить этот контейнер. Его том можно сохранить для переноса данных.
 
 ## 6. Применение миграций
+
+Из каталога `backend/`:
 
 ```bash
 uv run alembic upgrade head
 ```
 
-Проверить текущую ревизию:
+Проверить подключение из локального Python и текущую ревизию с параметрами общей базы из корневого `.env`:
 
 ```bash
-uv run alembic current
+uv run --locked --env-file ../.env alembic current
 ```
 
 Первоначальная миграция создаёт таблицу `users`.
 
 ## 7. Запуск FastAPI
+
+Из каталога `backend/` запустить FastAPI. Если контейнер backend уже занимает порт `8000`, сначала остановить его командой `docker compose stop backend` из корня репозитория.
 
 ```bash
 uv run uvicorn app.main:app --reload
@@ -121,23 +110,43 @@ uv run uvicorn app.main:app --reload
 
 ## 8. Запуск тестов
 
+Из каталога `backend/` запустить обычные проверки приложения и маршрута `/health`:
+
 ```bash
-uv run pytest -v
+uv run --locked --env-file ../.env pytest -v
 ```
 
-Тесты проверяют инициализацию приложения и работу `/health`.
+Для интеграционного теста запустить PostgreSQL по инструкции из раздела 5. Затем из корня репозитория один раз создать отдельную тестовую базу:
+
+```bash
+docker compose exec db createdb -U spotify -O spotify mini_spotify_test
+```
+
+Если в `.env` задан другой `POSTGRES_USER`, заменить `spotify` в обоих аргументах. Если тестовая база уже существует, перейти к запуску тестов.
+
+Из каталога `backend/` в Linux или macOS:
+
+```bash
+POSTGRES_DB=mini_spotify_test uv run --locked --env-file ../.env pytest -v
+```
+
+Из того же каталога в командной строке Windows (CMD):
+
+```cmd
+cmd /d /c "set POSTGRES_DB=mini_spotify_test&& uv run --locked --env-file ../.env pytest -v"
+```
+
+Имя тестовой базы задаётся только для этого запуска. Интеграционный тест применяет миграции к `mini_spotify_test`, проверяет таблицу `users` и пропускается при запуске с другим именем базы.
 
 ## 9. Остановка PostgreSQL
 
+Из корня репозитория:
+
 ```bash
-docker compose -f compose.dev.yaml down
+docker compose stop db
 ```
 
-Команда останавливает и удаляет контейнеры, но сохраняет
-именованный том PostgreSQL с данными.
-
-Не использовать `down -v` без необходимости:
-эта команда удаляет также том базы данных.
+Команда останавливает базу и сохраняет её данные.
 
 ## 10. Примечания
 
