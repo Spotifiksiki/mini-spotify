@@ -110,11 +110,33 @@ uv run uvicorn app.main:app --reload
 
 ## 8. Запуск тестов
 
+Из каталога `backend/` запустить обычные проверки приложения и маршрута `/health`:
+
 ```bash
-uv run pytest -v
+uv run --locked --env-file ../.env pytest -v
 ```
 
-Тесты проверяют инициализацию приложения и работу `/health`.
+Для интеграционного теста запустить PostgreSQL по инструкции из раздела 5. Затем из корня репозитория один раз создать отдельную тестовую базу:
+
+```bash
+docker compose exec db createdb -U spotify -O spotify mini_spotify_test
+```
+
+Если в `.env` задан другой `POSTGRES_USER`, заменить `spotify` в обоих аргументах. Если тестовая база уже существует, перейти к запуску тестов.
+
+Из каталога `backend/` в Linux или macOS:
+
+```bash
+POSTGRES_DB=mini_spotify_test uv run --locked --env-file ../.env pytest -v
+```
+
+Из того же каталога в командной строке Windows (CMD):
+
+```cmd
+cmd /d /c "set POSTGRES_DB=mini_spotify_test&& uv run --locked --env-file ../.env pytest -v"
+```
+
+Имя тестовой базы задаётся только для этого запуска. Интеграционный тест применяет миграции к `mini_spotify_test`, проверяет таблицу `users` и пропускается при запуске с другим именем базы.
 
 ## 9. Остановка PostgreSQL
 
