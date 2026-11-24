@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     postgres_user: str = "spotify"
     postgres_password: SecretStr
     jwt_secret_key: SecretStr | None = None
+    frontend_origin: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

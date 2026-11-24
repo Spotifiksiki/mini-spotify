@@ -36,3 +36,19 @@ class UserResponse(BaseModel):
     id: UUID
     email: EmailStr
     login: str = Field(min_length=1, max_length=50)
+
+
+class ApiError(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: Literal[
+        "validation_error",
+        "unauthorized",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "range_not_satisfiable",
+        "audio_url_invalid_or_expired",
+    ]
+
+    message: str = Field(min_length=1)
