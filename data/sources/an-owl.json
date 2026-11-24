@@ -1,0 +1,147 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn721609.ca.archive.org",
+        "dir": "/0/items/an-owl"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn721609.ca.archive.org",
+        "dir": "/0/items/an-owl"
+      }
+    ]
+  },
+  "created": 1793884739,
+  "d1": "ia600906.us.archive.org",
+  "d2": "ia800906.us.archive.org",
+  "dir": "/10/items/an-owl",
+  "files": [
+    {
+      "name": "2025.06.05 - an owl, it seems.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2025.06.05 - an owl, it seems.mp3",
+      "mtime": "1749072355",
+      "size": "98144",
+      "md5": "b98de746c9af0de68453632752cb4277",
+      "crc32": "8a76bad9",
+      "sha1": "a0a305fa19e825d251787285d8c4949b18e906e6"
+    },
+    {
+      "name": "2025.06.05 - an owl, it seems.mp3",
+      "source": "original",
+      "mtime": "1749068102",
+      "size": "14668900",
+      "md5": "7a931edaf7a64d3c8d8b1145692bca96",
+      "crc32": "6adf157d",
+      "sha1": "1f8001cef602f752e98b1c83511425efdc07a234",
+      "format": "VBR MP3",
+      "length": "366.7",
+      "title": "an owl, it seems",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai",
+      "genre": "ambient"
+    },
+    {
+      "name": "2025.06.05 - an owl, it seems.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2025.06.05 - an owl, it seems.mp3",
+      "mtime": "1749069650",
+      "size": "29286",
+      "md5": "39faa6274556b9020abf36d73156a71e",
+      "crc32": "6b6342ac",
+      "sha1": "731339c59510f2699b54ebf2026783811e299356"
+    },
+    {
+      "name": "2025.06.05 - an owl, it seems_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2025.06.05 - an owl, it seems.mp3",
+      "mtime": "1749071590",
+      "size": "263462",
+      "md5": "c37bde7a7537a419a4d6c0e63862a110",
+      "crc32": "288dab24",
+      "sha1": "a76c90f9087f80388860d9a1f9b33332d15f5b41"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1749073156",
+      "size": "3548",
+      "md5": "440f21c4759905008694658e0ffeeaf7",
+      "crc32": "9538dace",
+      "sha1": "52a7f9d30d53b63b958e94fb49253ab738a65fb9",
+      "format": "Item Tile"
+    },
+    {
+      "name": "an-owl_archive.torrent",
+      "source": "metadata",
+      "btih": "7859deee87fce64741850efce2969302cc704097",
+      "mtime": "1749073157",
+      "size": "2916",
+      "md5": "5191766e5f095b8ee3f6b091de5be79a",
+      "crc32": "7a98fc3b",
+      "sha1": "0f0aa57cd7da78677b3188c14aa6bbc08393247e",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "an-owl_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "5fd15de8edba9761d912775f45f18f05",
+      "summation": "md5"
+    },
+    {
+      "name": "an-owl_meta.sqlite",
+      "source": "original",
+      "mtime": "1749068138",
+      "size": "20480",
+      "md5": "01fe43edcb769fb6701b9c4551e2b1c0",
+      "crc32": "bca543bf",
+      "sha1": "506a8e79c710edac98e77bc683009591813adc74",
+      "format": "Metadata"
+    },
+    {
+      "name": "an-owl_meta.xml",
+      "source": "original",
+      "mtime": "1749073145",
+      "size": "672",
+      "md5": "111d1cf96011c71d47d8c252898fd40d",
+      "crc32": "dcb7b81a",
+      "sha1": "9ac804864c19f85dd6f74e7d931195b3395ad70d",
+      "format": "Metadata"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1749073159,
+  "item_size": 15087408,
+  "metadata": {
+    "identifier": "an-owl",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2025-06-05",
+    "description": "it seems",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": "ambient",
+    "title": "an owl, it seems",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2025-06-04 20:15:19",
+    "addeddate": "2025-06-04 20:15:19"
+  },
+  "server": "ia600906.us.archive.org",
+  "uniq": 1042351373,
+  "workable_servers": [
+    "ia600906.us.archive.org",
+    "ia800906.us.archive.org"
+  ]
+}

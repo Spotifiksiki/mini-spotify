@@ -1,0 +1,164 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn721902.ca.archive.org",
+        "dir": "/0/items/diva_20201118"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn721902.ca.archive.org",
+        "dir": "/0/items/diva_20201118"
+      }
+    ]
+  },
+  "created": 1793884760,
+  "d1": "dn801302.us.archive.org",
+  "dir": "/0/items/diva_20201118",
+  "files": [
+    {
+      "name": "DIVA .afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "DIVA .mp3",
+      "mtime": "1605679021",
+      "size": "28064",
+      "md5": "4d51e7dd41d98fc6e62322bb7d056708",
+      "crc32": "7598aab3",
+      "sha1": "43d2e0847f64de03ca3fa7cd781dd9fc48fff954"
+    },
+    {
+      "name": "DIVA .mp3",
+      "source": "original",
+      "mtime": "1605678892",
+      "size": "3937975",
+      "md5": "dbd2afbf5f0e4abca55987d64444975f",
+      "crc32": "d8a8d239",
+      "sha1": "48904049a6462d63da6bbea3f67d802c3b75f560",
+      "format": "VBR MP3",
+      "length": "164.05",
+      "height": "0",
+      "width": "0",
+      "title": "DIVA (prod. Vin ace)",
+      "creator": "MVRCK383",
+      "album": "Maverick On A Vinyl",
+      "track": "3",
+      "genre": "Hip-hop",
+      "artist": "MVRCK383"
+    },
+    {
+      "name": "DIVA .png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "DIVA .mp3",
+      "mtime": "1605679009",
+      "size": "31665",
+      "md5": "3b0916e9182b94173a7ec2a0a316f141",
+      "crc32": "b5b416d0",
+      "sha1": "741829baa4ba4ff4f12299efe09ebaad2a906dcd"
+    },
+    {
+      "name": "DIVA _spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "DIVA .mp3",
+      "mtime": "1605679013",
+      "size": "290731",
+      "md5": "227fe718c1f20f967cd95ddd0bc504eb",
+      "crc32": "0bdc3f32",
+      "sha1": "9a5372522ca3254d98a4a76406570ac798cf8e86"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1605679039",
+      "size": "4141",
+      "md5": "b630a5eac7b9c01417ba5f353b0b0a72",
+      "crc32": "8f330189",
+      "sha1": "5bfa21dcbaad83f7d43ec940bb03f68655e26db4",
+      "format": "Item Tile",
+      "rotation": "0"
+    },
+    {
+      "name": "diva_20201118_archive.torrent",
+      "source": "metadata",
+      "btih": "133d2f0f8bf6f3bfb2d432b12f6ab1276689c4aa",
+      "mtime": "1605679041",
+      "size": "2449",
+      "md5": "1571e0dc275d8e717bfd8018eb30a608",
+      "crc32": "20d2133e",
+      "sha1": "5493f23636d0f2f98bb5a689c92f7fdd5e3d788f",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "diva_20201118_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "0eb93932cb110afd624ad4d6d412e89e",
+      "summation": "md5"
+    },
+    {
+      "name": "diva_20201118_meta.sqlite",
+      "source": "original",
+      "mtime": "1605678966",
+      "size": "11264",
+      "md5": "e62630715b46c779db9a239605124511",
+      "crc32": "399a81da",
+      "sha1": "37399fd6c6f99c103efd35149bf9d0e5bec681dd",
+      "format": "Metadata"
+    },
+    {
+      "name": "diva_20201118_meta.xml",
+      "source": "original",
+      "mtime": "1605679036",
+      "size": "798",
+      "md5": "a8808c35ab4d556a8d18d6684c5ed658",
+      "crc32": "95813008",
+      "sha1": "2e0e15b25954185089740b50eb42a0a25dfc10fd",
+      "format": "Metadata"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1790607459,
+  "item_size": 4307087,
+  "metadata": {
+    "identifier": "diva_20201118",
+    "mediatype": "audio",
+    "collection": [
+      "383records",
+      "netlabels"
+    ],
+    "creator": "MVRCK383",
+    "date": "2020-11-11",
+    "description": "DIVA is one of the tracks in MVRCK383's ( Maverick three eight three) upcoming EP Maverick On A Vinyl ",
+    "language": "eng",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.6.4",
+    "subject": [
+      "Chill music",
+      "Rap music"
+    ],
+    "title": "DIVA (prod. Vin ace)",
+    "uploader": "kwaleyelaikafa@gmail.com",
+    "publicdate": "2020-11-18 05:55:31",
+    "addeddate": "2020-11-18 05:55:31"
+  },
+  "server": "dn801302.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn801302": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5667227416"
+        },
+        "sys_last_changed": "2026-09-28 14:57:45.130946"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 1926683725,
+  "workable_servers": [
+    "dn801302.us.archive.org"
+  ]
+}

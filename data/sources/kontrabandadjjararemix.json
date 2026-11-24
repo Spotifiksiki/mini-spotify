@@ -1,0 +1,247 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn711004.ca.archive.org",
+        "dir": "/0/items/kontrabandadjjararemix"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn711004.ca.archive.org",
+        "dir": "/0/items/kontrabandadjjararemix"
+      }
+    ]
+  },
+  "created": 1793884861,
+  "d1": "dn601309.us.archive.org",
+  "dir": "/0/items/kontrabandadjjararemix",
+  "files": [
+    {
+      "name": "KONTRABANDA - Алкоголь (KalashnikoFF Remix).afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "KONTRABANDA - Алкоголь (KalashnikoFF Remix).mp3",
+      "mtime": "1574339278",
+      "size": "53472",
+      "md5": "bedcad9daac7ac5541dd9f11c89a11ee",
+      "crc32": "9da60fd5",
+      "sha1": "0a914f49681886f8b9c81fb41a98695d42dcfcc2"
+    },
+    {
+      "name": "KONTRABANDA - Алкоголь (KalashnikoFF Remix).mp3",
+      "source": "original",
+      "mtime": "1574333171",
+      "size": "9919302",
+      "md5": "a95f2e29c24934b13c062577d34add30",
+      "crc32": "585be5d4",
+      "sha1": "4d73c0c6f0a065ca96739dc87e23471a6e852450",
+      "format": "VBR MP3",
+      "length": "247.93",
+      "height": "0",
+      "width": "0",
+      "title": "Алкоголь (KalashnikoFF Remix)",
+      "creator": "KONTRABANDA",
+      "track": "01",
+      "genre": "Dance",
+      "artist": "KONTRABANDA",
+      "external-identifier": "urn:acoustid:1d1b953e-c39c-4d6f-b47d-1d8353919db2"
+    },
+    {
+      "name": "KONTRABANDA - Алкоголь (KalashnikoFF Remix).ogg",
+      "source": "derivative",
+      "format": "Ogg Vorbis",
+      "original": "KONTRABANDA - Алкоголь (KalashnikoFF Remix).mp3",
+      "mtime": "1574339158",
+      "size": "3012383",
+      "md5": "a301df79f54ebaaa6a03c143d3b16874",
+      "crc32": "5aa23b42",
+      "sha1": "c1a9379baad30af676d8f304016a06eae90370a2",
+      "length": "247.93",
+      "height": "0",
+      "width": "0"
+    },
+    {
+      "name": "KONTRABANDA - Алкоголь (KalashnikoFF Remix).png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "KONTRABANDA - Алкоголь (KalashnikoFF Remix).mp3",
+      "mtime": "1574339193",
+      "size": "38643",
+      "md5": "cbd2f839b9834b2b8fa4be7effb25b77",
+      "crc32": "ee7518a3",
+      "sha1": "14aea8046690299b02cf26fe79805188e1e84a1e"
+    },
+    {
+      "name": "KONTRABANDA - Алкоголь (KalashnikoFF Remix)_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "KONTRABANDA - Алкоголь (KalashnikoFF Remix).mp3",
+      "mtime": "1574339212",
+      "size": "323474",
+      "md5": "59d2b872158277d8e2b029fde674eed1",
+      "crc32": "8f030d9d",
+      "sha1": "2560acf785545cc0f546755f70669aa2c34c77f6"
+    },
+    {
+      "name": "KONTRABANDA - Незнакомка (dj jara remix).afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "KONTRABANDA - Незнакомка (dj jara remix).mp3",
+      "mtime": "1574339291",
+      "size": "46304",
+      "md5": "8c2b2ee0158343a720a2b89992def35a",
+      "crc32": "edac2210",
+      "sha1": "80643fe016fde29f2e73eeea756aef46e10f40b3"
+    },
+    {
+      "name": "KONTRABANDA - Незнакомка (dj jara remix).mp3",
+      "source": "original",
+      "mtime": "1574333047",
+      "size": "12066236",
+      "md5": "87e13f8ebdce86dbe94140ac49e957b4",
+      "crc32": "667f3c0e",
+      "sha1": "21e2b920caa5cdd55e704eaec8a5922ea2bcbc3e",
+      "format": "VBR MP3",
+      "length": "211.12",
+      "height": "2000",
+      "width": "2000",
+      "title": "Íåçíàêîìêà (Dj Jara Remix)",
+      "creator": "KONTRABANDA",
+      "album": "Remix",
+      "track": "1",
+      "genre": "Pop",
+      "artist": "KONTRABANDA",
+      "external-identifier": "urn:acoustid:71977183-e08e-40a0-b53b-64846f283457"
+    },
+    {
+      "name": "KONTRABANDA - Незнакомка (dj jara remix).ogg",
+      "source": "derivative",
+      "format": "Ogg Vorbis",
+      "original": "KONTRABANDA - Незнакомка (dj jara remix).mp3",
+      "mtime": "1574339182",
+      "size": "2554569",
+      "md5": "589db8bc2087264f9c91b2fd2c2f0f6d",
+      "crc32": "df3c3f09",
+      "sha1": "c961e3ea55af25136cd1918cab501cfd020038f6",
+      "length": "211.07",
+      "height": "0",
+      "width": "0"
+    },
+    {
+      "name": "KONTRABANDA - Незнакомка (dj jara remix).png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "KONTRABANDA - Незнакомка (dj jara remix).mp3",
+      "mtime": "1574339203",
+      "size": "42408",
+      "md5": "0a85ce9270de48c8f8d43f327fb77fb3",
+      "crc32": "e978878c",
+      "sha1": "555b049171748e84b7284b701dd689d7f9067462"
+    },
+    {
+      "name": "KONTRABANDA - Незнакомка (dj jara remix)_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "KONTRABANDA - Незнакомка (dj jara remix).mp3",
+      "mtime": "1574339218",
+      "size": "319892",
+      "md5": "b899bba9c4fb77924c1c8c66eae98f8f",
+      "crc32": "dfebadd7",
+      "sha1": "4965444dedffb93f6c87b9957940a1ee6826e2c8"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1603186095",
+      "size": "3560",
+      "md5": "1146e390d6226567c11cdadd27c107c3",
+      "crc32": "b9962f07",
+      "sha1": "87a2b01e945e96beb0f0058a0338c4384a1eaf47",
+      "format": "Item Tile",
+      "rotation": "0"
+    },
+    {
+      "name": "kontrabandadjjararemix_archive.torrent",
+      "source": "metadata",
+      "btih": "307f90fa543ebf0d8e01639ac720d9cb5088216d",
+      "mtime": "1574339381",
+      "size": "3650",
+      "md5": "0b416c6ba0a0b9b2a45026076c2d9205",
+      "crc32": "ae1bb3bd",
+      "sha1": "c0f2cc4e1ac0e72705d82d8f5e285588a8111607",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "kontrabandadjjararemix_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "9945125c3d5e45b395acf3a4324ea6a4",
+      "summation": "md5"
+    },
+    {
+      "name": "kontrabandadjjararemix_meta.sqlite",
+      "source": "original",
+      "mtime": "1574333177",
+      "size": "14336",
+      "format": "Metadata",
+      "md5": "a9e73f6c0e7c592637dae79ccc9e49a1",
+      "crc32": "5481f731",
+      "sha1": "495367abf056851104689f37703bc1ed4e2c04e0"
+    },
+    {
+      "name": "kontrabandadjjararemix_meta.xml",
+      "source": "original",
+      "mtime": "1603186094",
+      "size": "833",
+      "format": "Metadata",
+      "md5": "8c0f4176d31e5018aef4d9232acf3959",
+      "crc32": "d76dd69f",
+      "sha1": "3f1e841ac84809ded2310488c57de97d30dc7148"
+    }
+  ],
+  "files_count": 15,
+  "item_last_updated": 1790722749,
+  "item_size": 28399062,
+  "metadata": {
+    "identifier": "kontrabandadjjararemix",
+    "mediatype": "audio",
+    "collection": [
+      "rabbiter-music-records",
+      "netlabels"
+    ],
+    "creator": "KONTRABANDA GROUP",
+    "date": "2019-02-14",
+    "description": "KONTRABANDA",
+    "language": "rus",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.6.4",
+    "subject": [
+      "KONTRABANDA",
+      "alcohol",
+      "remix"
+    ],
+    "title": "KONTRABANDA Незнакомка (dj Jara Remix)",
+    "publicdate": "2019-11-21 10:44:07",
+    "uploader": "volgengen@gmail.com",
+    "addeddate": "2019-11-21 10:44:07",
+    "backup_location": "ia907006_34"
+  },
+  "server": "dn601309.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn601309": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5671059409"
+        },
+        "sys_last_changed": "2026-09-29 22:59:17.129486"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 630641939,
+  "workable_servers": [
+    "dn601309.us.archive.org"
+  ]
+}

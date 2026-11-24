@@ -1,0 +1,161 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn721902.ca.archive.org",
+        "dir": "/0/items/2023remix"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn721902.ca.archive.org",
+        "dir": "/0/items/2023remix"
+      }
+    ]
+  },
+  "created": 1793884727,
+  "d1": "dn601305.us.archive.org",
+  "dir": "/0/items/2023remix",
+  "files": [
+    {
+      "name": "2023remix_archive.torrent",
+      "source": "metadata",
+      "btih": "bfdf21cae75d53b9fb0cd4c1efef2af84e47c433",
+      "mtime": "1704400549",
+      "size": "2537",
+      "md5": "4aeea2daa07c71fb5bf81382b6cddaac",
+      "crc32": "1ba51431",
+      "sha1": "bf67b90696d0c351219fa28017f6f50ffb5ad8fa",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "2023remix_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "37f8d899f3ca583b57d3bff6e347979f",
+      "summation": "md5"
+    },
+    {
+      "name": "2023remix_meta.sqlite",
+      "source": "original",
+      "mtime": "1704400413",
+      "size": "20480",
+      "md5": "237acd7bc4610af129e0d16370a944d9",
+      "crc32": "2b6bf9cf",
+      "sha1": "11fbddf753eddffb95e54bed11116e4622ccf49e",
+      "format": "Metadata"
+    },
+    {
+      "name": "2023remix_meta.xml",
+      "source": "original",
+      "mtime": "1704400544",
+      "size": "671",
+      "md5": "48f6a5dc8ecab4f91ed5079a3a12a773",
+      "crc32": "af7ae07c",
+      "sha1": "48ccee2aa70ee238a6dbf1ebeccb910c900ef2c6",
+      "format": "Metadata"
+    },
+    {
+      "name": "2024.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2024.mp3",
+      "mtime": "1704400510",
+      "size": "51664",
+      "md5": "2919a3bac3dbf680a5d2513c1aeb0f87",
+      "crc32": "50e240dc",
+      "sha1": "18d3107e69b7e18b7039dc92e97c60b4a37528a3"
+    },
+    {
+      "name": "2024.mp3",
+      "source": "original",
+      "mtime": "1704400391",
+      "size": "6910043",
+      "md5": "8b6cb0713c33c6a5bcf0570907ef9357",
+      "crc32": "1b5c7342",
+      "sha1": "45802e4987b646513eadc4ea97731f8bbcb3e1da",
+      "format": "VBR MP3",
+      "length": "172.72",
+      "title": "2024",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai",
+      "genre": "black"
+    },
+    {
+      "name": "2024.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2024.mp3",
+      "mtime": "1704400458",
+      "size": "29261",
+      "md5": "d10646eb629be91168be49a7f22ad2e6",
+      "crc32": "007ef806",
+      "sha1": "259b521253db70b9c61bcd519cf77773d4f596b9"
+    },
+    {
+      "name": "2024_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2024.mp3",
+      "mtime": "1704400486",
+      "size": "270030",
+      "md5": "09e1700a9e8652347c84e96d0e58fee2",
+      "crc32": "702d006d",
+      "sha1": "b31de17a630c0c985ed557683bac13ecf917e4a8"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1704400547",
+      "size": "3069",
+      "md5": "daac5e872d8d0bc9d479446612b2fb3f",
+      "crc32": "345b51c4",
+      "sha1": "0124d23e4acd95e1d123a2d39fbc2acf905314b2",
+      "format": "Item Tile",
+      "rotation": "0"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1704400549,
+  "item_size": 7287755,
+  "metadata": {
+    "identifier": "2023remix",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2024-01-01",
+    "description": "happy",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": [
+      "black",
+      "lo-fi",
+      "sound collage"
+    ],
+    "title": "2024",
+    "uploader": "onlyrealkrai@gmail.com",
+    "publicdate": "2024-01-04 20:33:25",
+    "addeddate": "2024-01-04 20:33:25"
+  },
+  "server": "dn601305.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn601305": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5491905246"
+        },
+        "sys_last_changed": "2026-07-14 13:31:29.661161"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 825371446,
+  "workable_servers": [
+    "dn601305.us.archive.org"
+  ]
+}

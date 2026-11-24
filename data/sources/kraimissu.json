@@ -1,0 +1,147 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn711207.ca.archive.org",
+        "dir": "/0/items/kraimissu"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn711207.ca.archive.org",
+        "dir": "/0/items/kraimissu"
+      }
+    ]
+  },
+  "created": 1793884865,
+  "d1": "ia600703.us.archive.org",
+  "d2": "ia800703.us.archive.org",
+  "dir": "/32/items/kraimissu",
+  "files": [
+    {
+      "name": "2024.08.18 - miss u.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "2024.08.18 - miss u.mp3",
+      "mtime": "1743178715",
+      "size": "108384",
+      "md5": "a98f9d48a523dedc56ed5407dd1f1609",
+      "crc32": "25a1685c",
+      "sha1": "5604a13227182a05c0abf591d035b4f1599d3381"
+    },
+    {
+      "name": "2024.08.18 - miss u.mp3",
+      "source": "original",
+      "mtime": "1743178526",
+      "size": "11070144",
+      "md5": "967406ff9a1a264ae8d64b98f9e31420",
+      "crc32": "6a4a6d8f",
+      "sha1": "91ee3c884d9ec196eb42a35bae3fec551ed062ba",
+      "format": "VBR MP3",
+      "length": "276.62",
+      "title": "miss u",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai",
+      "genre": "Ambient"
+    },
+    {
+      "name": "2024.08.18 - miss u.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "2024.08.18 - miss u.mp3",
+      "mtime": "1743178670",
+      "size": "33336",
+      "md5": "16bdf958e114a9ab0f7480038de960df",
+      "crc32": "cd649dd1",
+      "sha1": "a87d83dae3bbeb9dbf93c8d8d48b589e54057d32"
+    },
+    {
+      "name": "2024.08.18 - miss u_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "2024.08.18 - miss u.mp3",
+      "mtime": "1743178689",
+      "size": "242303",
+      "md5": "a0692e459b30351510fc8bdc3d707383",
+      "crc32": "415837c4",
+      "sha1": "20ea5c9da317be6552663216131fa63d9abc2ea9"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1743178739",
+      "size": "2978",
+      "md5": "6e301975ed09fdc2cad5b048e2c32db5",
+      "crc32": "6b802f2a",
+      "sha1": "2664666d0aa9bfc53d3e1e366e88dfa536ab3211",
+      "format": "Item Tile"
+    },
+    {
+      "name": "kraimissu_archive.torrent",
+      "source": "metadata",
+      "btih": "4947d8cdc5b1ff381523cda77a45083b8cbf187a",
+      "mtime": "1743178739",
+      "size": "2764",
+      "md5": "94cf4d1b5cce20cad9935efefa4b83c8",
+      "crc32": "751587ca",
+      "sha1": "9798fa4e087fffc8148242aa8ea407561633a966",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "kraimissu_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "1610439cde5c175047046f6f60e8e862",
+      "summation": "md5"
+    },
+    {
+      "name": "kraimissu_meta.sqlite",
+      "source": "original",
+      "mtime": "1743178582",
+      "size": "20480",
+      "md5": "6dc0a7133031de11a0f368b1301a01d1",
+      "crc32": "65397acb",
+      "sha1": "edcd15895a9f1ce7614d9a9e0ca1b5bd3c055e93",
+      "format": "Metadata"
+    },
+    {
+      "name": "kraimissu_meta.xml",
+      "source": "original",
+      "mtime": "1743178734",
+      "size": "669",
+      "md5": "6dda71c7bd6c108fc1033f453e0c4e2c",
+      "crc32": "9cbda23b",
+      "sha1": "2fb2087171bd30b7b60a34b01c512dcbfe8ee850",
+      "format": "Metadata"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1743178740,
+  "item_size": 11481058,
+  "metadata": {
+    "identifier": "kraimissu",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2024-08-18",
+    "description": "kinda teaser",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": "ambient",
+    "title": "miss u",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2025-03-28 16:16:03",
+    "addeddate": "2025-03-28 16:16:03"
+  },
+  "server": "ia800703.us.archive.org",
+  "uniq": 395610809,
+  "workable_servers": [
+    "ia800703.us.archive.org",
+    "ia600703.us.archive.org"
+  ]
+}

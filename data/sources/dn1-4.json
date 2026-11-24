@@ -1,0 +1,157 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn721309.ca.archive.org",
+        "dir": "/0/items/dn1-4"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn721309.ca.archive.org",
+        "dir": "/0/items/dn1-4"
+      }
+    ]
+  },
+  "created": 1793879587,
+  "d1": "dn601307.us.archive.org",
+  "dir": "/0/items/dn1-4",
+  "files": [
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1746634133",
+      "size": "2861",
+      "md5": "05ae1ee9e484e7bf49c1ca4932a66290",
+      "crc32": "86a09f9a",
+      "sha1": "c21c388d85c0dd5b8e9a2de6fce6a86dd6f48896",
+      "format": "Item Tile"
+    },
+    {
+      "name": "dn1-4.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "dn1-4.mp3",
+      "mtime": "1746634076",
+      "size": "97272",
+      "md5": "376ed86bf3d427ffb058149309b35629",
+      "crc32": "1c29e041",
+      "sha1": "a27e27eb6b803efc7241770ce2d603bd2e41bc54"
+    },
+    {
+      "name": "dn1-4.mp3",
+      "source": "original",
+      "mtime": "1746630992",
+      "size": "9693504",
+      "md5": "aa2c3f5226e37478736fe5796cba709f",
+      "crc32": "8c6cb05b",
+      "sha1": "e36a307944a7f81b616e69660c71078ed3038101",
+      "format": "VBR MP3",
+      "length": "242.21",
+      "title": "dn1-4",
+      "creator": "krai",
+      "track": "01",
+      "artist": "krai",
+      "genre": "Noise"
+    },
+    {
+      "name": "dn1-4.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "dn1-4.mp3",
+      "mtime": "1746633049",
+      "size": "31644",
+      "md5": "fdfd5e06c745c234385c510029665616",
+      "crc32": "1b4f2203",
+      "sha1": "ed02c2960207cbb09fcdf44d45db7e4ed0107257"
+    },
+    {
+      "name": "dn1-4_archive.torrent",
+      "source": "metadata",
+      "btih": "99cf6ef9565d21df38e54ab2164018c8cac8b43f",
+      "mtime": "1746634135",
+      "size": "2628",
+      "md5": "fd1990c9e566f65a58187688d8987a74",
+      "crc32": "3cac0ef6",
+      "sha1": "689b540189a25637da5646352350598ff646fd89",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "dn1-4_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "abc9640d97e948bad439fe7b812b242e",
+      "summation": "md5"
+    },
+    {
+      "name": "dn1-4_meta.sqlite",
+      "source": "original",
+      "mtime": "1746631038",
+      "size": "20480",
+      "md5": "912e453917cbbaa0f18273b701db7500",
+      "crc32": "eb47625d",
+      "sha1": "0ec62d8ed2572f6f94f94c1f7992b281cd1d33b6",
+      "format": "Metadata"
+    },
+    {
+      "name": "dn1-4_meta.xml",
+      "source": "original",
+      "mtime": "1746634121",
+      "size": "702",
+      "md5": "403412f2a9a75300debba64c3c1803eb",
+      "crc32": "8d705b5f",
+      "sha1": "89b0861d578d0198a29c667961e1891299ef227a",
+      "format": "Metadata"
+    },
+    {
+      "name": "dn1-4_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "dn1-4.mp3",
+      "mtime": "1746633533",
+      "size": "250519",
+      "md5": "0660c840deb7b2e5b4956fa6b5fe76ec",
+      "crc32": "c7b80b3b",
+      "sha1": "81dc0004bfbc411dc09539807b81cac1d5a049a2"
+    }
+  ],
+  "files_count": 9,
+  "item_last_updated": 1746634136,
+  "item_size": 10099610,
+  "metadata": {
+    "identifier": "dn1-4",
+    "mediatype": "audio",
+    "collection": [
+      "kraimusic",
+      "netlabels"
+    ],
+    "creator": "krai",
+    "date": "2024-02-06",
+    "description": "some of the material omitted from Shadow Crawler OST",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.7.0",
+    "subject": "noise",
+    "title": "dn1-4",
+    "uploader": "onlyrealkrai@gmail.com",
+    "collection_added": "netlabels",
+    "publicdate": "2025-05-07 15:16:56",
+    "addeddate": "2025-05-07 15:16:56"
+  },
+  "server": "dn601307.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn601307": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5672619060"
+        },
+        "sys_last_changed": "2026-09-30 13:40:26.278263"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 1873703810,
+  "workable_servers": [
+    "dn601307.us.archive.org"
+  ]
+}

@@ -1,0 +1,495 @@
+{
+  "alternate_locations": {
+    "servers": [
+      {
+        "server": "dn720408.ca.archive.org",
+        "dir": "/0/items/MARAV989V"
+      }
+    ],
+    "workable": [
+      {
+        "server": "dn720408.ca.archive.org",
+        "dir": "/0/items/MARAV989V"
+      }
+    ]
+  },
+  "created": 1793884889,
+  "d1": "dn601203.us.archive.org",
+  "dir": "/0/items/MARAV989V",
+  "files": [
+    {
+      "name": "01 Allison.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "01 Allison.mp3",
+      "mtime": "1742759259",
+      "size": "49800",
+      "md5": "e3193c54566105ef8bd0e2069298a0aa",
+      "crc32": "abf189d5",
+      "sha1": "8a10d2c6868848b7c677487023a7eb2efc74fe02"
+    },
+    {
+      "name": "01 Allison.mp3",
+      "source": "original",
+      "mtime": "1742758780",
+      "size": "5232815",
+      "md5": "7eec9c256e0b8a0f95b5266d7796f387",
+      "crc32": "695697c9",
+      "sha1": "7cd133e52e9f5fb56dae2251c54a9ca591851879",
+      "format": "VBR MP3",
+      "length": "218.02",
+      "title": "Allison",
+      "creator": "Madison Kenny",
+      "album": "Live at Chubby's",
+      "track": "01",
+      "artist": "Madison Kenny",
+      "comment": "00000000 000002a0 00000780 00000000009fb400 00000000 004fddc0 00000000 00000000 00000000 00000000 00000000 00000000"
+    },
+    {
+      "name": "01 Allison.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "01 Allison.mp3",
+      "mtime": "1742759122",
+      "size": "36363",
+      "md5": "28e099c4bd6167ebe066bf160e34a7ec",
+      "crc32": "5f040e7d",
+      "sha1": "a5a16a39c8340f5f01aa77fbda3747e1db4c176d"
+    },
+    {
+      "name": "01 Allison_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "01 Allison.mp3",
+      "mtime": "1742759235",
+      "size": "266193",
+      "md5": "25ffe68b348e0e3a75bba3ea09c2e873",
+      "crc32": "ef045cbf",
+      "sha1": "ae00ad077ccf8663ec6e47f55958e83c06264711"
+    },
+    {
+      "name": "01 Front Cover.jpg",
+      "source": "original",
+      "mtime": "1742759362",
+      "size": "279164",
+      "md5": "fc56ca8dfead50cba3f0f9ff1407b22a",
+      "crc32": "fb868784",
+      "sha1": "897a00c67e23f8c3796c14cdfc3248b4fcd7281a",
+      "format": "Item Image",
+      "title": "Front Cover"
+    },
+    {
+      "name": "01 Front Cover_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "01 Front Cover.jpg",
+      "mtime": "1742759443",
+      "size": "9790",
+      "md5": "d152cc08f1c3a8ba80edaa424c517d97",
+      "crc32": "73cfcbe0",
+      "sha1": "6672b79ce12e3648867a5e5bf8815c8cdffc8910"
+    },
+    {
+      "name": "02 Back Cover.jpg",
+      "source": "original",
+      "mtime": "1742759369",
+      "size": "927865",
+      "md5": "bfb4b445a1f575df44d94f75fd4cb32b",
+      "crc32": "97a8b3ee",
+      "sha1": "a49f542eff30fe222247570b62bc9aed18f25dbb",
+      "format": "JPEG",
+      "title": "Back Cover"
+    },
+    {
+      "name": "02 Back Cover_thumb.jpg",
+      "source": "derivative",
+      "format": "JPEG Thumb",
+      "original": "02 Back Cover.jpg",
+      "mtime": "1742759450",
+      "size": "7856",
+      "md5": "bd912a7a43e0d5d0971aba8e0e91fa63",
+      "crc32": "0fc55598",
+      "sha1": "102ca9f775bf04567c51776ea3cece69c4a44f6b"
+    },
+    {
+      "name": "02 False Disguise.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "02 False Disguise.mp3",
+      "mtime": "1742759351",
+      "size": "58976",
+      "md5": "a714d25f9a4b026eabcde02ed097f5ff",
+      "crc32": "35713d3b",
+      "sha1": "e9ee5084e08ba5fd60818320df51829250402939"
+    },
+    {
+      "name": "02 False Disguise.mp3",
+      "source": "original",
+      "mtime": "1742758822",
+      "size": "6621551",
+      "md5": "cc0feb75b989b628d00b83877596273e",
+      "crc32": "08205b75",
+      "sha1": "9f9583f707da248aa6e5b37c0421f1e54136692a",
+      "format": "VBR MP3",
+      "length": "275.88",
+      "title": "False Disguise",
+      "creator": "Madison Kenny",
+      "album": "Live at Chubby's",
+      "track": "02",
+      "artist": "Madison Kenny",
+      "comment": "00000000 000002a0 00000981 0000000000ca17ff 00000000 006510c0 00000000 00000000 00000000 00000000 00000000 00000000"
+    },
+    {
+      "name": "02 False Disguise.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "02 False Disguise.mp3",
+      "mtime": "1742759086",
+      "size": "38503",
+      "md5": "8439a3678966311d33918dfccf4d48c9",
+      "crc32": "212b56db",
+      "sha1": "58e9a50d9d4faf963b89ca41ca58989ef875f6b2"
+    },
+    {
+      "name": "02 False Disguise_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "02 False Disguise.mp3",
+      "mtime": "1742759199",
+      "size": "267546",
+      "md5": "72ba649143222401a986a8a3dd9a0c6c",
+      "crc32": "11d599ad",
+      "sha1": "96591f9833c96bcf4f882695b4345b5caf27d575"
+    },
+    {
+      "name": "03 Today is on My Mind.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "03 Today is on My Mind.mp3",
+      "mtime": "1742759284",
+      "size": "53968",
+      "md5": "39ba6aa5d9b8342d0e062cf400fb041a",
+      "crc32": "61cd353c",
+      "sha1": "d36dd785c928725acf025746f7b353fae58c507b"
+    },
+    {
+      "name": "03 Today is on My Mind.mp3",
+      "source": "original",
+      "mtime": "1742758857",
+      "size": "5245487",
+      "md5": "b7fff8dc47ce0d8bcb244e0637c91500",
+      "crc32": "37c56263",
+      "sha1": "8a7894744933d6d8be575a1fd2a0ae09b967ff31",
+      "format": "VBR MP3",
+      "length": "218.54",
+      "title": "Today is on My Mind",
+      "creator": "Madison Kenny",
+      "album": "Live at Chubby's",
+      "track": "03",
+      "artist": "Madison Kenny",
+      "comment": "00000000 000002a0 00000b01 0000000000a017ff 00000000 00501180 00000000 00000000 00000000 00000000 00000000 00000000"
+    },
+    {
+      "name": "03 Today is on My Mind.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "03 Today is on My Mind.mp3",
+      "mtime": "1742759104",
+      "size": "37878",
+      "md5": "d01cfd3ef3c8935403f6fee4480087c4",
+      "crc32": "23f43366",
+      "sha1": "4df3d6b4a9f6ea7ed8b06d6c60b7ae923e6df89e"
+    },
+    {
+      "name": "03 Today is on My Mind_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "03 Today is on My Mind.mp3",
+      "mtime": "1742759173",
+      "size": "261169",
+      "md5": "1f6f93f7ad60e6aa1c83cb7d3321402c",
+      "crc32": "a5b7d260",
+      "sha1": "e521d5a4592dd9d71b2f3730eb8f9283492c2c06"
+    },
+    {
+      "name": "04 Fairy Tales are Ghost Stories that People are Happy About.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "04 Fairy Tales are Ghost Stories that People are Happy About.mp3",
+      "mtime": "1742759306",
+      "size": "73160",
+      "md5": "2f7b3e65ed71643142f17abee4573cf0",
+      "crc32": "4ccd5c8f",
+      "sha1": "017ed5f48b792993742c9d8c74ee9554c4746c85"
+    },
+    {
+      "name": "04 Fairy Tales are Ghost Stories that People are Happy About.mp3",
+      "source": "original",
+      "mtime": "1742758910",
+      "size": "7957295",
+      "md5": "4ebef4629050f7639d7d006eafcdaacf",
+      "crc32": "c55cab72",
+      "sha1": "c4b5342b22c1f1781f12a7e9a54fdcf85bae07cb",
+      "format": "VBR MP3",
+      "length": "331.54",
+      "title": "Fairy Tales are Ghost Stories that People are Happy About",
+      "creator": "Madison Kenny",
+      "album": "Live at Chubby's",
+      "track": "04",
+      "artist": "Madison Kenny",
+      "comment": "00000000 000002a0 00000901 0000000000f2dbff 00000000 00797280 00000000 00000000 00000000 00000000 00000000 00000000"
+    },
+    {
+      "name": "04 Fairy Tales are Ghost Stories that People are Happy About.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "04 Fairy Tales are Ghost Stories that People are Happy About.mp3",
+      "mtime": "1742759067",
+      "size": "37177",
+      "md5": "2304fddfe8f4a5810ecf996887d27ae1",
+      "crc32": "bd47932f",
+      "sha1": "e8a48bcec6bc2a8bb7cfa7f5bdeee40fbf9161c5"
+    },
+    {
+      "name": "04 Fairy Tales are Ghost Stories that People are Happy About_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "04 Fairy Tales are Ghost Stories that People are Happy About.mp3",
+      "mtime": "1742759215",
+      "size": "260700",
+      "md5": "bf059f96f203fa26890443bded48ec0f",
+      "crc32": "6525a491",
+      "sha1": "cb65ba5f4ec1cbb0f3ba4e168a46c886d6e2e86b"
+    },
+    {
+      "name": "05 Requiem for Love.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "05 Requiem for Love.mp3",
+      "mtime": "1742759321",
+      "size": "67576",
+      "md5": "84234d5b0fe5c5d0aeb30fe3f05f6e6c",
+      "crc32": "cef62e2e",
+      "sha1": "85451abe57ce2913aba9fef18de927dca9c37d1e"
+    },
+    {
+      "name": "05 Requiem for Love.mp3",
+      "source": "original",
+      "mtime": "1742758957",
+      "size": "7343279",
+      "md5": "e65aa422eb2debf0ebeb6a900baeae6e",
+      "crc32": "2a0aee4a",
+      "sha1": "f8113a175b31e9f8cd17ed61c9a2dfcae74b4eb9",
+      "format": "VBR MP3",
+      "length": "305.95",
+      "title": "Requiem for Love",
+      "creator": "Madison Kenny",
+      "album": "Live at Chubby's",
+      "track": "05",
+      "artist": "Madison Kenny",
+      "comment": "00000000 000002a0 00000781 0000000000e01bff 00000000 007011c0 00000000 00000000 00000000 00000000 00000000 00000000"
+    },
+    {
+      "name": "05 Requiem for Love.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "05 Requiem for Love.mp3",
+      "mtime": "1742759050",
+      "size": "38527",
+      "md5": "9450fd7c78083e8431d1da8f7191fa7d",
+      "crc32": "49cb520d",
+      "sha1": "82f4f1a3596fb72e10324165dd8b9940613d93f5"
+    },
+    {
+      "name": "05 Requiem for Love_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "05 Requiem for Love.mp3",
+      "mtime": "1742759186",
+      "size": "260070",
+      "md5": "1362bb42ca1a8b3743ec135ef91de719",
+      "crc32": "dfa6bdfc",
+      "sha1": "58074af0f57616764ade9d20667570cf5f9afec4"
+    },
+    {
+      "name": "06 All Systems Go.afpk",
+      "source": "derivative",
+      "format": "Columbia Peaks",
+      "original": "06 All Systems Go.mp3",
+      "mtime": "1742759336",
+      "size": "49560",
+      "md5": "bc67b58270189f715976da76132863a4",
+      "crc32": "dd8f37de",
+      "sha1": "8f0916027fe10567222ace768d3c75e96e50f8d9"
+    },
+    {
+      "name": "06 All Systems Go.mp3",
+      "source": "original",
+      "mtime": "1742758991",
+      "size": "5164271",
+      "md5": "bccbd9eb0864b567ad3c42e6794ad1c9",
+      "crc32": "b60af49c",
+      "sha1": "11db934974cb2ac73b77c7f50a86484963f9a7ba",
+      "format": "VBR MP3",
+      "length": "215.16",
+      "title": "All Systems Go",
+      "creator": "Madison Kenny",
+      "album": "Live at Chubby's",
+      "track": "06",
+      "artist": "Madison Kenny",
+      "comment": "00000000 000002a0 00000801 00000000009d9bff 00000000 004ed200 00000000 00000000 00000000 00000000 00000000 00000000"
+    },
+    {
+      "name": "06 All Systems Go.png",
+      "source": "derivative",
+      "format": "PNG",
+      "original": "06 All Systems Go.mp3",
+      "mtime": "1742759139",
+      "size": "36714",
+      "md5": "3aa73a433801e4326bb6e6ca8fca1cb2",
+      "crc32": "6fc290da",
+      "sha1": "11a02104875afac8eab93a8047f0a5b1775b7633"
+    },
+    {
+      "name": "06 All Systems Go_spectrogram.png",
+      "source": "derivative",
+      "format": "Spectrogram",
+      "original": "06 All Systems Go.mp3",
+      "mtime": "1742759161",
+      "size": "266047",
+      "md5": "6a893d417ae6db32946fa8531d613f94",
+      "crc32": "94d8f92e",
+      "sha1": "b167d07d6abc07eb25889c2c677a9c2e04a74e8e"
+    },
+    {
+      "name": "MARAV989V_archive.torrent",
+      "source": "metadata",
+      "btih": "a486b6578a472e948566d0154e04ae55068417ea",
+      "mtime": "1747242214",
+      "size": "8513",
+      "md5": "14caadbef524c287488704d242e5ceef",
+      "crc32": "f4b94671",
+      "sha1": "da607b250b12a0ee0ed84816b39e214264062343",
+      "format": "Archive BitTorrent"
+    },
+    {
+      "name": "MARAV989V_files.xml",
+      "source": "original",
+      "format": "Metadata",
+      "md5": "484894a034620c02c70bf435b7c3ed3e",
+      "summation": "md5",
+      "title": "The Files' Meta data"
+    },
+    {
+      "name": "MARAV989V_meta.sqlite",
+      "source": "original",
+      "mtime": "1742846834",
+      "size": "57344",
+      "md5": "b427480cf5176da1ebe14c35aad68927",
+      "crc32": "cc271415",
+      "sha1": "48f45841550be0b399c01a742e6f9a5517ced834",
+      "format": "Metadata",
+      "title": "The Item's SQLite data"
+    },
+    {
+      "name": "MARAV989V_meta.xml",
+      "source": "original",
+      "mtime": "1747242212",
+      "size": "3102",
+      "md5": "3efcac148ec7bd7b871abae62c0886b8",
+      "crc32": "1a2ff5ac",
+      "sha1": "2ef181fb8f2ca917719ebd26b0cdb9a55aa647e8",
+      "format": "Metadata",
+      "title": "The Item's Meta data"
+    },
+    {
+      "name": "Song List.txt",
+      "source": "original",
+      "mtime": "1738133319",
+      "size": "1579",
+      "md5": "6ab109226f5150d0b4ce250b4d84191b",
+      "crc32": "f2c3b183",
+      "sha1": "eec5bed4c3ef53068cfd0905e9d8043dd019ead7",
+      "format": "Text",
+      "title": "Song List"
+    },
+    {
+      "name": "__ia_thumb.jpg",
+      "source": "original",
+      "mtime": "1742846788",
+      "size": "12275",
+      "md5": "1a02aefcc71938082454456d065b145f",
+      "crc32": "085e8299",
+      "sha1": "0d1baa1397a605029413cb15e0067be050db2b09",
+      "format": "Item Tile",
+      "title": "The Front Cover thumb"
+    }
+  ],
+  "files_count": 34,
+  "item_last_updated": 1747242214,
+  "item_size": 41032113,
+  "metadata": {
+    "identifier": "MARAV989V",
+    "mediatype": "audio",
+    "album": "Live at Chubby's",
+    "artist": "Madison Kenny",
+    "collection": [
+      "netlabel-Maravines",
+      "netlabels",
+      "community"
+    ],
+    "coordinates": "40.35212987733195, -74.06648406395047",
+    "country": "The United States of America",
+    "date": "2005-09-25",
+    "description": "<div><i>Live at Chubby's</i> is a live album by Madison Kenny, at Chubby's on Sunday, September 25th, 2005. The twenty six minute set list features two songs from the extended play <i>All Systems Go</i>, and four unreleased songs. Stephen DeNoia plays the electric guitar, and sings. Joseph Glassford plays the drums. Adam Salsano plays the electric guitar lead, and sings. Peter Hentschel plays the electric bass guitar, and sings. Scott Van Brug plays the digital piano, the electric guitar rhythm, and sings.</div><div><br /></div><div>The video is recorded at Chubby's at 26 West Front Street, in Red Bank, New Jersey, 07701, by Jason Glassford. The front cover is by Jason Glassford, and edited by Chris Lee, and the back cover is by Chris Lee. The six tracks run for 26 minutes, and 5 seconds, and they are 37, 572, 608 bytes. The audio in MPEG 1, Audio Layer III, at 192, 000 bytes per second, in Stereophonic sound, is in MP3 file list. The writers, the musicians, and their database identification numbers are in the Song List text file. The front and back cover are in the JPEG files. Email for video. The album is free, with attribution.</div><div><br /></div><div><i>Live at Chubby's</i> is the fifty third <a href=\"http://archive.org/details/netlabel-Maravines?tab=collection&amp;sort=date&amp;button=list-detail-button\" rel=\"ugc nofollow\">release</a>. The following is <i><a href=\"http://archive.org/details/MARAV964P\" rel=\"ugc nofollow\">Requiem for Love Photograph Book</a></i>.</div>",
+    "genre": [
+      "Hard Rock",
+      "Pop Rock",
+      "Heavy Metal"
+    ],
+    "language": "eng",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "scanner": "Internet Archive HTML5 Uploader 1.6.4",
+    "subject": [
+      "Live Album",
+      "Digital Video Recorder"
+    ],
+    "title": "Live at Chubby's",
+    "venue": "Chubby's",
+    "uploader": "maravines@mail.com",
+    "publicdate": "2022-01-06 11:00:11",
+    "addeddate": "2022-01-06 11:00:11",
+    "creator": "Madison Kenny",
+    "year": "2005",
+    "sound": "sound",
+    "color": "color",
+    "catalog": "MARAV989V",
+    "collection-catalog-number": "53",
+    "runtime": "26:05",
+    "city": "Red Bank",
+    "state": "New Jersey",
+    "zip_code": "07701",
+    "pick": "0",
+    "hidden": "0",
+    "publisher": "Jason Glassford",
+    "coverage": "Red Bank, New Jersey",
+    "rating": "Clean"
+  },
+  "server": "dn601203.us.archive.org",
+  "simplelists": {
+    "solo_manifest": {
+      "solo_manifest_dn601203": {
+        "sys_changed_by": {
+          "source": "task",
+          "task_id": "5546846029"
+        },
+        "sys_last_changed": "2026-08-04 21:52:59.914271"
+      }
+    }
+  },
+  "solo": true,
+  "uniq": 2095105652,
+  "workable_servers": [
+    "dn601203.us.archive.org"
+  ]
+}

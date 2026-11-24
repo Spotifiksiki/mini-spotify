@@ -1,0 +1,843 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "QTime": 52,
+    "params": {
+      "query": "collection:netlabels AND licenseurl:&quot;https\\:\\/\\/creativecommons.org/licenses/by/4.0/&quot;",
+      "qin": "collection:netlabels AND licenseurl:&quot;https://creativecommons.org/licenses/by/4.0/&quot;",
+      "fields": "identifier",
+      "wt": "json",
+      "sort": "identifier asc",
+      "rows": 300,
+      "start": 0
+    }
+  },
+  "response": {
+    "numFound": 274,
+    "start": 0,
+    "docs": [
+      {
+        "identifier": "2018.08.16-crestfallen-instr"
+      },
+      {
+        "identifier": "2023remix"
+      },
+      {
+        "identifier": "2025-10-29_202602"
+      },
+      {
+        "identifier": "2025.02.04-stray-dog"
+      },
+      {
+        "identifier": "2025.05.30"
+      },
+      {
+        "identifier": "2025.12.24"
+      },
+      {
+        "identifier": "AcrossTheOcean_BlazekRuskin"
+      },
+      {
+        "identifier": "adyYWYD"
+      },
+      {
+        "identifier": "AIOT_YesAnd"
+      },
+      {
+        "identifier": "AMDRemixes"
+      },
+      {
+        "identifier": "an-owl"
+      },
+      {
+        "identifier": "apo015-ENAY_Tapiador-Xound"
+      },
+      {
+        "identifier": "AsTerMo"
+      },
+      {
+        "identifier": "Bakuhatuteki_Haikaturyou"
+      },
+      {
+        "identifier": "brevyn-short-circuits-2020"
+      },
+      {
+        "identifier": "bug-bucherglauser-parts-1-9-remaster-2023"
+      },
+      {
+        "identifier": "bug-feat.-joana-aderi-a77-_202402"
+      },
+      {
+        "identifier": "catplayground-heartbroken"
+      },
+      {
+        "identifier": "constants_202003"
+      },
+      {
+        "identifier": "corruptedcodecluster1"
+      },
+      {
+        "identifier": "crumbling-blackness"
+      },
+      {
+        "identifier": "cu_20250818"
+      },
+      {
+        "identifier": "da2-h"
+      },
+      {
+        "identifier": "Daremo_Inainoni_Tanosii"
+      },
+      {
+        "identifier": "DeathGolillaMovement"
+      },
+      {
+        "identifier": "diva_20201118"
+      },
+      {
+        "identifier": "dn1-4"
+      },
+      {
+        "identifier": "DoukaInotiDakeha"
+      },
+      {
+        "identifier": "Dousa__Tokini"
+      },
+      {
+        "identifier": "downbeat-and-out-in-the-heat"
+      },
+      {
+        "identifier": "dreamingsarah"
+      },
+      {
+        "identifier": "dtrash210"
+      },
+      {
+        "identifier": "dtrash212"
+      },
+      {
+        "identifier": "Dust_And_Fire"
+      },
+      {
+        "identifier": "Epic_Wasteland_Walkabout"
+      },
+      {
+        "identifier": "ESCALE_Reposition"
+      },
+      {
+        "identifier": "Everything_at_Once"
+      },
+      {
+        "identifier": "exterminator-phanomenalismus-the-devil-the-spirt-the-heart-side-a"
+      },
+      {
+        "identifier": "first_try_mr"
+      },
+      {
+        "identifier": "FR-mostly_birds"
+      },
+      {
+        "identifier": "FReeKS009-starfroschs_18"
+      },
+      {
+        "identifier": "freihoch2-2021-11-03-cyberpunk"
+      },
+      {
+        "identifier": "FromStoneToBone"
+      },
+      {
+        "identifier": "FullColorFullPain"
+      },
+      {
+        "identifier": "Gominomikoto"
+      },
+      {
+        "identifier": "Gurdonark_LeeRosevere_Harmony"
+      },
+      {
+        "identifier": "Hakai_Ecology_3000m"
+      },
+      {
+        "identifier": "Hakujou"
+      },
+      {
+        "identifier": "HarryPartchIterations"
+      },
+      {
+        "identifier": "Heruge_to"
+      },
+      {
+        "identifier": "hopeless_krai"
+      },
+      {
+        "identifier": "Hujitunomiya"
+      },
+      {
+        "identifier": "HuonMuon"
+      },
+      {
+        "identifier": "Hyakuokurenkin"
+      },
+      {
+        "identifier": "HymntoColor"
+      },
+      {
+        "identifier": "IDKWTDYYY"
+      },
+      {
+        "identifier": "ji_mu"
+      },
+      {
+        "identifier": "jk002"
+      },
+      {
+        "identifier": "JunsinMukuti"
+      },
+      {
+        "identifier": "KakuShelternoUta"
+      },
+      {
+        "identifier": "Karuhazumi"
+      },
+      {
+        "identifier": "Keitou59324"
+      },
+      {
+        "identifier": "knocturnal-transmission"
+      },
+      {
+        "identifier": "kontrabandadjjararemix"
+      },
+      {
+        "identifier": "KotaeNankaNainoni"
+      },
+      {
+        "identifier": "krai2sm"
+      },
+      {
+        "identifier": "kraimissu"
+      },
+      {
+        "identifier": "KUIPPAGURE"
+      },
+      {
+        "identifier": "Kyohiseyoto_Honnouga_Tugerumono"
+      },
+      {
+        "identifier": "L_U_L_L"
+      },
+      {
+        "identifier": "lastwormwithwings_traverx"
+      },
+      {
+        "identifier": "laurissubatniexsoutofthebox"
+      },
+      {
+        "identifier": "leerosevere_musicforpodcasts_5"
+      },
+      {
+        "identifier": "leerosevere_musicforpodcasts_6"
+      },
+      {
+        "identifier": "litmus0001_Imber_AnubisMusic_ANU207"
+      },
+      {
+        "identifier": "LTTS001A"
+      },
+      {
+        "identifier": "m3d066_Optronic_Train_Rides_by_Khoparzi"
+      },
+      {
+        "identifier": "mach-man-mini"
+      },
+      {
+        "identifier": "Magatuhinoki"
+      },
+      {
+        "identifier": "MakaiTuusinAmeMajiri"
+      },
+      {
+        "identifier": "ManciniInDub"
+      },
+      {
+        "identifier": "MARAV024L"
+      },
+      {
+        "identifier": "MARAV056M"
+      },
+      {
+        "identifier": "MARAV073A"
+      },
+      {
+        "identifier": "MARAV967A"
+      },
+      {
+        "identifier": "MARAV981D"
+      },
+      {
+        "identifier": "MARAV989V"
+      },
+      {
+        "identifier": "Megacities2020LoopJam"
+      },
+      {
+        "identifier": "MGNKME"
+      },
+      {
+        "identifier": "Moriyo_Sonataha"
+      },
+      {
+        "identifier": "Morning_Cell"
+      },
+      {
+        "identifier": "Mugano_Kamae"
+      },
+      {
+        "identifier": "Nanimokamo_Hen"
+      },
+      {
+        "identifier": "nanimononimonarenainosanazenara"
+      },
+      {
+        "identifier": "National_Randomly"
+      },
+      {
+        "identifier": "nazakrysalofi"
+      },
+      {
+        "identifier": "Nikumoutuwa"
+      },
+      {
+        "identifier": "NoiseSantoIssyoKakioki"
+      },
+      {
+        "identifier": "NoiseSantoIssyoTenui"
+      },
+      {
+        "identifier": "OdditySpiraleRemixes"
+      },
+      {
+        "identifier": "On___"
+      },
+      {
+        "identifier": "OngakunoSiteihen"
+      },
+      {
+        "identifier": "OoinaruNikusiminoMonogatari"
+      },
+      {
+        "identifier": "Orutora"
+      },
+      {
+        "identifier": "Osorosikutehorobiru"
+      },
+      {
+        "identifier": "Pacific_nisemono_"
+      },
+      {
+        "identifier": "Paroripurudoropa"
+      },
+      {
+        "identifier": "PedantryhaMitunoAji"
+      },
+      {
+        "identifier": "permanencia-invisible"
+      },
+      {
+        "identifier": "piece-of-hope"
+      },
+      {
+        "identifier": "polygropylene-derephthalate"
+      },
+      {
+        "identifier": "psychI4"
+      },
+      {
+        "identifier": "pun-pun-hop"
+      },
+      {
+        "identifier": "Radiomentol"
+      },
+      {
+        "identifier": "Reanimation_Is_A_Gift"
+      },
+      {
+        "identifier": "Remote_Soil"
+      },
+      {
+        "identifier": "remuneruyonu"
+      },
+      {
+        "identifier": "rfa001"
+      },
+      {
+        "identifier": "rfa002"
+      },
+      {
+        "identifier": "rfa003"
+      },
+      {
+        "identifier": "rfa004"
+      },
+      {
+        "identifier": "rfa005"
+      },
+      {
+        "identifier": "rfa006"
+      },
+      {
+        "identifier": "rfa007"
+      },
+      {
+        "identifier": "RivermintRemixed"
+      },
+      {
+        "identifier": "rubber-internet"
+      },
+      {
+        "identifier": "s65081"
+      },
+      {
+        "identifier": "SatieInDub"
+      },
+      {
+        "identifier": "SchwarzeTranen"
+      },
+      {
+        "identifier": "secretcentre"
+      },
+      {
+        "identifier": "SharorororoonStotototoone"
+      },
+      {
+        "identifier": "shearer-martyr"
+      },
+      {
+        "identifier": "Sihuku"
+      },
+      {
+        "identifier": "SihukuII"
+      },
+      {
+        "identifier": "Sinnyyaa"
+      },
+      {
+        "identifier": "sonyjaeypickaudiomagic26jun19184200115"
+      },
+      {
+        "identifier": "sound-00-lefterna-collab-49b"
+      },
+      {
+        "identifier": "SRS00906"
+      },
+      {
+        "identifier": "SRS01305"
+      },
+      {
+        "identifier": "SRS01406"
+      },
+      {
+        "identifier": "SRS01805"
+      },
+      {
+        "identifier": "SRS02406"
+      },
+      {
+        "identifier": "SRS02507"
+      },
+      {
+        "identifier": "SRS02607"
+      },
+      {
+        "identifier": "SRS03206"
+      },
+      {
+        "identifier": "SRS04107"
+      },
+      {
+        "identifier": "SRS04307"
+      },
+      {
+        "identifier": "SRS04507"
+      },
+      {
+        "identifier": "SRS04606"
+      },
+      {
+        "identifier": "SRS04706"
+      },
+      {
+        "identifier": "SRS05107"
+      },
+      {
+        "identifier": "SRS05206"
+      },
+      {
+        "identifier": "SRS05312"
+      },
+      {
+        "identifier": "SRS05506"
+      },
+      {
+        "identifier": "SRS05606"
+      },
+      {
+        "identifier": "SRS05911"
+      },
+      {
+        "identifier": "SRS06106"
+      },
+      {
+        "identifier": "SRS06507"
+      },
+      {
+        "identifier": "SRS06705"
+      },
+      {
+        "identifier": "SRS07006"
+      },
+      {
+        "identifier": "SRS07107"
+      },
+      {
+        "identifier": "SRS07311"
+      },
+      {
+        "identifier": "SRS07406"
+      },
+      {
+        "identifier": "SRS07607"
+      },
+      {
+        "identifier": "SRS07707"
+      },
+      {
+        "identifier": "SRS07807"
+      },
+      {
+        "identifier": "SRS07907"
+      },
+      {
+        "identifier": "SRS08013"
+      },
+      {
+        "identifier": "SRS08407"
+      },
+      {
+        "identifier": "SRS08506"
+      },
+      {
+        "identifier": "SRS08613"
+      },
+      {
+        "identifier": "SRS08807"
+      },
+      {
+        "identifier": "SRS08913"
+      },
+      {
+        "identifier": "SRS09007"
+      },
+      {
+        "identifier": "SRS09106"
+      },
+      {
+        "identifier": "SRS09207"
+      },
+      {
+        "identifier": "SRS09307"
+      },
+      {
+        "identifier": "SRS09406"
+      },
+      {
+        "identifier": "SRS09713"
+      },
+      {
+        "identifier": "SRS09907"
+      },
+      {
+        "identifier": "SRS10111"
+      },
+      {
+        "identifier": "SRS10206"
+      },
+      {
+        "identifier": "SRS10313"
+      },
+      {
+        "identifier": "SRS10413"
+      },
+      {
+        "identifier": "SRS10506"
+      },
+      {
+        "identifier": "SRS10613"
+      },
+      {
+        "identifier": "SRS10713"
+      },
+      {
+        "identifier": "SRS10814"
+      },
+      {
+        "identifier": "SRS11006"
+      },
+      {
+        "identifier": "SRS11113"
+      },
+      {
+        "identifier": "SRS11315"
+      },
+      {
+        "identifier": "SRS11414"
+      },
+      {
+        "identifier": "SRS11613"
+      },
+      {
+        "identifier": "SRS11913"
+      },
+      {
+        "identifier": "SRS12707"
+      },
+      {
+        "identifier": "SRS13206"
+      },
+      {
+        "identifier": "SRS13307"
+      },
+      {
+        "identifier": "SRS13607"
+      },
+      {
+        "identifier": "SRS13907"
+      },
+      {
+        "identifier": "SRS14506"
+      },
+      {
+        "identifier": "SRS14615"
+      },
+      {
+        "identifier": "SRS15106"
+      },
+      {
+        "identifier": "SRS15313"
+      },
+      {
+        "identifier": "SRS15407"
+      },
+      {
+        "identifier": "SRS15502"
+      },
+      {
+        "identifier": "SRS15607"
+      },
+      {
+        "identifier": "SRS15714"
+      },
+      {
+        "identifier": "SRS15802"
+      },
+      {
+        "identifier": "SRS15913"
+      },
+      {
+        "identifier": "SRS16007"
+      },
+      {
+        "identifier": "SRS16313"
+      },
+      {
+        "identifier": "SRS16407"
+      },
+      {
+        "identifier": "SRS16507"
+      },
+      {
+        "identifier": "SRS16715"
+      },
+      {
+        "identifier": "SRS16807"
+      },
+      {
+        "identifier": "SRS16914"
+      },
+      {
+        "identifier": "SRS17007"
+      },
+      {
+        "identifier": "SRS17902"
+      },
+      {
+        "identifier": "SRS18002"
+      },
+      {
+        "identifier": "SRS18507"
+      },
+      {
+        "identifier": "SRS18907"
+      },
+      {
+        "identifier": "SRS19007"
+      },
+      {
+        "identifier": "SRS19107"
+      },
+      {
+        "identifier": "SRS19307"
+      },
+      {
+        "identifier": "SRS19407"
+      },
+      {
+        "identifier": "SRS19507"
+      },
+      {
+        "identifier": "SRS19615"
+      },
+      {
+        "identifier": "SRS19706"
+      },
+      {
+        "identifier": "SRS19807"
+      },
+      {
+        "identifier": "SRS19907"
+      },
+      {
+        "identifier": "SRS20007"
+      },
+      {
+        "identifier": "SRS20406"
+      },
+      {
+        "identifier": "SRS20514"
+      },
+      {
+        "identifier": "SRS20607"
+      },
+      {
+        "identifier": "SRS21207"
+      },
+      {
+        "identifier": "straydogvideo"
+      },
+      {
+        "identifier": "subsume_remixes"
+      },
+      {
+        "identifier": "suda_064-oodbo-o"
+      },
+      {
+        "identifier": "teambientless"
+      },
+      {
+        "identifier": "TEFE049"
+      },
+      {
+        "identifier": "TEFE060"
+      },
+      {
+        "identifier": "TEFE061"
+      },
+      {
+        "identifier": "TEFE064"
+      },
+      {
+        "identifier": "tefull"
+      },
+      {
+        "identifier": "tesongless"
+      },
+      {
+        "identifier": "the-candle-that-would-not-go-out"
+      },
+      {
+        "identifier": "the-crawlies-ep"
+      },
+      {
+        "identifier": "the-wanderers-perpetual-drift"
+      },
+      {
+        "identifier": "ThePanicOfWanderingandothershortstories"
+      },
+      {
+        "identifier": "throng_092820"
+      },
+      {
+        "identifier": "Tokuteisentouhunousyakaisyuukikou"
+      },
+      {
+        "identifier": "TOXMAP"
+      },
+      {
+        "identifier": "tr23other"
+      },
+      {
+        "identifier": "tr23pusto"
+      },
+      {
+        "identifier": "try-not-to-fall-asleep"
+      },
+      {
+        "identifier": "untitled-parts"
+      },
+      {
+        "identifier": "usetu"
+      },
+      {
+        "identifier": "Utukusii_Kasawo_Motomete"
+      },
+      {
+        "identifier": "we-are-like-the-dreamer"
+      },
+      {
+        "identifier": "whale-belly-swamp-whale-belly-swamp-front"
+      },
+      {
+        "identifier": "why4ever"
+      },
+      {
+        "identifier": "WordsAndMusicAboutGenerative"
+      },
+      {
+        "identifier": "Wuerfel27-SvannELangguth-n-ary_non-lineary"
+      },
+      {
+        "identifier": "Wuerfel31-SvannELangguth-Lieder_und_Gesaenge"
+      },
+      {
+        "identifier": "Wuerfel32-SvannELangguth-dark_inner_aspects"
+      },
+      {
+        "identifier": "Wuerfel37-Henrych-among_others"
+      },
+      {
+        "identifier": "XXo_Dv"
+      },
+      {
+        "identifier": "XXoift"
+      },
+      {
+        "identifier": "yesno103"
+      },
+      {
+        "identifier": "Yobuyo"
+      },
+      {
+        "identifier": "YogotoSamayou"
+      },
+      {
+        "identifier": "Yotunouno_Jajaja"
+      },
+      {
+        "identifier": "yuxta"
+      },
+      {
+        "identifier": "zlzhu_202101"
+      }
+    ]
+  }
+}
