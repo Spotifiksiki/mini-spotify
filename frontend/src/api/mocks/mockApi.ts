@@ -9,6 +9,7 @@ const COOKIE_KEY = 'mini_spotify.mock-refresh-cookie'
 const DEFAULT_PAGE_SIZE = 20
 const ACCESS_TOKEN_TTL_SECONDS = 28800
 const AUDIO_URL_TTL_SECONDS = 900
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export interface MockApiOptions {
     latencyMs?: number
@@ -56,6 +57,7 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
             ? users.find((candidate) => candidate.id === token.slice(TOKEN_PREFIX.length))
             : undefined
         if (!user) {
+            refreshCookie.set(null)
             session.expire()
             throw new ApiError({ kind: 'unauthorized', status: 401, code: 'unauthorized', message: SESSION_EXPIRED_MESSAGE })
         }
@@ -65,14 +67,14 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
     return {
         async registerUser(body){
             await sleep(latencyMs)
-            if (body.password.length < 8 || body.login.length < 1) {
+            if (!EMAIL_PATTERN.test(body.email) || !body.login.trim() || [...body.login].length > 50 || body.password.length < 8) {
                 throw new ApiError({ kind: 'http', status: 422, code: 'validation_error', message: CODE_MESSAGES.validation_error })
             }
-            if (users.some((user) => user.email.toLowerCase() === body.email.toLowerCase())){
-                throw new ApiError({ kind: 'http', status: 409, code: 'conflict', serverMessage: 'Email is already registered', message: CODE_MESSAGES.conflict })
+            if (users.some((user) => user.email.toLowerCase() === body.email.toLowerCase() || user.login === body.login)){
+                throw new ApiError({ kind: 'http', status: 409, code: 'conflict', serverMessage: 'Email or username is already registered', message: CODE_MESSAGES.conflict })
             }
             const created: MockUser = {
-                id: `00000000-0000-4000-8000-${String(Date.now()).padStart(12, '0').slice(-12)}`,
+                id: crypto.randomUUID(),
                 email: body.email,
                 password: body.password,
                 login: body.login,
@@ -83,6 +85,9 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
 
         async loginUser(body) {
             await sleep(latencyMs)
+            if (!EMAIL_PATTERN.test(body.email) || !body.password) {
+                throw new ApiError({ kind: 'http', status: 422, code: 'validation_error', message: CODE_MESSAGES.validation_error })
+            }
             const user = users.find((candidate) => candidate.email.toLowerCase() === body.email.toLowerCase() && candidate.password === body.password,)
             if (!user) {
                 throw new ApiError({ kind: 'unauthorized', status: 401, code: 'unauthorized', message: INVALID_CREDENTIALS_MESSAGE })
@@ -95,6 +100,8 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
             await sleep(latencyMs)
             const user = users.find((candidate) => candidate.id === refreshCookie.get())
             if (!user) {
+                refreshCookie.set(null)
+                session.expire()
                 throw new ApiError({ kind: 'unauthorized', status: 401, code: 'unauthorized', message: SESSION_EXPIRED_MESSAGE })
             }
             return issueTokens(user)
@@ -122,6 +129,9 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
             )
             const page = query.page ?? 1
             const pageSize = query.page_size ?? DEFAULT_PAGE_SIZE
+            if (!Number.isInteger(page) || page < 1 || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+                throw new ApiError({ kind: 'http', status: 422, code: 'validation_error', message: CODE_MESSAGES.validation_error })
+            }
             const start = (page - 1) * pageSize
             return { items: filtered.slice(start, start + pageSize), page, page_size: pageSize, total: filtered.length }
         },

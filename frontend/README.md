@@ -36,7 +36,12 @@ npm run dev                 # http://localhost:5173
 | `npm run preview` | локальный просмотр сборки |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | проверка типов TypeScript (`tsc -b`) |
-| `npm run gen:api` | генерация типов из `../docs/openapi.v1.yaml` |
+| `npm run gen:api` | генерация типов из `../docs/openapi.yaml` |
+| `npm test` | автоматические тесты mock API |
+
+## Mock API
+
+При `VITE_USE_MOCKS=true` демо-аккаунт сохраняет вход после F5. Новые аккаунты существуют только до перезагрузки вкладки: их пароли не записываются в хранилище браузера, а устаревшая mock-сессия после F5 сбрасывается. Mock-сессия хранится под отдельным ключом и не используется настоящим API.
 
 ## Маршруты
 
