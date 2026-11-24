@@ -4,7 +4,7 @@ import { api, toApiError } from '../api'
 
 export default function LoginPage() {
     const navigate = useNavigate()
-    const location = useLocation() as { state: { reason?: string } | null }
+    const location = useLocation() as { state: { reason?: string; message?: string } | null }
     const [error, setError] = useState<string | null>(null)
     const [busy, setBusy] = useState(false)
 
@@ -25,13 +25,14 @@ export default function LoginPage() {
         <section className="page">
             <h1>Вход</h1>
             {location.state?.reason === 'expired' && <p className='notice'>Сессия истекла. Войдите снова.</p>}
+            {location.state?.reason === 'logout_failed' && <p className='notice' role='alert'>Не удалось завершить сессию на сервере. {location.state.message}</p>}
             <p className="muted">Заглушка страницы входа</p>
-            <button type='button' className='button' onClick={() => void loginAsDemo()} disabled={busy}>
+            {import.meta.env.VITE_USE_MOCKS === 'true' && <button type='button' className='button' onClick={() => void loginAsDemo()} disabled={busy}>
                 {busy
                     ? 'Входим...'
                     : 'Войти как demo (проверка каркаса)'
                 }
-            </button>
+            </button>}
             {error && <p className='error' role='alert'>{error}</p>}
         </section>
     )

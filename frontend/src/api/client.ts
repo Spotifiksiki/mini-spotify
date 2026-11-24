@@ -129,10 +129,9 @@ export function createHttpApi(baseUrl: string): ApiClient {
         return tokens
     }
 
-    let refreshing: Promise<void> | null = null
-    function refreshOnce(): Promise<void>{
+    let refreshing: Promise<TokenResponse> | null = null
+    function refreshOnce(): Promise<TokenResponse>{
         refreshing ??= refreshAccessToken()
-            .then(() => undefined)
             .finally (() => {
                 refreshing = null
             })
@@ -151,6 +150,10 @@ export function createHttpApi(baseUrl: string): ApiClient {
         } catch (error) {
             if(!(isApiError(error) && error.kind == 'unauthorized' && token)) throw error
             if (retried) throw sessionExpired()
+            if (session.getToken() !== token) {
+                if (session.getToken()) return request<T>(options, true)
+                throw sessionExpired()
+            }
             try{
                 await refreshOnce()
             } catch (refreshError) {
@@ -168,7 +171,7 @@ export function createHttpApi(baseUrl: string): ApiClient {
             session.setSession(tokens)
             return tokens
         },
-        refreshAccessToken,
+        refreshAccessToken: refreshOnce,
         async logoutUser() {
             try {
                 await request<void>({ method: 'POST', path: '/auth/logout', auth: false })

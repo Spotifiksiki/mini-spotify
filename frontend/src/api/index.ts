@@ -15,7 +15,9 @@ export function restoreSession(): Promise<void> {
     restoring ??= api.refreshAccessToken().then(
         () => undefined,
         () => undefined,
-    )
+    ).finally(() => {
+        restoring = null
+    })
     return restoring
 }
 
