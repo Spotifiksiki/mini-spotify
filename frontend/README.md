@@ -37,6 +37,7 @@ npm run dev                 # http://localhost:5173
 | `npm run lint` | ESLint |
 | `npm run typecheck` | проверка типов TypeScript (`tsc -b`) |
 | `npm run gen:api` | генерация типов из `../docs/openapi.v1.yaml` |
+| `npm test` | unit-тесты (Vitest) |
 
 ## Маршруты
 
