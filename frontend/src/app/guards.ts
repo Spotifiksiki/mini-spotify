@@ -1,10 +1,17 @@
 import { redirect } from "react-router";
-import { session } from '../api'
+import { session, restoreSession } from '../api'
 
-export function requireAuth() {
+export async function requireAuth() {
+    await restoreSession()
     return session.getToken() ? null : redirect('/login')
 }
 
-export function redirectIfAuthenticated() {
+export async function redirectIfAuthenticated() {
+    await restoreSession()
     return session.getToken() ? redirect('/catalog') : null
+}
+
+export async function restoreOnStart() {
+    await restoreSession()
+    return null
 }

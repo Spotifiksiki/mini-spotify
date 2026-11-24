@@ -15,7 +15,9 @@ export function restoreSession(): Promise<void> {
     restoring ??= api.refreshAccessToken().then(
         () => undefined,
         () => undefined,
-    )
+    ).finally(() => {
+        restoring = null
+    })
     return restoring
 }
 
@@ -24,3 +26,4 @@ export { ApiError, isApiError, toApiError } from './errors'
 export type { ApiErrorKind } from './errors'
 export { session } from './session'
 export type * from './types'
+export { useApiQuery } from './useApiQuery'
