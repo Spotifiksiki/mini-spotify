@@ -12,6 +12,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:auth": "node --experimental-strip-types --test tests/validation.test.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "gen:api": "openapi-typescript ../docs/openapi.yaml -o src/api/schema.d.ts"
