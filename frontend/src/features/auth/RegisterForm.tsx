@@ -58,6 +58,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         autoComplete="username"
         error={errors.login}
         label="Username"
+        maxLength={50}
         minLength={1}
         onChange={(event) => setValues({ ...values, login: event.target.value })}
         required
