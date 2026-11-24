@@ -92,9 +92,16 @@ PostgreSQL 17.11 runs in Docker and does not need to be installed locally.
 
 ## Getting started
 
-The development environment is not yet available from a clean clone. Setup commands, environment variables, database migrations, and service URLs will be documented here alongside the first runnable version.
+Backend and frontend services are not part of Docker Compose yet. The database can already be started from a clean clone:
 
-The intended local deployment workflow is based on Docker Compose.
+```bash
+cp .env.example .env
+docker compose up -d --wait
+```
+
+On Windows Command Prompt, use `copy .env.example .env`.
+
+Stop the services with `docker compose down`. Add `-v` to also delete the database data.
 
 ## Development workflow
 

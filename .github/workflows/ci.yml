@@ -98,3 +98,25 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked pytest -v
       - run: uv run --locked alembic current
+
+  compose-db-smoke:
+    runs-on: ubuntu-24.04
+    env:
+      POSTGRES_USER: spotify
+      POSTGRES_DB: mini_spotify
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set temporary database password
+        run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - run: docker compose config --quiet
+      - name: Check health and persistence across restart
+        run: |
+          trap 'docker compose down -v' EXIT
+          docker compose up -d --wait
+          test "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q db)")" = healthy
+          docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'CREATE TABLE volume_check (id integer)'
+          docker compose exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'INSERT INTO volume_check VALUES (1)'
+          docker compose down
+          docker compose up -d --wait
+          test "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q db)")" = healthy
+          test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM volume_check')" = "1"
