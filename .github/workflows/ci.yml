@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test:auth
+      - run: npm test
       - run: npm run build
 
   catalog-tests:
