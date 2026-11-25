@@ -117,6 +117,10 @@ def registration_conflict() -> JSONResponse:
             "model": ApiError,
             "description": "Email or username is already registered",
         },
+        422: {
+            "model": ApiError,
+            "description": "Invalid request data",
+        },
     },
 )
 def register_user(
@@ -163,11 +167,15 @@ def register_user(
     operation_id="loginUser",
     responses={
         200: {
-        "headers": REFRESH_COOKIE_HEADERS,
+            "headers": REFRESH_COOKIE_HEADERS,
         },
         401: {
             "model": ApiError,
             "description": "Invalid email or password",
+        },
+        422: {
+            "model": ApiError,
+            "description": "Invalid request data",
         },
     },
 )
