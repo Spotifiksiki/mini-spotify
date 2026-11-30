@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { Outlet, useNavigate } from "react-router";
-import { session } from "../../api";
+import { session, startAuthLifecycle } from "../../api";
 import Navbar from "./Navbar";
 
 export default function Layout() {
     const navigate = useNavigate()
+
+    useEffect(() => startAuthLifecycle(), [])
 
     useEffect(
         () =>

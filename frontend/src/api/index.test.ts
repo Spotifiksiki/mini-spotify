@@ -17,7 +17,7 @@ afterEach(() => {
     vi.unstubAllEnvs()
 })
 
-it('shares concurrent restore requests and allows a later restore', async () => {
+it('shares concurrent restore requests and does not restore after session clear', async () => {
     const fetch = vi.fn(async () =>
         new Response(JSON.stringify(tokens), {
             status: 200
@@ -37,9 +37,9 @@ it('shares concurrent restore requests and allows a later restore', async () => 
     expect(session.getToken()).toBe('restored')
     session.clear()
     expect(session.getToken()).toBeNull()
-    await restoreSession()
-    expect(fetch).toHaveBeenCalledTimes(2)
-    expect(session.getToken()).toBe('restored')
+    await expect(restoreSession()).resolves.toEqual({ status: 'anonymous' })
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(session.getToken()).toBeNull()
 })
 
 it('allows retry after a network error and handles an invalid refresh session', async () => {
@@ -64,11 +64,11 @@ it('allows retry after a network error and handles an invalid refresh session', 
 
     const { restoreSession, session } = await import('./index')
 
-    await restoreSession()
+    await expect(restoreSession()).resolves.toMatchObject({ status: 'error' })
     expect(session.getToken()).toBeNull()
-    await restoreSession()
+    await expect(restoreSession()).resolves.toEqual({ status: 'anonymous' })
     expect(session.getToken()).toBeNull()
-    await restoreSession()
-    expect(session.getToken()).toBe('restored')
-    expect(fetch).toHaveBeenCalledTimes(3)
+    await expect(restoreSession()).resolves.toEqual({ status: 'anonymous' })
+    expect(session.getToken()).toBeNull()
+    expect(fetch).toHaveBeenCalledTimes(2)
 })

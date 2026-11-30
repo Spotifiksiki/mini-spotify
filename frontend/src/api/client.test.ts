@@ -372,4 +372,33 @@ describe('createHttpApi: дополнительные сценарии сесс�
 
         expect(session.getToken()).toBeNull()
     })
+
+    it('игнорирует ответ после смены аккаунта', async () => {
+        session.setSession(tokens('old'), 'account-1')
+
+        let release!: () => void
+
+        const pending = new Promise<void>((resolve) => {
+            release = resolve
+        })
+
+        mockFetch(async () => {
+            await pending
+
+            return jsonResponse(200, emptyPage)
+        })
+
+        const api = createHttpApi(BASE)
+        const request = api.listTracks()
+
+        session.setSession(tokens('new'), 'account-2')
+
+        release()
+
+        await expect(request).rejects.toMatchObject({
+            kind: 'unauthorized',
+        })
+
+        expect(session.getToken()).toBe('new')
+    })
 })
