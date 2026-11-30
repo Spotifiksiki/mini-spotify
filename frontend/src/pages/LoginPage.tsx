@@ -28,7 +28,9 @@ export default function LoginPage() {
                     Не удалось завершить сессию на сервере. {location.state.message}
                 </p>
             )}
-            {location.state?.message && <p className="notice" role="status">{location.state.message}</p>}
+            {location.state?.reason !== 'logout_failed' && location.state?.message && (
+                <p className="notice" role="status">{location.state.message}</p>
+            )}
             <p className="muted">Введите email и пароль от своего аккаунта.</p>
             <LoginForm onSubmit={handleLogin} />
             <p className="auth-page__footer">

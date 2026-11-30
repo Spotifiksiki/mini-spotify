@@ -4,8 +4,8 @@ import { validateLogin, validateRegister } from '../src/features/auth/validation
 
 test('login requires a valid email and a password', () => {
   assert.deepEqual(validateLogin({ email: 'invalid', password: '' }), {
-    email: 'Enter a valid email address.',
-    password: 'Enter your password.',
+    email: 'Введите корректный email.',
+    password: 'Введите пароль.',
   })
   assert.deepEqual(validateLogin({ email: 'demo@example.com', password: 'password123' }), {})
 })
