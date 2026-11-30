@@ -86,9 +86,13 @@ jobs:
       POSTGRES_USER: spotify
       POSTGRES_PASSWORD: ci_password
       POSTGRES_DB: mini_spotify_test
+      BACKEND_TRUSTED_HOSTS: testserver,localhost,127.0.0.1
 
     steps:
       - uses: actions/checkout@v6
+
+      - name: Set temporary JWT secret
+        run: echo "JWT_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
       - uses: astral-sh/setup-uv@v7
         with:
@@ -107,8 +111,10 @@ jobs:
       POSTGRES_DB: mini_spotify
     steps:
       - uses: actions/checkout@v6
-      - name: Set temporary database password
-        run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - name: Set temporary secrets
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          echo "JWT_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: docker compose config --quiet
       - name: Check health and persistence across restart
         run: |
@@ -129,8 +135,10 @@ jobs:
       POSTGRES_DB: mini_spotify
     steps:
       - uses: actions/checkout@v6
-      - name: Set temporary database password
-        run: echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - name: Set temporary secrets
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          echo "JWT_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: docker compose config --quiet
       - name: Check migrations and backend health across restart
         run: |
@@ -138,6 +146,7 @@ jobs:
           docker compose up --build -d --wait
           docker compose exec -T backend alembic current --check-heads
           curl --fail --show-error http://127.0.0.1:8000/health
+          python3 backend/tests/smoke_auth_compose.py
           docker compose down
           docker compose up --build -d --wait
           docker compose exec -T backend alembic current --check-heads
