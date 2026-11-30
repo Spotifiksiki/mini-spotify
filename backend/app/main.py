@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from app.api.deps import AuthenticationRequired
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -7,10 +9,24 @@ from app.api.auth import router as auth_router
 from app.api.users import router as users_router
 
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from app.core.config import settings
+from app.core.tokens import get_jwt_secret
 
-app = FastAPI(title="Mini-Spotify API")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    get_jwt_secret()
+    yield
+
+
+app = FastAPI(title="Mini-Spotify API", lifespan=lifespan)
+
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=[host.strip() for host in settings.backend_trusted_hosts.split(",") if host.strip()],
+)
 
 # Разрешаем межсайтовые запросы только от настроенного Frontend.
 # При размещении React и FastAPI под одним адресом CORS не нужен.

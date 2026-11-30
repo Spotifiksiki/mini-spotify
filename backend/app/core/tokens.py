@@ -20,7 +20,11 @@ def get_jwt_secret() -> str:
     if secret is None or not secret.get_secret_value():
         raise RuntimeError("JWT_SECRET_KEY is not configured")
 
-    return secret.get_secret_value()
+    value = secret.get_secret_value()
+    if len(value.encode("utf-8")) < 32:
+        raise RuntimeError("JWT_SECRET_KEY must be at least 32 bytes; generate it randomly")
+
+    return value
 
 
 def create_access_token(user_id: UUID) -> str:

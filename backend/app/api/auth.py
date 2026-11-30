@@ -76,6 +76,11 @@ def is_trusted_origin(request: Request) -> bool:
     return origin in allowed_origins
 
 
+def use_secure_refresh_cookie(request: Request) -> bool:
+    # TLS can terminate at the reverse proxy, leaving an HTTP request to Backend.
+    return request.url.scheme == "https" or (settings.frontend_origin or "").startswith("https://")
+
+
 def invalid_refresh_session(request: Request) -> JSONResponse:
     response = JSONResponse(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -89,7 +94,7 @@ def invalid_refresh_session(request: Request) -> JSONResponse:
     response.delete_cookie(
         key="refresh_token",
         path="/api/v1/auth",
-        secure=request.url.scheme == "https",
+        secure=use_secure_refresh_cookie(request),
         httponly=True,
         samesite="lax",
     )
@@ -218,7 +223,7 @@ def login_user(
         key="refresh_token",
         value=refresh_token,
         httponly=True,
-        secure=request.url.scheme == "https",
+        secure=use_secure_refresh_cookie(request),
         samesite="lax",
         path="/api/v1/auth",
         max_age=int(REFRESH_SESSION_LIFETIME.total_seconds()),
@@ -287,7 +292,7 @@ def refresh_access_token(
         key="refresh_token",
         value=new_refresh_token,
         httponly=True,
-        secure=request.url.scheme == "https",
+        secure=use_secure_refresh_cookie(request),
         samesite="lax",
         path="/api/v1/auth",
         max_age=remaining_seconds,
@@ -342,7 +347,7 @@ def logout_user(
     response.delete_cookie(
         key="refresh_token",
         path="/api/v1/auth",
-        secure=request.url.scheme == "https",
+        secure=use_secure_refresh_cookie(request),
         httponly=True,
         samesite="lax",
     )

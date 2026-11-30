@@ -123,6 +123,13 @@ def test_missing_secret_is_rejected(monkeypatch):
         create_access_token(uuid4())
 
 
+def test_short_secret_is_rejected(monkeypatch):
+    monkeypatch.setattr(settings, "jwt_secret_key", SecretStr("short-secret"))
+
+    with pytest.raises(RuntimeError, match="at least 32 bytes"):
+        create_access_token(uuid4())
+
+
 def test_refresh_tokens_are_random():
     first_token = create_refresh_token()
     second_token = create_refresh_token()

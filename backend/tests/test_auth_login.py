@@ -900,99 +900,6 @@ def test_concurrent_refresh_rotation(registered_user):
         db.rollback()
 
 
-def test_concurrent_refresh_rotation(registered_user):
-    client, data, user_id = registered_user
-
-    # Получаем один refresh-токен для двух параллельных запросов.
-    old_token = login_for_refresh(client, data)
-
-    with SessionLocal() as db:
-        auth_session = db.scalar(
-            select(AuthSession).where(
-                AuthSession.user_id == user_id
-            )
-        )
-
-        assert auth_session is not None
-        original_expiry = auth_session.expires_at
-
-    # Барьер позволяет двум потокам начать ротацию одновременно.
-    barrier = Barrier(2)
-
-    def attempt_rotation(_index: int):
-        # Каждый поток работает со своей сессией SQLAlchemy.
-        with SessionLocal() as db:
-            database = db.scalar(
-                text("SELECT current_database()")
-            )
-            assert database == "mini_spotify_test"
-
-            barrier.wait(timeout=20)
-
-            result = rotate_refresh_session(
-                db,
-                old_token,
-            )
-
-            if result is not None:
-                db.commit()
-            else:
-                db.rollback()
-
-            return result
-
-    # Одновременно пытаемся использовать один и тот же токен.
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        results = list(
-            executor.map(attempt_rotation, range(2))
-        )
-
-    successful = [
-        result
-        for result in results
-        if result is not None
-    ]
-
-    failed = [
-        result
-        for result in results
-        if result is None
-    ]
-
-    # Только один запрос должен успешно обновить токен.
-    assert len(successful) == 1
-    assert len(failed) == 1
-
-    new_token, rotated_user_id, expires_at = successful[0]
-
-    assert new_token != old_token
-    assert rotated_user_id == user_id
-    assert expires_at == original_expiry
-
-    # Проверяем конечное состояние PostgreSQL.
-    with SessionLocal() as db:
-        auth_session = db.scalar(
-            select(AuthSession).where(
-                AuthSession.user_id == user_id
-            )
-        )
-
-        assert auth_session is not None
-
-        # В базе хранится только отпечаток победившего токена.
-        assert auth_session.token_hash == hash_refresh_token(
-            new_token
-        )
-
-        # Абсолютный срок сессии не изменился.
-        assert auth_session.expires_at == original_expiry
-
-        # Старый токен больше не принимается.
-        assert rotate_refresh_session(db, old_token) is None
-
-        db.rollback()
-
-
 def test_https_auth_cookies_are_secure(registered_user):
     _, data, _ = registered_user
 
@@ -1081,6 +988,21 @@ def test_configured_frontend_origin_is_allowed(
     )
 
     assert logout_response.status_code == 204
+
+
+def test_https_frontend_origin_sets_secure_cookie_behind_proxy(registered_user, monkeypatch):
+    client, data, _ = registered_user
+    monkeypatch.setattr(settings, "frontend_origin", "https://music.example")
+
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": data["email"], "password": data["password"]},
+    )
+
+    assert response.status_code == 200
+    cookie = SimpleCookie()
+    cookie.load(response.headers["set-cookie"])
+    assert cookie["refresh_token"]["secure"]
 
 
 def test_complete_auth_flow(registered_user):
