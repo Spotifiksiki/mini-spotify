@@ -32,7 +32,7 @@ async function catchError(promise: Promise<unknown>): Promise<ApiError> {
         expect(error).toBeInstanceOf(ApiError)
         return error as ApiError
     }
-    throw new Error('Ожидалась ошибкаб но запрос завершился успешно')
+    throw new Error('Ожидалась ошибка, но запрос завершился успешно')
 }
 
 beforeEach(() => {
@@ -60,7 +60,7 @@ describe('createHttpApi: запросы', () => {
         await createHttpApi(BASE).getCurrentUser()
 
         const [url, init] = fetchSpy.mock.calls[0]!
-        
+
         expect(String(url)).toBe(`${BASE}/users/me`)
         expect(authHeader(init)).toBe('Bearer abc')
         expect(init?.credentials).toBe('include')
@@ -123,20 +123,47 @@ describe('createHttpApi: обновление токена', () => {
 
     it('параллельные запросы с просроченным токеном делают ОДИН refresh', async () => {
         session.setSession(tokens('old'))
+
         let refreshCalls = 0
+
+        const user = {
+            id: '00000000-0000-4000-8000-00000000a001',
+            email: 'demo@example.com',
+            login: 'Demo',
+        }
+
         mockFetch(async (url, init) => {
             if (url === '/auth/refresh') {
             refreshCalls += 1
             await new Promise((resolve) => setTimeout(resolve, 10))
             return jsonResponse(200, tokens('new'))
             }
-        return authHeader(init) === 'Bearer new' ? jsonResponse(200, emptyPage) : jsonResponse(401, { code: 'unauthorized', message: 'x' })
+
+            if (authHeader(init) !== 'Bearer new') {
+                return jsonResponse(401, {
+                    code: 'unauthorized',
+                    message: 'Expired'
+                })
+            }
+
+            return jsonResponse(200, url === '/users/me' ? user : emptyPage)
         })
+
         const api = createHttpApi(BASE)
 
-        await Promise.all([api.listTracks(), api.listTracks(), api.getCurrentUser().catch(() => undefined)])
+        const result = await Promise.all([
+            api.listTracks(),
+            api.listTracks(),
+            api.getCurrentUser()
+        ])
 
+        expect(result).toEqual([
+            emptyPage,
+            emptyPage,
+            user
+        ])
         expect(refreshCalls).toBe(1)
+        expect(session.getToken()).toBe('new')
     })
 
     it('токен продлевается заранее, если до истечения меньше 5 минут', async () => {
@@ -241,5 +268,108 @@ describe('createHttpApi: ошибки', () => {
         const error = await catchError(createHttpApi(BASE).listTracks())
 
         expect(error.kind).toBe('parse')
+    })
+})
+
+describe('createHttpApi: дополнительные сценарии сессии', () => {
+    it('не обновляет токен повторно при запоздалом 401', async() => {
+        let releaseLate!: () => void
+
+        const late = new Promise<void>((resolve) => {
+            releaseLate = resolve
+        })
+
+        let oldRequest = 0
+        let refreshes = 0
+
+        const user = {
+            id: '00000000-0000-4000-8000-00000000a001',
+            email: 'demo@example.com',
+            login: 'Demo'
+        }
+
+        mockFetch(async (url, init) => {
+            if (url === '/auth/refresh') {
+                refreshes++
+
+                return jsonResponse(200, tokens('new-token'))
+            }
+
+            if (authHeader(init) === 'Bearer old-token') {
+                if (++oldRequest === 2) {
+                    await late
+                }
+
+                return jsonResponse(401, {
+                    code: 'unauthorized',
+                    message: 'Expired'
+                })
+            }
+
+            return jsonResponse(200, user)
+        })
+
+        session.setSession(tokens('old-token'))
+
+        const api = createHttpApi(BASE)
+
+        const first = api.getCurrentUser()
+        const second = api.getCurrentUser()
+
+        try {
+            await expect(first).resolves.toEqual(user)
+        } finally {
+            releaseLate()
+        }
+
+        await expect(second).resolves.toEqual(user)
+
+        expect(refreshes).toBe(1)
+        expect(oldRequest).toBe(2)
+        expect(session.getToken()).toBe('new-token')
+    })
+
+    it('повторяет неавторизованный запрос только один раз', async () => {
+        let requests = 0
+        let refreshes = 0
+
+        mockFetch((url) => {
+            if (url === '/auth/refresh') {
+                refreshes++
+                return jsonResponse(200, tokens('new-token'),)
+            }
+
+            requests++
+
+            return jsonResponse(401, {
+                code: 'unauthorized',
+                message: 'Expired',
+            })
+        })
+
+        session.setSession(tokens('old-token'))
+
+        await expect(
+            createHttpApi(BASE).getCurrentUser(),
+        ).rejects.toMatchObject({
+            kind: 'unauthorized',
+            status: 401,
+        })
+
+        expect(requests).toBe(2)
+        expect(refreshes).toBe(1)
+        expect(session.getToken()).toBeNull()
+    })
+
+    it('очищает локальную сессию при сетевой ошибке logout', async () => {
+        mockFetch(() => {
+            throw new Error('offline')
+        })
+
+        session.setSession(tokens('old-token'))
+
+        await expect(createHttpApi(BASE).logoutUser()).rejects.toMatchObject({ kind: 'network' })
+
+        expect(session.getToken()).toBeNull()
     })
 })

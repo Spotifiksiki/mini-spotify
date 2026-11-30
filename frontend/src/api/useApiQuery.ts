@@ -7,17 +7,19 @@ export type QueryState<T> =
     | { status: 'success'; data: T }
 
 export function useApiQuery<T>(load: () => Promise<T>): QueryState<T> & { reload: () => void } {
-    const [state, setState] = useState<QueryState<T>>({ status: 'loading' })
     const [attempt, setAttempt] = useState(0)
+    const [result, setResult] = useState<{ load: typeof load; attempt: number; state: QueryState<T> }>(
+        { load, attempt, state: { status: 'loading' } },
+    )
 
     useEffect(() => {
         let cancelled = false
         load()
             .then((data) => {
-                if (!cancelled) setState({ status: 'success', data })
+                if (!cancelled) setResult({ load, attempt, state: { status: 'success', data } })
             })
             .catch((error: unknown) => {
-                if (!cancelled) setState({ status: 'error', error: toApiError(error) })
+                if (!cancelled) setResult({ load, attempt, state: { status: 'error', error: toApiError(error) } })
             })
         return () => {
             cancelled = true
@@ -25,9 +27,9 @@ export function useApiQuery<T>(load: () => Promise<T>): QueryState<T> & { reload
     }, [load, attempt])
     
     const reload = useCallback(() => {
-        setState({ status: 'loading' })
         setAttempt((value) => value + 1)
     }, [])
 
+    const state = result.load === load && result.attempt === attempt ? result.state : { status: 'loading' as const }
     return { ...state, reload }
 }

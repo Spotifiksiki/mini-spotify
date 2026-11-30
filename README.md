@@ -92,9 +92,34 @@ PostgreSQL 17.11 runs in Docker and does not need to be installed locally.
 
 ## Getting started
 
-The development environment is not yet available from a clean clone. Setup commands, environment variables, database migrations, and service URLs will be documented here alongside the first runnable version.
+Docker Compose starts PostgreSQL, applies backend migrations and starts FastAPI. Frontend and catalog import are not integrated into this Compose setup yet.
 
-The intended local deployment workflow is based on Docker Compose.
+For the first launch, create a local environment file:
+
+```bash
+cp .env.example .env
+```
+
+On Windows Command Prompt, use `copy .env.example .env`.
+
+Keep an existing `.env`; do not overwrite it. Set `POSTGRES_PASSWORD` to your local password before the first database initialization. Changing it later in `.env` does not update the password stored in an existing database volume.
+
+```bash
+docker compose config --quiet
+docker compose up --build -d --wait
+docker compose ps -a
+```
+
+The `db` and `backend` services should be healthy. The one-shot `migrate` service should exit with code 0; backend starts only after it succeeds.
+
+- Health endpoint: http://127.0.0.1:8000/health
+- API documentation: http://127.0.0.1:8000/docs
+
+The health endpoint checks HTTP availability. Check the database connection and applied migration with `docker compose exec backend alembic current`, and view migration output with `docker compose logs migrate`.
+
+The backend container connects to PostgreSQL at `db:5432`. A backend running directly in Python connects to the same database at `127.0.0.1:5433`. See the [local backend setup](docs/backend_local_development.md) for instructions.
+
+Stop the services with `docker compose down`. This preserves database data. `docker compose down -v` also deletes the database volume and its contents.
 
 ## Development workflow
 

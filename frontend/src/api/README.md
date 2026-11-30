@@ -31,12 +31,12 @@ const { url } = await api.createTrackAudioUrl(trackId)
 ## Мок или настоящий сервер
 
 В `frontend/.env`: `VITE_USE_MOCKS=true` — моки (бэкенд не нужен), `false` — настоящий сервер.
-Запросы идут на `VITE_API_BASE_URL` (по умолчанию `/api/v1`); в режиме dev Vite проксирует `/api` на `VITE_DEV_PROXY_TARGET`.
-Тестовый пользователь моков: `demo@example.com` / `password123`.
+В mock-режиме запросы обрабатываются в браузере; демонстрационный вход доступен только там. Тестовый пользователь: `demo@example.com` / `password123`.
+В real-режиме запросы идут на `VITE_API_BASE_URL` (по умолчанию `/api/v1`); dev-сервер Vite проксирует `/api` на `VITE_DEV_PROXY_TARGET` (по умолчанию `http://localhost:8000`).
 
 ## Обновление типов
 
 ```bash
-npm run gen:api   # docs/openapi.v1.yaml -> src/api/schema.d.ts
+npm run gen:api   # docs/openapi.yaml -> src/api/schema.d.ts
 npm run typecheck # покажет, что сломалось в клиенте и моках
 ```

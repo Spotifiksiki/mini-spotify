@@ -1,4 +1,5 @@
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
+import type { FormEvent } from "react"
 import { api, useApiQuery } from '../api'
 
 function formatDuration(ms: number): string {
@@ -7,12 +8,23 @@ function formatDuration(ms: number): string {
 }
 
 export default function CatalogPage() {
-    const load = useCallback(() => api.listTracks({ page: 1, page_size: 20 }), [])
+    const [draft, setDraft] = useState('')
+    const [search, setSearch] = useState('')
+    const load = useCallback(() => api.listTracks({ q: search || undefined, page: 1, page_size: 20 }), [search])
     const query = useApiQuery(load)
+
+    function submitSearch(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        setSearch(draft.trim())
+    }
 
     return (
         <section className="page">
             <h1>Каталог</h1>
+            <form onSubmit={submitSearch} role="search">
+                <input aria-label="Поиск треков" onChange={(event) => setDraft(event.target.value)} type="search" value={draft} />
+                <button className="button" type="submit">Найти</button>
+            </form>
             
             {query.status === 'loading' && <p className="muted">Загрузка...</p>}
 

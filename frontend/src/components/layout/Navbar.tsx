@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router";
-import { api } from '../../api';
+import { api, toApiError } from '../../api';
 import { useSession } from "../../app/useSession";
 
 const linkClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-link nav-link--active' : 'nav-link')
@@ -8,11 +8,13 @@ export default function Navbar(){
     const { isAuthenticated } = useSession()
     const navigate = useNavigate()
 
-    function handleLogout(){
-        void api
-            .logoutUser()
-            .catch(() => undefined)
-            .then(() => navigate('/login'))
+    async function handleLogout(){
+        try {
+            await api.logoutUser()
+            void navigate('/login')
+        } catch (error) {
+            void navigate('/login', { state: { reason: 'logout_failed', message: toApiError(error).message } })
+        }
     }
 
     return(
@@ -26,7 +28,7 @@ export default function Navbar(){
                         <NavLink to="/catalog" className={linkClass}>
                             Каталог
                         </NavLink>
-                        <button type="button" className="button button--ghost" onClick={handleLogout}>
+                        <button type="button" className="button button--ghost" onClick={() => void handleLogout()}>
                             Выйти
                         </button>
                     </>
