@@ -116,6 +116,14 @@ The `db`, `backend` and `frontend` services should be healthy. The one-shot `mig
 - nginx forwards `/api/` requests to FastAPI with the original path. Check the proxy at http://127.0.0.1:8080/health and expect `{"status":"ok"}`.
 - API documentation: http://127.0.0.1:8000/docs
 
+To verify the proxy and recovery after the backend container is recreated:
+
+```bash
+curl -i http://127.0.0.1:8080/health
+docker compose up -d --force-recreate --no-deps backend
+curl -i http://127.0.0.1:8080/health
+```
+
 The health endpoint checks HTTP availability. Check the database connection and applied migration with `docker compose exec backend alembic current`, and view migration output with `docker compose logs migrate`.
 
 The backend container connects to PostgreSQL at `db:5432`. A backend running directly in Python connects to the same database at `127.0.0.1:5433`. See the [local backend setup](docs/backend_local_development.md) for instructions.
