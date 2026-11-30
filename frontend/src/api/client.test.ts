@@ -1,0 +1,66 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createHttpApi } from './client'
+import { session } from './session'
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+const user = { id: '00000000-0000-4000-8000-00000000a001', email: 'demo@example.com', login: 'Demo' }
+const tokens = { access_token: 'new-token', token_type: 'bearer', expires_in: 28800 }
+
+beforeEach(() => {
+    session.clear()
+    vi.unstubAllGlobals()
+})
+
+describe('HTTP API session handling', () => {
+    it('does not refresh again when a late 401 belongs to an older token', async () => {
+        let releaseLate!: () => void
+        const late = new Promise<void>((resolve) => { releaseLate = resolve })
+        let oldRequests = 0
+        let refreshes = 0
+        vi.stubGlobal('fetch', vi.fn(async (input: string, init: RequestInit) => {
+            if (input.endsWith('/auth/refresh')) {
+                refreshes++
+                return json(tokens)
+            }
+            if (init.headers && (init.headers as Record<string, string>).Authorization === 'Bearer old-token') {
+                if (++oldRequests === 2) await late
+                return json({ code: 'unauthorized', message: 'Expired' }, 401)
+            }
+            return json(user)
+        }))
+        session.setSession({ access_token: 'old-token', expires_in: 3600 })
+        const api = createHttpApi('/api/v1')
+        const first = api.getCurrentUser()
+        const second = api.getCurrentUser()
+        await expect(first).resolves.toEqual(user)
+        releaseLate()
+        await expect(second).resolves.toEqual(user)
+        expect(refreshes).toBe(1)
+        expect(oldRequests).toBe(2)
+    })
+
+    it('retries an unauthorized request only once', async () => {
+        let requests = 0
+        let refreshes = 0
+        vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+            if (input.endsWith('/auth/refresh')) {
+                refreshes++
+                return json(tokens)
+            }
+            requests++
+            return json({ code: 'unauthorized', message: 'Expired' }, 401)
+        }))
+        session.setSession({ access_token: 'old-token', expires_in: 3600 })
+        await expect(createHttpApi('/api/v1').getCurrentUser()).rejects.toMatchObject({ status: 401 })
+        expect(requests).toBe(2)
+        expect(refreshes).toBe(1)
+        expect(session.getToken()).toBeNull()
+    })
+
+    it('clears the local session even when logout fails', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
+        session.setSession({ access_token: 'old-token', expires_in: 3600 })
+        await expect(createHttpApi('/api/v1').logoutUser()).rejects.toMatchObject({ kind: 'network' })
+        expect(session.getToken()).toBeNull()
+    })
+})

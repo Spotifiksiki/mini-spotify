@@ -1,7 +1,12 @@
 import { createHttpApi, type ApiClient } from './client'
+import { createMockApi } from './mocks/mockApi'
 import { session } from './session'
 
-export const api: ApiClient = createHttpApi(import.meta.env.VITE_API_BASE_URL ?? '/api/v1')
+const useMocks = import.meta.env.VITE_USE_MOCKS === 'true'
+
+export const api: ApiClient = useMocks
+    ? createMockApi()
+    : createHttpApi(import.meta.env.VITE_API_BASE_URL ?? '/api/v1')
 
 let restoring: Promise<void> | null = null
 
@@ -10,7 +15,9 @@ export function restoreSession(): Promise<void> {
     restoring ??= api.refreshAccessToken().then(
         () => undefined,
         () => undefined,
-    )
+    ).finally(() => {
+        restoring = null
+    })
     return restoring
 }
 
@@ -19,3 +26,4 @@ export { ApiError, isApiError, toApiError } from './errors'
 export type { ApiErrorKind } from './errors'
 export { session } from './session'
 export type * from './types'
+export { useApiQuery } from './useApiQuery'
