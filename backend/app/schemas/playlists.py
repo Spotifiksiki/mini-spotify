@@ -10,15 +10,27 @@ from pydantic import (
 )
 
 
+
 class PlaylistWrite(BaseModel):
-    # Запрещаем поля, не предусмотренные контрактом OpenAPI.
+    # Запрещаем поля, не предусмотренные контрактом.
     model_config = ConfigDict(extra="forbid")
 
-    # Название плейлиста — обязательная непустая строка.
-    name: str = Field(min_length=1)
+    # Название: от 1 до 100 символов.
+    name: str = Field(min_length=1, max_length=100)
 
-    # Видимость: приватный или публичный плейлист.
+    # Видимость плейлиста.
     visibility: Literal["private", "public"]
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        # Название не должно состоять только из пробелов.
+        if not value.strip():
+            raise ValueError(
+                "Название не может состоять только из пробелов"
+            )
+
+        return value
 
 
 class PlaylistPatch(BaseModel):
@@ -26,10 +38,23 @@ class PlaylistPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # При редактировании можно передать только название.
-    name: str | None = Field(default=None, min_length=1)
+    name: str | None = Field(default=None, min_length=1, max_length=100)
 
     # Или только видимость плейлиста.
     visibility: Literal["private", "public"] | None = None
+
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        # Запрещаем названия только из пробельных символов.
+        if not value.strip():
+            raise ValueError(
+                "Название не может состоять только из пробелов"
+            )
+
+        return value
+
 
     @model_validator(mode="before")
     @classmethod

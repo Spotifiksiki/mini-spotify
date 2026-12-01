@@ -174,3 +174,95 @@ def test_playlist_owner_invalid(data):
     with pytest.raises(ValidationError):
         PlaylistOwner.model_validate(data)
 
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "   ",       # Название только из пробелов.
+        "A" * 101,   # Название длиннее 100 символов.
+    ],
+)
+@pytest.mark.parametrize(
+    "schema_class,extra_fields",
+    [
+        (PlaylistWrite, {"visibility": "private"}),
+        (PlaylistPatch, {}),
+    ],
+)
+def test_playlist_name_database_constraints(
+    name,
+    schema_class,
+    extra_fields,
+):
+    # Проверяем, что Pydantic отклоняет названия,
+    # которые нельзя сохранить в PostgreSQL.
+    data = {
+        "name": name,
+        **extra_fields,
+    }
+
+    with pytest.raises(ValidationError):
+        schema_class.model_validate(data)
+
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "A",                  # Минимум: один символ.
+        "A" * 100,            # Максимум: ровно 100 символов.
+        "  Моя музыка  ",     # Пробелы по краям допустимы.
+    ],
+)
+@pytest.mark.parametrize(
+    "schema_class,extra_fields",
+    [
+        (PlaylistWrite, {"visibility": "private"}),
+        (PlaylistPatch, {}),
+    ],
+)
+def test_playlist_name_valid_boundaries(
+    name,
+    schema_class,
+    extra_fields,
+):
+    # Проверяем допустимые названия.
+    data = {
+        "name": name,
+        **extra_fields,
+    }
+
+    playlist = schema_class.model_validate(data)
+
+    # Название должно сохраняться без изменений.
+    assert playlist.name == name
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "\t",       # Только символ табуляции.
+        "\n  \t",  # Только пробельные символы.
+    ],
+)
+@pytest.mark.parametrize(
+    "schema_class,extra_fields",
+    [
+        (PlaylistWrite, {"visibility": "private"}),
+        (PlaylistPatch, {}),
+    ],
+)
+def test_playlist_name_whitespace_only(
+    name,
+    schema_class,
+    extra_fields,
+):
+    # Название должно содержать непробельный символ.
+    data = {
+        "name": name,
+        **extra_fields,
+    }
+
+    with pytest.raises(ValidationError):
+        schema_class.model_validate(data)
