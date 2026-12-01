@@ -842,14 +842,14 @@ components:
       additionalProperties: false
       required: [name, visibility]
       properties:
-        name: { type: string, minLength: 1 }
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '\S' }
         visibility: { type: string, enum: [private, public] }
     PlaylistPatch:
       type: object
       additionalProperties: false
       minProperties: 1
       properties:
-        name: { type: string, minLength: 1 }
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '\S' }
         visibility: { type: string, enum: [private, public] }
     PlaylistTrackWrite:
       type: object
@@ -886,7 +886,7 @@ components:
         id: { type: string, format: uuid }
         owner_id: { type: string, format: uuid }
         owner: { $ref: '#/components/schemas/PlaylistOwner' }
-        name: { type: string }
+        name: { type: string, minLength: 1, maxLength: 100, pattern: '\S' }
         visibility: { type: string, enum: [private, public] }
         cover_url:
           type: [string, 'null']
