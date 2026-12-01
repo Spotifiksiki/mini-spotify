@@ -1,4 +1,4 @@
-
+from app.models.playlist_track import PlaylistTrack
 from uuid import UUID
 
 from app.models.playlist import Playlist
@@ -164,3 +164,192 @@ def list_visible_playlists(
     playlists = db.scalars(playlists_query).all()
 
     return list(playlists), int(total or 0)
+
+
+
+class PlaylistTrackAlreadyExistsError(Exception):
+    """Трек уже добавлен в этот плейлист."""
+
+
+def add_playlist_track(
+    db: Session,
+    playlist: Playlist,
+    user_id: UUID,
+    track_id: UUID,
+) -> PlaylistTrack:
+    # Изменять состав плейлиста может только владелец.
+    if not can_manage_playlist(playlist, user_id):
+        raise PermissionError("Нет прав на изменение плейлиста")
+
+    # Блокируем строку плейлиста до конца транзакции,
+    # чтобы параллельные добавления не заняли одну позицию.
+    db.execute(
+        select(Playlist.id)
+        .where(Playlist.id == playlist.id)
+        .with_for_update()
+    )
+
+    # Проверяем, есть ли такой трек в плейлисте.
+    existing_track = db.scalar(
+        select(PlaylistTrack.id).where(
+            PlaylistTrack.playlist_id == playlist.id,
+            PlaylistTrack.track_id == track_id,
+        )
+    )
+
+    if existing_track is not None:
+        raise PlaylistTrackAlreadyExistsError(
+            "Трек уже находится в плейлисте"
+        )
+
+    # Находим последнюю занятую позицию.
+    max_position = db.scalar(
+        select(func.max(PlaylistTrack.position)).where(
+            PlaylistTrack.playlist_id == playlist.id
+        )
+    )
+
+    # Пустой плейлист начинаем с позиции 0.
+    next_position = (
+        0 if max_position is None else max_position + 1
+    )
+
+    # Создаём связь плейлиста и трека.
+    playlist_track = PlaylistTrack(
+        playlist_id=playlist.id,
+        track_id=track_id,
+        position=next_position,
+    )
+
+    db.add(playlist_track)
+    db.flush()
+
+    return playlist_track
+
+
+class PlaylistTrackNotFoundError(Exception):
+    """Трек не найден в указанном плейлисте."""
+
+
+def remove_playlist_track(
+    db: Session,
+    playlist: Playlist,
+    user_id: UUID,
+    track_id: UUID,
+) -> None:
+    # Изменять состав плейлиста может только владелец.
+    if not can_manage_playlist(playlist, user_id):
+        raise PermissionError("Нет прав на изменение плейлиста")
+
+    # Блокируем плейлист на время изменения состава.
+    db.execute(
+        select(Playlist.id)
+        .where(Playlist.id == playlist.id)
+        .with_for_update()
+    )
+
+    # Ищем связь конкретного трека с плейлистом.
+    playlist_track = db.scalar(
+        select(PlaylistTrack).where(
+            PlaylistTrack.playlist_id == playlist.id,
+            PlaylistTrack.track_id == track_id,
+        )
+    )
+
+    # Если трека нет в плейлисте, удалять нечего.
+    if playlist_track is None:
+        raise PlaylistTrackNotFoundError(
+            "Трек не найден в плейлисте"
+        )
+
+    # Удаляем только связь плейлиста и трека.
+    db.delete(playlist_track)
+
+    # Выполняем запрос внутри текущей транзакции.
+    db.flush()
+
+
+
+class PlaylistTrackOrderError(ValueError):
+    """Некорректный список треков для перестановки."""
+
+
+def reorder_playlist_tracks(
+    db: Session,
+    playlist: Playlist,
+    user_id: UUID,
+    track_ids: list[UUID],
+) -> None:
+    # Изменять порядок может только владелец.
+    if not can_manage_playlist(playlist, user_id):
+        raise PermissionError("Нет прав на изменение плейлиста")
+
+    # Один трек не должен повторяться в запросе.
+    if len(track_ids) != len(set(track_ids)):
+        raise PlaylistTrackOrderError(
+            "Список содержит повторяющиеся треки"
+        )
+
+    # Блокируем плейлист на время изменения порядка.
+    db.execute(
+        select(Playlist.id)
+        .where(Playlist.id == playlist.id)
+        .with_for_update()
+    )
+
+    # Загружаем существующие связи треков с плейлистом.
+    playlist_tracks = db.scalars(
+        select(PlaylistTrack)
+        .where(PlaylistTrack.playlist_id == playlist.id)
+        .order_by(PlaylistTrack.position)
+    ).all()
+
+    existing_ids = {
+        item.track_id for item in playlist_tracks
+    }
+
+    # Новый порядок должен содержать ровно те же треки.
+    if (
+        len(track_ids) != len(playlist_tracks)
+        or set(track_ids) != existing_ids
+    ):
+        raise PlaylistTrackOrderError(
+            "Новый порядок должен содержать все треки плейлиста"
+        )
+
+    # Проверяем, требуется ли изменение.
+    already_ordered = all(
+        item.track_id == track_ids[index]
+        and item.position == index
+        for index, item in enumerate(playlist_tracks)
+    )
+
+    if already_ordered:
+        return
+
+    # Пустому плейлисту перестановка не требуется.
+    if not playlist_tracks:
+        return
+
+    # Первый этап: временно переносим позиции
+    # за пределы существующего диапазона.
+    max_position = max(
+        item.position for item in playlist_tracks
+    )
+
+    offset = max_position + 1
+
+    for item in playlist_tracks:
+        item.position += offset
+
+    db.flush()
+
+    # Второй этап: назначаем окончательные позиции.
+    tracks_by_id = {
+        item.track_id: item for item in playlist_tracks
+    }
+
+    for position, track_id in enumerate(track_ids):
+        tracks_by_id[track_id].position = position
+
+    db.flush()

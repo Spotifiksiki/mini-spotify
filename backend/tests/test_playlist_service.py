@@ -1,6 +1,8 @@
 from unittest.mock import MagicMock
 from sqlalchemy.orm import Session
 
+from app.models.playlist_track import PlaylistTrack
+
 from uuid import uuid4
 
 import pytest
@@ -15,6 +17,12 @@ from app.services.playlists import (
     update_playlist,
     delete_playlist,
     list_visible_playlists,
+    add_playlist_track,
+    PlaylistTrackAlreadyExistsError,
+    remove_playlist_track,
+    PlaylistTrackNotFoundError,
+    PlaylistTrackOrderError,
+    reorder_playlist_tracks,
 )
 
 
@@ -473,3 +481,474 @@ def test_list_visible_playlists_invalid_pagination(
 
     db.scalar.assert_not_called()
     db.scalars.assert_not_called()
+
+
+def test_add_track_to_empty_playlist():
+    # Первый трек должен получить позицию 0.
+    owner_id = uuid4()
+    track_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="My Music",
+        visibility="private",
+    )
+
+    db = MagicMock(spec=Session)
+    db.scalar.side_effect = [None, None]
+
+    result = add_playlist_track(
+        db, playlist, owner_id, track_id
+    )
+
+    assert isinstance(result, PlaylistTrack)
+    assert result.playlist_id == playlist.id
+    assert result.track_id == track_id
+    assert result.position == 0
+
+    db.add.assert_called_once_with(result)
+    db.flush.assert_called_once_with()
+    db.commit.assert_not_called()
+
+
+def test_add_track_uses_row_lock():
+    # Проверяем наличие FOR UPDATE в SQL.
+    owner_id = uuid4()
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Music",
+        visibility="public",
+    )
+
+    db = MagicMock(spec=Session)
+    db.scalar.side_effect = [None, None]
+
+    add_playlist_track(db, playlist, owner_id, uuid4())
+
+    query = db.execute.call_args.args[0]
+    sql = str(query.compile(dialect=postgresql.dialect()))
+
+    assert "FOR UPDATE" in sql
+
+
+def test_add_duplicate_track():
+    # Повторное добавление должно завершаться ошибкой.
+    owner_id = uuid4()
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Music",
+        visibility="private",
+    )
+
+    db = MagicMock(spec=Session)
+    db.scalar.return_value = uuid4()
+
+    with pytest.raises(PlaylistTrackAlreadyExistsError):
+        add_playlist_track(db, playlist, owner_id, uuid4())
+
+    db.add.assert_not_called()
+    db.flush.assert_not_called()
+
+
+@pytest.mark.parametrize("visibility", ["private", "public"])
+def test_add_track_forbidden(visibility):
+    # Чужой плейлист изменять нельзя.
+    owner_id = uuid4()
+    other_user_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Music",
+        visibility=visibility,
+    )
+
+    db = MagicMock(spec=Session)
+
+    with pytest.raises(PermissionError):
+        add_playlist_track(
+            db, playlist, other_user_id, uuid4()
+        )
+
+    db.execute.assert_not_called()
+    db.add.assert_not_called()
+    db.flush.assert_not_called()
+
+
+def test_add_track_after_last_position():
+    # Новая позиция должна идти после максимальной,
+    # даже если в нумерации есть пропуски.
+    owner_id = uuid4()
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Music",
+        visibility="private",
+    )
+
+    db = MagicMock(spec=Session)
+    db.scalar.side_effect = [None, 4]
+
+    result = add_playlist_track(
+        db, playlist, owner_id, uuid4()
+    )
+
+    assert result.position == 5
+    db.flush.assert_called_once_with()
+
+
+
+@pytest.mark.parametrize("visibility", ["private", "public"])
+def test_remove_playlist_track_by_owner(visibility):
+    # Владелец может удалять треки из своего плейлиста.
+    owner_id = uuid4()
+    track_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="My Music",
+        visibility=visibility,
+    )
+
+    playlist_track = PlaylistTrack(
+        playlist_id=playlist.id,
+        track_id=track_id,
+        position=0,
+    )
+
+    db = MagicMock(spec=Session)
+    db.scalar.return_value = playlist_track
+
+    result = remove_playlist_track(
+        db, playlist, owner_id, track_id
+    )
+
+    assert result is None
+
+    # Удаляется только связь с плейлистом.
+    db.delete.assert_called_once_with(playlist_track)
+    db.flush.assert_called_once_with()
+    db.commit.assert_not_called()
+
+    # Проверяем блокировку перед изменением.
+    db.execute.assert_called_once()
+
+
+@pytest.mark.parametrize("visibility", ["private", "public"])
+def test_remove_playlist_track_forbidden(visibility):
+    # Другой пользователь не может удалять чужие треки.
+    owner_id = uuid4()
+    other_user_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Other Music",
+        visibility=visibility,
+    )
+
+    db = MagicMock(spec=Session)
+
+    with pytest.raises(PermissionError):
+        remove_playlist_track(
+            db, playlist, other_user_id, uuid4()
+        )
+
+    # При отсутствии прав база не должна изменяться.
+    db.execute.assert_not_called()
+    db.delete.assert_not_called()
+    db.flush.assert_not_called()
+
+
+def test_remove_playlist_track_not_found():
+    # Проверяем отсутствие трека в указанном плейлисте.
+    owner_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="My Music",
+        visibility="private",
+    )
+
+    db = MagicMock(spec=Session)
+    db.scalar.return_value = None
+
+    with pytest.raises(PlaylistTrackNotFoundError):
+        remove_playlist_track(
+            db, playlist, owner_id, uuid4()
+        )
+
+    db.delete.assert_not_called()
+    db.flush.assert_not_called()
+    db.commit.assert_not_called()
+
+
+
+def test_reorder_playlist_tracks():
+    # Проверяем два этапа изменения позиций.
+    owner_id = uuid4()
+    playlist_id = uuid4()
+
+    playlist = Playlist(
+        id=playlist_id,
+        owner_id=owner_id,
+        name="My Music",
+        visibility="private",
+    )
+
+    track_ids = [uuid4(), uuid4(), uuid4()]
+
+    rows = [
+        PlaylistTrack(
+            playlist_id=playlist_id,
+            track_id=track_id,
+            position=index,
+        )
+        for index, track_id in enumerate(track_ids)
+    ]
+
+    db = MagicMock(spec=Session)
+    db.scalars.return_value.all.return_value = rows
+
+    # Сохраняем позиции на каждом этапе flush.
+    snapshots = []
+
+    def capture_positions():
+        snapshots.append([row.position for row in rows])
+
+    db.flush.side_effect = capture_positions
+
+    # Новый порядок: C, A, B.
+    reorder_playlist_tracks(
+        db,
+        playlist,
+        owner_id,
+        [track_ids[2], track_ids[0], track_ids[1]],
+    )
+
+    assert snapshots == [
+        [3, 4, 5],  # Временные позиции
+        [1, 2, 0],  # Окончательные позиции
+    ]
+
+    assert db.flush.call_count == 2
+    db.commit.assert_not_called()
+
+
+def test_reorder_playlist_tracks_duplicate():
+    # Запрещаем повторяющиеся идентификаторы.
+    owner_id = uuid4()
+    track_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Music",
+        visibility="private",
+    )
+
+    db = MagicMock(spec=Session)
+
+    with pytest.raises(PlaylistTrackOrderError):
+        reorder_playlist_tracks(
+            db, playlist, owner_id, [track_id, track_id]
+        )
+
+    db.execute.assert_not_called()
+    db.flush.assert_not_called()
+
+
+@pytest.mark.parametrize("case", ["missing", "unknown"])
+def test_reorder_playlist_tracks_invalid_set(case):
+    # Нельзя пропускать существующие или добавлять новые треки.
+    owner_id = uuid4()
+    playlist_id = uuid4()
+    first_id = uuid4()
+    second_id = uuid4()
+
+    playlist = Playlist(
+        id=playlist_id,
+        owner_id=owner_id,
+        name="Music",
+        visibility="private",
+    )
+
+    rows = [
+        PlaylistTrack(
+            playlist_id=playlist_id,
+            track_id=first_id,
+            position=0,
+        ),
+        PlaylistTrack(
+            playlist_id=playlist_id,
+            track_id=second_id,
+            position=1,
+        ),
+    ]
+
+    db = MagicMock(spec=Session)
+    db.scalars.return_value.all.return_value = rows
+
+    new_order = (
+        [first_id]
+        if case == "missing"
+        else [first_id, uuid4()]
+    )
+
+    with pytest.raises(PlaylistTrackOrderError):
+        reorder_playlist_tracks(
+            db, playlist, owner_id, new_order
+        )
+
+    db.flush.assert_not_called()
+
+
+def test_reorder_playlist_tracks_forbidden():
+    # Чужой пользователь не может менять порядок.
+    owner_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Music",
+        visibility="public",
+    )
+
+    db = MagicMock(spec=Session)
+
+    with pytest.raises(PermissionError):
+        reorder_playlist_tracks(
+            db, playlist, uuid4(), []
+        )
+
+    db.execute.assert_not_called()
+    db.flush.assert_not_called()
+
+
+def test_reorder_empty_playlist():
+    # Пустой список допустим для пустого плейлиста.
+    owner_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Empty Music",
+        visibility="private",
+    )
+
+    db = MagicMock(spec=Session)
+    db.scalars.return_value.all.return_value = []
+
+    reorder_playlist_tracks(
+        db, playlist, owner_id, []
+    )
+
+    db.flush.assert_not_called()
+
+
+
+def test_reorder_playlist_tracks_with_gaps():
+    # Проверяем перестановку, если после удаления трека
+    # в нумерации остались пропуски.
+    owner_id = uuid4()
+    playlist_id = uuid4()
+    track_ids = [uuid4(), uuid4(), uuid4()]
+
+    playlist = Playlist(
+        id=playlist_id,
+        owner_id=owner_id,
+        name="My Music",
+        visibility="private",
+    )
+
+    rows = [
+        PlaylistTrack(
+            playlist_id=playlist_id,
+            track_id=track_id,
+            position=position,
+        )
+        for track_id, position in zip(
+            track_ids, [0, 2, 5]
+        )
+    ]
+
+    db = MagicMock(spec=Session)
+    db.scalars.return_value.all.return_value = rows
+
+    reorder_playlist_tracks(
+        db,
+        playlist,
+        owner_id,
+        [track_ids[2], track_ids[0], track_ids[1]],
+    )
+
+    # После перестановки позиции снова идут подряд.
+    assert [row.position for row in rows] == [1, 2, 0]
+    db.flush.assert_called()
+    db.commit.assert_not_called()
+
+
+def test_reorder_playlist_tracks_same_order():
+    # Если порядок уже правильный, ничего менять не нужно.
+    owner_id = uuid4()
+    playlist_id = uuid4()
+    track_ids = [uuid4(), uuid4()]
+
+    playlist = Playlist(
+        id=playlist_id,
+        owner_id=owner_id,
+        name="My Music",
+        visibility="private",
+    )
+
+    rows = [
+        PlaylistTrack(
+            playlist_id=playlist_id,
+            track_id=track_id,
+            position=index,
+        )
+        for index, track_id in enumerate(track_ids)
+    ]
+
+    db = MagicMock(spec=Session)
+    db.scalars.return_value.all.return_value = rows
+
+    reorder_playlist_tracks(
+        db,
+        playlist,
+        owner_id,
+        track_ids,
+    )
+
+    # Не выполняем лишних обновлений.
+    db.flush.assert_not_called()
+
+
+def test_reorder_empty_playlist_with_unknown_track():
+    # Нельзя добавить новый трек через операцию перестановки.
+    owner_id = uuid4()
+
+    playlist = Playlist(
+        id=uuid4(),
+        owner_id=owner_id,
+        name="Empty Music",
+        visibility="private",
+    )
+
+    db = MagicMock(spec=Session)
+    db.scalars.return_value.all.return_value = []
+
+    with pytest.raises(PlaylistTrackOrderError):
+        reorder_playlist_tracks(
+            db,
+            playlist,
+            owner_id,
+            [uuid4()],
+        )
+
+    db.flush.assert_not_called()
