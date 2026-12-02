@@ -55,3 +55,7 @@ npm run dev                 # http://localhost:5173
 ```bash
 python3 -c 'import math, struct, wave; p="public/audio/test-tone.wav"; w=wave.open(p,"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"".join(struct.pack("<h", round(6000*math.sin(2*math.pi*440*i/8000))) for i in range(80000))); w.close()'
 ```
+
+## Иконки плеера
+
+Иконки воспроизведения, паузы и громкости нарисованы в коде приложения с помощью SVG. Сторонние графические файлы не используются.

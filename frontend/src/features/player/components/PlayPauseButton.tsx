@@ -1,6 +1,3 @@
-import playIcon from '../assets/play.png'
-import pauseIcon from '../assets/pause.png'
-
 interface PlayPauseButtonProps {
     isPlaying: boolean
     disabled?: boolean
@@ -24,19 +21,19 @@ export function PlayPauseButton({
             disabled={disabled}
             onClick={onClick}
         >
-            <img
+            <svg
                 className="player-play__icon player-play__icon--play"
-                src={playIcon}
-                alt=""
-                draggable={false}
-            />
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+            ><path d="M6 3.5v17l14-8.5z" /></svg>
 
-            <img
+            <svg
                 className="player-play__icon player-play__icon--pause"
-                src={pauseIcon}
-                alt=""
-                draggable={false}
-            />
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+            ><path d="M5 4h5v16H5zm9 0h5v16h-5z" /></svg>
         </button>
     )
 }
