@@ -16,7 +16,7 @@ class PlaylistWrite(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # Название: от 1 до 100 символов.
-    name: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=100, pattern=r"\S")
 
     # Видимость плейлиста.
     visibility: Literal["private", "public"]
@@ -35,13 +35,18 @@ class PlaylistWrite(BaseModel):
 
 class PlaylistPatch(BaseModel):
     # Запрещаем поля, не предусмотренные контрактом OpenAPI.
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"minProperties": 1})
 
     # При редактировании можно передать только название.
-    name: str | None = Field(default=None, min_length=1, max_length=100)
+    name: str = Field(
+        default_factory=lambda: None,
+        min_length=1,
+        max_length=100,
+        pattern=r"\S",
+    )
 
     # Или только видимость плейлиста.
-    visibility: Literal["private", "public"] | None = None
+    visibility: Literal["private", "public"] = Field(default_factory=lambda: None)
 
 
     @field_validator("name")

@@ -72,6 +72,26 @@ def test_playlist_patch_invalid(data):
         PlaylistPatch.model_validate(data)
 
 
+def test_playlist_patch_json_schema_matches_validation():
+    schema = PlaylistPatch.model_json_schema()
+
+    assert schema.get("required", []) == []
+    assert schema["additionalProperties"] is False
+    assert schema["minProperties"] == 1
+    assert schema["properties"]["name"]["type"] == "string"
+    assert schema["properties"]["visibility"]["type"] == "string"
+    assert "default" not in schema["properties"]["name"]
+    assert "default" not in schema["properties"]["visibility"]
+
+    assert PlaylistPatch.model_validate({"name": "Новое"}).model_dump(
+        exclude_unset=True
+    ) == {"name": "Новое"}
+
+    for data in ({"name": None}, {"visibility": None}, {}):
+        with pytest.raises(ValidationError):
+            PlaylistPatch.model_validate(data)
+
+
 def test_playlist_track_write_valid():
     # Добавляем трек по корректному UUID.
     track_id = uuid4()
