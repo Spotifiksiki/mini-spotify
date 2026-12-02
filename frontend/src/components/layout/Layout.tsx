@@ -2,10 +2,12 @@ import { useEffect } from "react";
 import { Outlet, useNavigate } from "react-router";
 import { session } from "../../api";
 import Navbar from "./Navbar";
-import { PlayerProvider } from '../../features/player'
+import { PlayerProvider, PlayerBar } from '../../features/player'
+import { useSession } from '../../app/useSession'
 
 export default function Layout() {
     const navigate = useNavigate()
+    const { isAuthenticated } = useSession()
 
     useEffect(
         () =>
@@ -17,14 +19,20 @@ export default function Layout() {
 
     return(
         <PlayerProvider>
-            <div>
+            <div className={
+                isAuthenticated
+                    ? 'layout layout--authenticated'
+                    : 'layout'
+            }>
                 <Navbar/>
                 <main className="layout__content">
                     <Outlet/>
                 </main>
-                <footer className="layout__player" aria-label="Player">
-                    <span className="muted">Плеер будет здесь</span>
-                </footer>
+                {isAuthenticated && (
+                    <footer className="layout__player" aria-label="Player">
+                        <PlayerBar/>
+                    </footer>
+                )}
             </div>
         </PlayerProvider>
     )
