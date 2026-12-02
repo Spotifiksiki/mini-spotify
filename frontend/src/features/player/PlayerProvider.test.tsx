@@ -38,6 +38,12 @@ const secondTrack = {
     title: 'Second track',
 }
 
+const thirdTrack = {
+    ...track,
+    id: 'track-3',
+    title: 'Third track',
+}
+
 describe('PlayerProvider', () => {
     let container: HTMLDivElement
     let root: Root
@@ -305,10 +311,382 @@ describe('PlayerProvider', () => {
         })
 
         await act(async () => {
+            player.addToQueue(secondTrack)
+        })
+
+        expect(player.state.queue.entries).toHaveLength(2)
+
+        await act(async () => {
             session.clear()
         })
 
         expect(player.state.currentTrack).toBeNull()
         expect(player.state.status).toBe('idle')
+        expect(player.state.queue.entries).toEqual([])
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(-1)
+    })
+
+    it('creates a queue when playing a track', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        expect(player.state.queue.entries).toHaveLength(1)
+
+        expect(
+            player.state.queue.entries[0]?.track,
+        ).toEqual(track)
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(0)
+    })
+
+    it('adds a track without interrupting playback', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+        })
+
+        expect(player.state.queue.entries).toHaveLength(2)
+
+        expect(
+            player.state.queue.entries[1]?.track,
+        ).toEqual(secondTrack)
+
+        expect(player.state.currentTrack).toEqual(track)
+        expect(player.state.status).toBe('playing')
+
+        expect(
+            HTMLMediaElement.prototype.play,
+        ).toHaveBeenCalledTimes(1)
+    })
+
+    it('plays the next track in the queue', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+            player.addToQueue(thirdTrack)
+        })
+
+        await act(async () => {
+            await player.playNext()
+        })
+
+        expect(player.state.currentTrack).toEqual(
+            secondTrack,
+        )
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(1)
+
+        expect(player.state.queue.entries).toHaveLength(3)
+        expect(player.state.status).toBe('playing')
+    })
+
+    it('plays the previous track in the queue', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+        })
+
+        await act(async () => {
+            await player.playNext()
+        })
+
+        await act(async () => {
+            await player.playPrevious()
+        })
+
+        expect(player.state.currentTrack).toEqual(track)
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(0)
+
+        expect(player.state.queue.entries).toHaveLength(2)
+    })
+
+    it('does not move beyond queue boundaries', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            await player.playPrevious()
+            await player.playNext()
+        })
+
+        expect(player.state.currentTrack).toEqual(track)
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(0)
+
+        expect(
+            HTMLMediaElement.prototype.play,
+        ).toHaveBeenCalledTimes(1)
+    })
+
+    it('automatically plays the next track when playback ends', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+        })
+
+        const audio = container.querySelector('audio')!
+
+        await act(async () => {
+            audio.dispatchEvent(new Event('ended'))
+        })
+
+        expect(player.state.currentTrack).toEqual(
+            secondTrack,
+        )
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(1)
+
+        expect(player.state.status).toBe('playing')
+
+        expect(
+            container.querySelectorAll('audio'),
+        ).toHaveLength(1)
+    })
+
+    it('does not restart playback after the last queued track ends', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+        })
+
+        await act(async () => {
+            await player.playNext()
+        })
+
+        const audio = container.querySelector('audio')!
+
+        await act(async () => {
+            audio.dispatchEvent(new Event('ended'))
+        })
+
+        expect(player.state.status).toBe('ended')
+
+        expect(player.state.currentTrack).toEqual(
+            secondTrack,
+        )
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(1)
+
+        expect(player.state.queue.entries).toHaveLength(2)
+
+        expect(
+            HTMLMediaElement.prototype.play,
+        ).toHaveBeenCalledTimes(2)
+    })
+
+    it('removes a queued track without interrupting playback', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+            player.addToQueue(thirdTrack)
+        })
+
+        const entryId =
+            player.state.queue.entries[1]!.id
+
+        await act(async () => {
+            player.removeFromQueue(entryId)
+        })
+
+        expect(
+            player.state.queue.entries.map(
+                (entry) => entry.track.id,
+            ),
+        ).toEqual([
+            track.id,
+            thirdTrack.id,
+        ])
+
+        expect(player.state.currentTrack).toEqual(track)
+        expect(player.state.status).toBe('playing')
+
+        expect(
+            HTMLMediaElement.prototype.play,
+        ).toHaveBeenCalledTimes(1)
+    })
+
+    it('plays the next track when the current entry is removed', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+        })
+
+        const entryId =
+            player.state.queue.entries[0]!.id
+
+        await act(async () => {
+            player.removeFromQueue(entryId)
+        })
+
+        expect(player.state.currentTrack).toEqual(
+            secondTrack,
+        )
+
+        expect(player.state.queue.entries).toHaveLength(1)
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(0)
+
+        expect(player.state.status).toBe('playing')
+    })
+
+    it('stops playback when the only queue entry is removed', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        const entryId =
+            player.state.queue.entries[0]!.id
+
+        await act(async () => {
+            player.removeFromQueue(entryId)
+        })
+
+        expect(player.state.currentTrack).toBeNull()
+        expect(player.state.status).toBe('idle')
+        expect(player.state.queue.entries).toEqual([])
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(-1)
+    })
+
+    it('clears the queue and stops playback', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+        })
+
+        await act(async () => {
+            player.clearQueue()
+        })
+
+        expect(player.state.queue.entries).toEqual([])
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(-1)
+
+        expect(player.state.currentTrack).toBeNull()
+        expect(player.state.status).toBe('idle')
+    })
+
+    it('starts playback from a queue without a current track', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            player.addToQueue(track)
+        })
+
+        expect(player.state.currentTrack).toBeNull()
+        expect(player.state.queue.entries).toHaveLength(1)
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(-1)
+
+        await act(async () => {
+            await player.playNext()
+        })
+
+        expect(player.state.currentTrack).toEqual(track)
+        expect(player.state.status).toBe('playing')
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(0)
+    })
+
+    it('preserves the queue when retrying playback', async () => {
+        vi.mocked(
+            HTMLMediaElement.prototype.play,
+        ).mockRejectedValueOnce(
+            new Error('Playback failed'),
+        )
+
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.addToQueue(secondTrack)
+        })
+
+        expect(player.state.status).toBe('error')
+
+        await act(async () => {
+            await player.play()
+        })
+
+        expect(player.state.status).toBe('playing')
+        expect(player.state.currentTrack).toEqual(track)
+        expect(player.state.queue.entries).toHaveLength(2)
     })
 })

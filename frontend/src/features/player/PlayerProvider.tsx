@@ -18,6 +18,9 @@ import {
 import { resolveTrackAudioSource } from './audioSource'
 import type { AudioSource } from './audioSource'
 import type { AudioSourceResolver } from './types'
+import { addToQueue as appendQueueTrack, canPlayNext, canPlayPrevious, createEmptyQueue, createQueue, getCurrentEntry, moveNext, movePrevious, removeFromQueue as removeQueueEntry } from './queue'
+
+import type { PlaybackQueue } from './queue'
 
 interface PlayerProviderProps {
     children: ReactNode
@@ -41,6 +44,7 @@ export function PlayerProvider({
 
     const audioRef = useRef<HTMLAudioElement>(null)
     const trackRef = useRef<Track | null>(null)
+    const queueRef = useRef<PlaybackQueue>(initialPlayerState.queue)
     const audioSourceRef = useRef<AudioSource | null>(null)
     const preparedSourceRef = useRef<AudioSource | null>(null)
     const sourceGenerationRef = useRef(0)
@@ -60,6 +64,18 @@ export function PlayerProvider({
     }
 }, [])
 
+    const updateQueue = useCallback(
+        (queue: PlaybackQueue) => {
+            queueRef.current = queue
+
+            dispatch({
+                type: 'SET_QUEUE',
+                queue,
+            })
+        },
+        [],
+    )
+
     const stop = useCallback(() => {
         operationRef.current += 1
         sourceGenerationRef.current += 1
@@ -70,6 +86,7 @@ export function PlayerProvider({
         endedRef.current = false
         failedRef.current = false
         trackRef.current = null
+        queueRef.current = createEmptyQueue()
         audioSourceRef.current = null
         preparedSourceRef.current = null
         const audio = audioRef.current
@@ -83,7 +100,7 @@ export function PlayerProvider({
         dispatch({ type: 'RESET' })
     }, [clearRefreshTimer])
 
-    const playTrack = useCallback(
+    const startTrack = useCallback(
         async (track: Track) => {
             const audio = audioRef.current
 
@@ -159,6 +176,128 @@ export function PlayerProvider({
         [resolveAudioSource, clearRefreshTimer],
     )
 
+    const playTrack = useCallback(
+        async (track: Track) => {
+            updateQueue(createQueue([track]))
+
+            await startTrack(track)
+        },
+        [startTrack, updateQueue],
+    )
+
+    const addToQueue = useCallback(
+        (track: Track) => {
+            const queue = appendQueueTrack(
+                queueRef.current,
+                track,
+            )
+
+            updateQueue(queue)
+        },
+        [updateQueue],
+    )
+
+    const playNext = useCallback(async () => {
+        const currentQueue = queueRef.current
+
+        if (!canPlayNext(currentQueue)) {
+            return
+        }
+
+        const nextQueue = moveNext(currentQueue)
+        const nextEntry = getCurrentEntry(nextQueue)
+
+        if (!nextEntry) {
+            return
+        }
+
+        updateQueue(nextQueue)
+
+        await startTrack(nextEntry.track)
+    }, [startTrack, updateQueue])
+
+    const playPrevious = useCallback(async () => {
+        const currentQueue = queueRef.current
+
+        if (!canPlayPrevious(currentQueue)) {
+            return
+        }
+
+        const previousQueue = movePrevious(
+            currentQueue,
+        )
+
+        const previousEntry = getCurrentEntry(
+            previousQueue,
+        )
+
+        if (!previousEntry) {
+            return
+        }
+
+        updateQueue(previousQueue)
+
+        await startTrack(previousEntry.track)
+    }, [startTrack, updateQueue])
+
+    const removeFromQueue = useCallback(
+        (entryId: string) => {
+            const currentQueue = queueRef.current
+
+            const currentEntry = getCurrentEntry(
+                currentQueue,
+            )
+
+            const removedIndex =
+                currentQueue.entries.findIndex(
+                    (entry) => entry.id === entryId,
+                )
+
+            if (removedIndex === -1) {
+                return
+            }
+
+            const nextQueue = removeQueueEntry(
+                currentQueue,
+                entryId,
+            )
+
+            const isCurrentRemoved =
+                currentEntry?.id === entryId
+
+            if (!isCurrentRemoved) {
+                updateQueue(nextQueue)
+                return
+            }
+
+            const nextEntry =
+                nextQueue.entries[removedIndex]
+
+            if (!nextEntry) {
+                stop()
+                return
+            }
+
+            updateQueue({
+                ...nextQueue,
+                currentIndex: removedIndex,
+            })
+
+            void startTrack(nextEntry.track)
+        },
+        [startTrack, stop, updateQueue],
+    )
+
+    const clearQueue = useCallback(() => {
+        stop()
+    }, [stop])
+
+    const playNextRef = useRef(playNext)
+
+    useEffect(() => {
+        playNextRef.current = playNext
+    }, [playNext])
+
     const play = useCallback(async () => {
         const audio = audioRef.current
         const track = trackRef.current
@@ -178,7 +317,7 @@ export function PlayerProvider({
             !sourceReadyRef.current ||
             failedRef.current
         ) {
-            await playTrack(track)
+            await startTrack(track)
             return
         }
 
@@ -218,7 +357,7 @@ export function PlayerProvider({
                 error: getErrorMessage(error),
             })
         }
-    }, [playTrack])
+    }, [startTrack])
 
     const pause = useCallback(() => {
         playRequestedRef.current = false
@@ -371,7 +510,8 @@ export function PlayerProvider({
         function onEnded() {
             if (
                 !trackRef.current ||
-                !sourceReadyRef.current
+                !sourceReadyRef.current ||
+                endedRef.current
             ) {
                 return
             }
@@ -381,6 +521,10 @@ export function PlayerProvider({
             endedRef.current = true
 
             dispatch({ type: 'ENDED' })
+
+            if (canPlayNext(queueRef.current)) {
+                void playNextRef.current()
+            }
         }
 
         function onError() {
@@ -478,6 +622,11 @@ export function PlayerProvider({
             seek,
             setVolume,
             stop,
+            addToQueue,
+            removeFromQueue,
+            clearQueue,
+            playNext,
+            playPrevious,
         }),
         [
             state,
@@ -487,6 +636,11 @@ export function PlayerProvider({
             seek,
             setVolume,
             stop,
+            addToQueue,
+            removeFromQueue,
+            clearQueue,
+            playNext,
+            playPrevious,
         ],
     )
 
