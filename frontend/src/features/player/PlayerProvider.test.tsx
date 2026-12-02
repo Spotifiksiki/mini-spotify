@@ -18,7 +18,7 @@ import type { Track } from '../../api'
 
 import { PlayerProvider } from './PlayerProvider'
 import { usePlayer } from './usePlayer'
-
+import type { AudioSource } from './audioSource'
 import type {
     AudioSourceResolver,
     PlayerContextValue,
@@ -50,7 +50,10 @@ describe('PlayerProvider', () => {
 
     async function renderPlayer(
         resolveAudioSource: AudioSourceResolver =
-            async () => '/audio/test.wav',
+            async () => ({
+                url: '/audio/test.wav',
+                expiresAt: null,
+            }),
     ) {
         await act(async () => {
             root.render(
@@ -116,7 +119,10 @@ describe('PlayerProvider', () => {
 
     it('loads and plays a selected track', async () => {
         const resolveSource = vi.fn(
-            async () => '/audio/test.wav',
+            async () => ({
+                url: '/audio/test.wav',
+                expiresAt: null,
+            }),
         )
 
         await renderPlayer(resolveSource)
@@ -240,9 +246,9 @@ describe('PlayerProvider', () => {
     })
 
     it('ignores an outdated audio source request', async () => {
-        let resolveFirst!: (url: string) => void
+        let resolveFirst!: (source: AudioSource) => void
 
-        const firstSource = new Promise<string>(
+        const firstSource = new Promise<AudioSource>(
             (resolve) => {
                 resolveFirst = resolve
             },
@@ -251,7 +257,10 @@ describe('PlayerProvider', () => {
         await renderPlayer((selectedTrack) => {
             return selectedTrack.id === track.id
                 ? firstSource
-                : Promise.resolve('/audio/second.wav')
+                : Promise.resolve({
+                    url: '/audio/second.wav',
+                    expiresAt: null,
+                })
         })
 
         let firstPlayback!: Promise<void>
@@ -265,7 +274,10 @@ describe('PlayerProvider', () => {
         })
 
         await act(async () => {
-            resolveFirst('/audio/first.wav')
+            resolveFirst({
+                url: '/audio/first.wav',
+                expiresAt: null,
+            })
             await firstPlayback
         })
 

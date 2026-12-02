@@ -15,21 +15,13 @@ import {
     initialPlayerState,
     playerReducer,
 } from './playerReducer'
+import { resolveTrackAudioSource } from './audioSource'
+import type { AudioSource } from './audioSource'
 import type { AudioSourceResolver } from './types'
 
 interface PlayerProviderProps {
     children: ReactNode
     resolveAudioSource?: AudioSourceResolver
-}
-
-async function defaultAudioSource(): Promise<string> {
-    if (import.meta.env.VITE_USE_MOCKS !== 'true') {
-        throw new Error(
-            'Streaming API пока не подключён',
-        )
-    }
-
-    return `${import.meta.env.BASE_URL}audio/test-tone.wav`
 }
 
 function getErrorMessage(error: unknown): string {
@@ -40,7 +32,7 @@ function getErrorMessage(error: unknown): string {
 
 export function PlayerProvider({
     children,
-    resolveAudioSource = defaultAudioSource,
+    resolveAudioSource = resolveTrackAudioSource,
 }: PlayerProviderProps) {
     const [state, dispatch] = useReducer(
         playerReducer,
@@ -49,24 +41,37 @@ export function PlayerProvider({
 
     const audioRef = useRef<HTMLAudioElement>(null)
     const trackRef = useRef<Track | null>(null)
-
+    const audioSourceRef = useRef<AudioSource | null>(null)
+    const preparedSourceRef = useRef<AudioSource | null>(null)
+    const sourceGenerationRef = useRef(0)
+    const refreshTimerRef = useRef<
+        ReturnType<typeof setTimeout> | null
+    >(null)
     const operationRef = useRef(0)
     const playRequestedRef = useRef(false)
     const sourceReadyRef = useRef(false)
     const loadingRef = useRef(false)
     const endedRef = useRef(false)
     const failedRef = useRef(false)
+    const clearRefreshTimer = useCallback(() => {
+    if (refreshTimerRef.current !== null) {
+        clearTimeout(refreshTimerRef.current)
+        refreshTimerRef.current = null
+    }
+}, [])
 
     const stop = useCallback(() => {
         operationRef.current += 1
-
+        sourceGenerationRef.current += 1
+        clearRefreshTimer()
         playRequestedRef.current = false
         sourceReadyRef.current = false
         loadingRef.current = false
         endedRef.current = false
         failedRef.current = false
         trackRef.current = null
-
+        audioSourceRef.current = null
+        preparedSourceRef.current = null
         const audio = audioRef.current
 
         if (audio) {
@@ -76,7 +81,7 @@ export function PlayerProvider({
         }
 
         dispatch({ type: 'RESET' })
-    }, [])
+    }, [clearRefreshTimer])
 
     const playTrack = useCallback(
         async (track: Track) => {
@@ -87,8 +92,11 @@ export function PlayerProvider({
             }
 
             const operation = ++operationRef.current
-
+            sourceGenerationRef.current += 1
+            clearRefreshTimer()
             trackRef.current = track
+            audioSourceRef.current = null
+            preparedSourceRef.current = null
             playRequestedRef.current = true
             sourceReadyRef.current = false
             loadingRef.current = true
@@ -105,13 +113,14 @@ export function PlayerProvider({
             })
 
             try {
-                const url = await resolveAudioSource(track)
+                const source = await resolveAudioSource(track)
 
                 if (operation !== operationRef.current) {
                     return
                 }
 
-                audio.src = url
+                audioSourceRef.current = source
+                audio.src = source.url
                 sourceReadyRef.current = true
                 loadingRef.current = false
 

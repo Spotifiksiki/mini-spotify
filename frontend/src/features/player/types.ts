@@ -1,4 +1,5 @@
 import type { Track } from '../../api'
+import type { AudioSource } from './audioSource'
 
 export type PlayerStatus =
     | 'idle'
@@ -32,4 +33,4 @@ export interface PlayerContextValue extends PlayerControls {
 
 export type AudioSourceResolver = (
     track: Track,
-) => Promise<string>
+) => Promise<AudioSource>
