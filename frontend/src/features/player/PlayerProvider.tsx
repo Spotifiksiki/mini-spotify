@@ -306,9 +306,14 @@ export function PlayerProvider({
                 !sourceReadyRef.current ||
                 endedRef.current ||
                 failedRef.current ||
-                playRequestedRef.current
+                !audio!.paused
             ) {
                 return
+            }
+
+            if (playRequestedRef.current) {
+                operationRef.current += 1
+                playRequestedRef.current = false
             }
 
             dispatch({ type: 'PAUSED' })
@@ -362,7 +367,8 @@ export function PlayerProvider({
         function onEnded() {
             if (
                 !trackRef.current ||
-                !sourceReadyRef.current
+                !sourceReadyRef.current ||
+                !audio!.ended
             ) {
                 return
             }
@@ -377,7 +383,8 @@ export function PlayerProvider({
         function onError() {
             if (
                 !trackRef.current ||
-                !sourceReadyRef.current
+                !sourceReadyRef.current ||
+                !audio!.error
             ) {
                 return
             }
