@@ -449,6 +449,39 @@ describe('PlayerProvider', () => {
         expect(player.state.status).toBe('playing')
     })
 
+    it('does not let old playing events complete a new pending play', async () => {
+        await renderPlayer()
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        let resolveSecond!: () => void
+        vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+            () => new Promise<void>((resolve) => {
+                resolveSecond = resolve
+            }),
+        )
+
+        let secondPlayback!: Promise<void>
+        await act(async () => {
+            secondPlayback = player.playTrack(secondTrack)
+            await Promise.resolve()
+        })
+
+        const audio = container.querySelector('audio')!
+        await act(async () => {
+            audio.dispatchEvent(new Event('playing'))
+            audio.dispatchEvent(new Event('waiting'))
+        })
+        expect(player.state.status).toBe('loading')
+
+        await act(async () => {
+            resolveSecond()
+            await secondPlayback
+        })
+        expect(player.state.status).toBe('playing')
+    })
+
     it('reports a genuine audio loading error', async () => {
         await renderPlayer()
         await act(async () => {
