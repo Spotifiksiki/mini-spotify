@@ -52,6 +52,7 @@ export function PlayerProvider({
 
     const operationRef = useRef(0)
     const playRequestedRef = useRef(false)
+    const playStartedRef = useRef(false)
     const sourceReadyRef = useRef(false)
     const loadingRef = useRef(false)
     const endedRef = useRef(false)
@@ -61,6 +62,7 @@ export function PlayerProvider({
         operationRef.current += 1
 
         playRequestedRef.current = false
+        playStartedRef.current = false
         sourceReadyRef.current = false
         loadingRef.current = false
         endedRef.current = false
@@ -90,6 +92,7 @@ export function PlayerProvider({
 
             trackRef.current = track
             playRequestedRef.current = true
+            playStartedRef.current = false
             sourceReadyRef.current = false
             loadingRef.current = true
             endedRef.current = false
@@ -131,6 +134,7 @@ export function PlayerProvider({
                     return
                 }
 
+                playStartedRef.current = true
                 dispatch({ type: 'PLAYING' })
             } catch (error) {
                 if (operation !== operationRef.current) {
@@ -159,6 +163,7 @@ export function PlayerProvider({
         }
 
         playRequestedRef.current = true
+        playStartedRef.current = false
 
         if (loadingRef.current) {
             dispatch({ type: 'LOADING' })
@@ -192,6 +197,7 @@ export function PlayerProvider({
                 return
             }
 
+            playStartedRef.current = true
             dispatch({ type: 'PLAYING' })
         } catch (error) {
             if (
@@ -213,6 +219,7 @@ export function PlayerProvider({
 
     const pause = useCallback(() => {
         playRequestedRef.current = false
+        playStartedRef.current = false
 
         const audio = audioRef.current
 
@@ -292,7 +299,8 @@ export function PlayerProvider({
             if (
                 !trackRef.current ||
                 !sourceReadyRef.current ||
-                !playRequestedRef.current
+                !playRequestedRef.current ||
+                !playStartedRef.current
             ) {
                 return
             }
@@ -306,9 +314,15 @@ export function PlayerProvider({
                 !sourceReadyRef.current ||
                 endedRef.current ||
                 failedRef.current ||
-                playRequestedRef.current
+                !audio!.paused
             ) {
                 return
+            }
+
+            if (playRequestedRef.current) {
+                operationRef.current += 1
+                playRequestedRef.current = false
+                playStartedRef.current = false
             }
 
             dispatch({ type: 'PAUSED' })
@@ -353,7 +367,8 @@ export function PlayerProvider({
             if (
                 trackRef.current &&
                 sourceReadyRef.current &&
-                playRequestedRef.current
+                playRequestedRef.current &&
+                playStartedRef.current
             ) {
                 dispatch({ type: 'LOADING' })
             }
@@ -362,13 +377,15 @@ export function PlayerProvider({
         function onEnded() {
             if (
                 !trackRef.current ||
-                !sourceReadyRef.current
+                !sourceReadyRef.current ||
+                !audio!.ended
             ) {
                 return
             }
 
             operationRef.current += 1
             playRequestedRef.current = false
+            playStartedRef.current = false
             endedRef.current = true
 
             dispatch({ type: 'ENDED' })
@@ -377,13 +394,15 @@ export function PlayerProvider({
         function onError() {
             if (
                 !trackRef.current ||
-                !sourceReadyRef.current
+                !sourceReadyRef.current ||
+                !audio!.error
             ) {
                 return
             }
 
             operationRef.current += 1
             playRequestedRef.current = false
+            playStartedRef.current = false
             failedRef.current = true
 
             dispatch({
@@ -442,6 +461,7 @@ export function PlayerProvider({
 
             operationRef.current += 1
             playRequestedRef.current = false
+            playStartedRef.current = false
             sourceReadyRef.current = false
             loadingRef.current = false
             trackRef.current = null
