@@ -29,7 +29,7 @@ export function PlayerBar() {
     const isLoading = status === 'loading'
 
     function togglePlayback() {
-        if (isPlaying) {
+        if (isPlaying || isLoading) {
             pause()
         } else {
             void play()
@@ -53,8 +53,8 @@ export function PlayerBar() {
 
                 <div className="player-bar__controls">
                     <PlayPauseButton
-                        isPlaying={isPlaying}
-                        disabled={!currentTrack || isLoading}
+                        isPlaying={isPlaying || isLoading}
+                        disabled={!currentTrack}
                         onClick={togglePlayback}
                     />
                 </div>

@@ -47,3 +47,11 @@ npm run dev                 # http://localhost:5173
 
 `/login`, `/register`, `/catalog` (требует входа), остальные адреса — страница 404.
 Для проверки без бэкенда на странице входа есть кнопка «Войти как demo».
+
+## Тестовый звук
+
+`public/audio/test-tone.wav` - самостоятельно сгенерированный сигнал 440 Гц длительностью 10 секунд (PCM 16-bit, mono, 8000 Гц). Его можно воспроизвести так:
+
+```bash
+python3 -c 'import math, struct, wave; p="public/audio/test-tone.wav"; w=wave.open(p,"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"".join(struct.pack("<h", round(6000*math.sin(2*math.pi*440*i/8000))) for i in range(80000))); w.close()'
+```

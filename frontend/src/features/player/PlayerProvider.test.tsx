@@ -204,6 +204,11 @@ describe('PlayerProvider', () => {
 
         const audio = container.querySelector('audio')!
 
+        Object.defineProperty(audio, 'ended', {
+            configurable: true,
+            value: true,
+        })
+
         await act(async () => {
             audio.dispatchEvent(new Event('ended'))
         })
@@ -310,5 +315,234 @@ describe('PlayerProvider', () => {
 
         expect(player.state.currentTrack).toBeNull()
         expect(player.state.status).toBe('idle')
+    })
+
+    it('keeps a paused source request paused when it resolves', async () => {
+        let resolveSource!: (url: string) => void
+        const source = new Promise<string>((resolve) => {
+            resolveSource = resolve
+        })
+        await renderPlayer(() => source)
+
+        let playback!: Promise<void>
+        await act(async () => {
+            playback = player.playTrack(track)
+        })
+        await act(async () => {
+            player.pause()
+            resolveSource('/audio/test.wav')
+            await playback
+        })
+
+        expect(player.state.status).toBe('paused')
+        expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    })
+
+    it('ignores a pending play rejection after pause', async () => {
+        let rejectPlay!: (reason: Error) => void
+        vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+            () => new Promise<void>((_, reject) => {
+                rejectPlay = reject
+            }),
+        )
+        await renderPlayer()
+
+        let playback!: Promise<void>
+        await act(async () => {
+            playback = player.playTrack(track)
+            await Promise.resolve()
+        })
+        await act(async () => {
+            player.pause()
+            rejectPlay(new DOMException('Interrupted', 'AbortError'))
+            await playback
+        })
+
+        expect(player.state.status).toBe('paused')
+        expect(player.state.error).toBeNull()
+    })
+
+    it('reports a real source failure after a pause during loading', async () => {
+        let rejectSource!: (reason: Error) => void
+        await renderPlayer(() => new Promise((_, reject) => {
+            rejectSource = reject
+        }))
+
+        let playback!: Promise<void>
+        await act(async () => {
+            playback = player.playTrack(track)
+        })
+        await act(async () => {
+            player.pause()
+            rejectSource(new Error('Source unavailable'))
+            await playback
+        })
+
+        expect(player.state.status).toBe('error')
+        expect(player.state.error).toBe('Source unavailable')
+    })
+
+    it('ignores a source request after stop', async () => {
+        let resolveSource!: (url: string) => void
+        await renderPlayer(() => new Promise((resolve) => {
+            resolveSource = resolve
+        }))
+
+        let playback!: Promise<void>
+        await act(async () => {
+            playback = player.playTrack(track)
+        })
+        await act(async () => {
+            player.stop()
+            resolveSource('/audio/test.wav')
+            await playback
+        })
+
+        expect(player.state.status).toBe('idle')
+        expect(container.querySelector('audio')!.hasAttribute('src')).toBe(false)
+    })
+
+    it('ignores an old pending play after switching tracks', async () => {
+        let rejectFirst!: (reason: Error) => void
+        vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+            () => new Promise<void>((_, reject) => {
+                rejectFirst = reject
+            }),
+        )
+        await renderPlayer()
+
+        let firstPlayback!: Promise<void>
+        await act(async () => {
+            firstPlayback = player.playTrack(track)
+            await Promise.resolve()
+        })
+        await act(async () => {
+            await player.playTrack(secondTrack)
+            rejectFirst(new DOMException('Interrupted', 'AbortError'))
+            await firstPlayback
+        })
+
+        expect(player.state.currentTrack).toEqual(secondTrack)
+        expect(player.state.status).toBe('playing')
+    })
+
+    it('handles a pause initiated by the audio element', async () => {
+        await renderPlayer()
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            container.querySelector('audio')!.dispatchEvent(new Event('pause'))
+        })
+
+        expect(player.state.status).toBe('paused')
+    })
+
+    it('ignores stale ended and error events after a track switch', async () => {
+        await renderPlayer()
+        await act(async () => {
+            await player.playTrack(track)
+            await player.playTrack(secondTrack)
+        })
+
+        const audio = container.querySelector('audio')!
+        Object.defineProperty(audio, 'paused', {
+            configurable: true,
+            value: false,
+        })
+        await act(async () => {
+            audio.dispatchEvent(new Event('pause'))
+            audio.dispatchEvent(new Event('ended'))
+            audio.dispatchEvent(new Event('error'))
+        })
+
+        expect(player.state.currentTrack).toEqual(secondTrack)
+        expect(player.state.status).toBe('playing')
+    })
+
+    it('does not let old playing events complete a new pending play', async () => {
+        await renderPlayer()
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        let resolveSecond!: () => void
+        vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+            () => new Promise<void>((resolve) => {
+                resolveSecond = resolve
+            }),
+        )
+
+        let secondPlayback!: Promise<void>
+        await act(async () => {
+            secondPlayback = player.playTrack(secondTrack)
+            await Promise.resolve()
+        })
+
+        const audio = container.querySelector('audio')!
+        await act(async () => {
+            audio.dispatchEvent(new Event('playing'))
+            audio.dispatchEvent(new Event('waiting'))
+        })
+        expect(player.state.status).toBe('loading')
+
+        await act(async () => {
+            resolveSecond()
+            await secondPlayback
+        })
+        expect(player.state.status).toBe('playing')
+    })
+
+    it('reports a genuine audio loading error', async () => {
+        await renderPlayer()
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        const audio = container.querySelector('audio')!
+        Object.defineProperty(audio, 'error', {
+            configurable: true,
+            value: { code: 4 },
+        })
+        await act(async () => {
+            audio.dispatchEvent(new Event('error'))
+        })
+
+        expect(player.state.status).toBe('error')
+        expect(player.state.error).toBe('Не удалось загрузить аудиозапись')
+    })
+
+    it('does not resume loading after logout', async () => {
+        session.setSession({ access_token: 'test-token', expires_in: 28800 })
+        let resolveSource!: (url: string) => void
+        await renderPlayer(() => new Promise((resolve) => {
+            resolveSource = resolve
+        }))
+
+        let playback!: Promise<void>
+        await act(async () => {
+            playback = player.playTrack(track)
+        })
+        await act(async () => {
+            session.clear()
+            resolveSource('/audio/test.wav')
+            await playback
+        })
+
+        expect(player.state.status).toBe('idle')
+        expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    })
+
+    it('preserves volume after stop', async () => {
+        await renderPlayer()
+        await act(async () => {
+            player.setVolume(0.35)
+            await player.playTrack(track)
+            player.stop()
+        })
+
+        expect(player.state.volume).toBe(0.35)
+        expect(container.querySelector('audio')!.volume).toBe(0.35)
     })
 })
