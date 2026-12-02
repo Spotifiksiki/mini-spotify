@@ -1,0 +1,302 @@
+// @vitest-environment jsdom
+
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import type { Root } from 'react-dom/client'
+
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest'
+
+import { session } from '../../api'
+import type { Track } from '../../api'
+
+import { PlayerProvider } from './PlayerProvider'
+import { usePlayer } from './usePlayer'
+
+import type {
+    AudioSourceResolver,
+    PlayerContextValue,
+} from './types'
+
+const track = {
+    id: 'track-1',
+    title: 'Test track',
+    artist: 'Test artist',
+    genre: 'Rock',
+    duration_ms: 120000,
+} as Track
+
+const secondTrack = {
+    ...track,
+    id: 'track-2',
+    title: 'Second track',
+}
+
+describe('PlayerProvider', () => {
+    let container: HTMLDivElement
+    let root: Root
+    let player: PlayerContextValue
+
+    function Consumer() {
+        player = usePlayer()
+        return null
+    }
+
+    async function renderPlayer(
+        resolveAudioSource: AudioSourceResolver =
+            async () => '/audio/test.wav',
+    ) {
+        await act(async () => {
+            root.render(
+                <PlayerProvider
+                    resolveAudioSource={resolveAudioSource}
+                >
+                    <Consumer />
+                </PlayerProvider>,
+            )
+        })
+    }
+
+    beforeEach(() => {
+        vi.stubGlobal(
+            'IS_REACT_ACT_ENVIRONMENT',
+            true,
+        )
+
+        vi.spyOn(
+            HTMLMediaElement.prototype,
+            'play',
+        ).mockResolvedValue(undefined)
+
+        vi.spyOn(
+            HTMLMediaElement.prototype,
+            'pause',
+        ).mockImplementation(() => undefined)
+
+        vi.spyOn(
+            HTMLMediaElement.prototype,
+            'load',
+        ).mockImplementation(() => undefined)
+
+        session.clear()
+
+        container = document.createElement('div')
+        document.body.appendChild(container)
+
+        root = createRoot(container)
+    })
+
+    afterEach(async () => {
+        await act(async () => {
+            root.unmount()
+        })
+
+        container.remove()
+
+        session.clear()
+        vi.restoreAllMocks()
+        vi.unstubAllGlobals()
+    })
+
+    it('creates only one audio element', async () => {
+        await renderPlayer()
+
+        expect(
+            container.querySelectorAll('audio'),
+        ).toHaveLength(1)
+
+        expect(player.state.status).toBe('idle')
+    })
+
+    it('loads and plays a selected track', async () => {
+        const resolveSource = vi.fn(
+            async () => '/audio/test.wav',
+        )
+
+        await renderPlayer(resolveSource)
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        expect(resolveSource).toHaveBeenCalledWith(track)
+        expect(player.state.currentTrack).toEqual(track)
+        expect(player.state.status).toBe('playing')
+
+        expect(
+            HTMLMediaElement.prototype.play,
+        ).toHaveBeenCalledTimes(1)
+    })
+
+    it('pauses and resumes playback', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            player.pause()
+        })
+
+        expect(player.state.status).toBe('paused')
+
+        await act(async () => {
+            await player.play()
+        })
+
+        expect(player.state.status).toBe('playing')
+    })
+
+    it('updates volume', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            player.setVolume(0.5)
+        })
+
+        const audio = container.querySelector('audio')!
+
+        expect(audio.volume).toBe(0.5)
+        expect(player.state.volume).toBe(0.5)
+    })
+
+    it('seeks to a new playback position', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        const audio = container.querySelector('audio')!
+
+        Object.defineProperty(audio, 'duration', {
+            configurable: true,
+            value: 120,
+        })
+
+        await act(async () => {
+            player.seek(40)
+        })
+
+        expect(audio.currentTime).toBe(40)
+        expect(player.state.currentTime).toBe(40)
+    })
+
+    it('handles playback completion', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        const audio = container.querySelector('audio')!
+
+        await act(async () => {
+            audio.dispatchEvent(new Event('ended'))
+        })
+
+        expect(player.state.status).toBe('ended')
+    })
+
+    it('handles audio source errors', async () => {
+        await renderPlayer(async () => {
+            throw new Error('Source unavailable')
+        })
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        expect(player.state.status).toBe('error')
+        expect(player.state.error).toBe(
+            'Source unavailable',
+        )
+    })
+
+    it('handles rejected play requests', async () => {
+        vi.mocked(
+            HTMLMediaElement.prototype.play,
+        ).mockRejectedValueOnce(
+            new Error('Playback failed'),
+        )
+
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        expect(player.state.status).toBe('error')
+        expect(player.state.error).toBe(
+            'Playback failed',
+        )
+    })
+
+    it('ignores an outdated audio source request', async () => {
+        let resolveFirst!: (url: string) => void
+
+        const firstSource = new Promise<string>(
+            (resolve) => {
+                resolveFirst = resolve
+            },
+        )
+
+        await renderPlayer((selectedTrack) => {
+            return selectedTrack.id === track.id
+                ? firstSource
+                : Promise.resolve('/audio/second.wav')
+        })
+
+        let firstPlayback!: Promise<void>
+
+        await act(async () => {
+            firstPlayback = player.playTrack(track)
+        })
+
+        await act(async () => {
+            await player.playTrack(secondTrack)
+        })
+
+        await act(async () => {
+            resolveFirst('/audio/first.wav')
+            await firstPlayback
+        })
+
+        const audio = container.querySelector('audio')!
+
+        expect(player.state.currentTrack).toEqual(
+            secondTrack,
+        )
+
+        expect(audio.getAttribute('src')).toBe(
+            '/audio/second.wav',
+        )
+    })
+
+    it('stops playback when the session is cleared', async () => {
+        session.setSession({
+            access_token: 'test-token',
+            expires_in: 28800,
+        })
+
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(track)
+        })
+
+        await act(async () => {
+            session.clear()
+        })
+
+        expect(player.state.currentTrack).toBeNull()
+        expect(player.state.status).toBe('idle')
+    })
+})
