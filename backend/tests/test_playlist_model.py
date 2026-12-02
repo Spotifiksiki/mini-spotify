@@ -1,8 +1,13 @@
 
+import pytest
 from sqlalchemy import CheckConstraint, String, Text
 from sqlalchemy.dialects import postgresql
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.schema import CreateTable
+from sqlalchemy import text
 
+from app.core.config import settings
+from app.db.session import engine
 from app.models.user import User
 from app.models.playlist import Playlist
 
@@ -70,7 +75,7 @@ def test_playlist_check_constraints():
     assert "ck_playlists_name_not_blank" in constraints
     assert "ck_playlists_visibility" in constraints
 
-    assert "length(btrim(name)) > 0" in constraints[
+    assert "name ~ ('[^[:space:]'" in constraints[
         "ck_playlists_name_not_blank"
     ]
 
@@ -101,3 +106,45 @@ def test_playlist_postgresql_sql():
     assert "CREATE TABLE playlists" in sql
     assert "REFERENCES users (id) ON DELETE CASCADE" in sql
     assert "CHECK" in sql
+
+
+@pytest.mark.parametrize(
+    "name,valid",
+    [
+        ("", False),
+        (" \t\n ", False),
+        ("\u00a0", False),
+        ("\u2003", False),
+        ("\u202f", False),
+        ("Музыка", True),
+        ("A" * 100, True),
+        ("A" * 101, False),
+    ],
+)
+def test_playlist_name_check_in_postgresql(name, valid):
+    if settings.postgres_db != "mini_spotify_test":
+        pytest.skip("Требуется POSTGRES_DB=mini_spotify_test")
+
+    check = next(
+        constraint for constraint in Playlist.__table__.constraints
+        if constraint.name == "ck_playlists_name_not_blank"
+    )
+    with engine.begin() as connection:
+        connection.execute(text(
+            "CREATE TEMP TABLE playlist_name_probe "
+            f"(name varchar(100) NOT NULL CHECK ({check.sqltext})) "
+            "ON COMMIT DROP"
+        ))
+        savepoint = connection.begin_nested()
+        if valid:
+            connection.execute(
+                text("INSERT INTO playlist_name_probe (name) VALUES (:name)"),
+                {"name": name},
+            )
+        else:
+            with pytest.raises(DBAPIError):
+                connection.execute(
+                    text("INSERT INTO playlist_name_probe (name) VALUES (:name)"),
+                    {"name": name},
+                )
+        savepoint.rollback()

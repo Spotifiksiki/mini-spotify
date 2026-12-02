@@ -23,7 +23,8 @@ class Playlist(Base):
     # Ограничения целостности таблицы.
     __table_args__ = (
         CheckConstraint(
-            "length(btrim(name)) > 0",
+            "name ~ ('[^[:space:]' || chr(28) || '-' || chr(31) "
+            "|| chr(133) || chr(160) || chr(8199) || chr(8239) || ']')",
             name="ck_playlists_name_not_blank",
         ),
         CheckConstraint(
