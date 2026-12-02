@@ -80,6 +80,9 @@ def test_playlist_patch_json_schema_matches_validation():
     assert schema["minProperties"] == 1
     assert schema["properties"]["name"]["type"] == "string"
     assert schema["properties"]["visibility"]["type"] == "string"
+    assert schema["properties"]["name"]["minLength"] == 1
+    assert "maxLength" not in schema["properties"]["name"]
+    assert "pattern" not in schema["properties"]["name"]
     assert "default" not in schema["properties"]["name"]
     assert "default" not in schema["properties"]["visibility"]
 
@@ -197,28 +200,19 @@ def test_playlist_owner_invalid(data):
 
 
 @pytest.mark.parametrize(
-    "name",
-    [
-        "   ",       # Название только из пробелов.
-        "A" * 101,   # Название длиннее 100 символов.
-    ],
-)
-@pytest.mark.parametrize(
     "schema_class,extra_fields",
     [
         (PlaylistWrite, {"visibility": "private"}),
         (PlaylistPatch, {}),
     ],
 )
-def test_playlist_name_database_constraints(
-    name,
+def test_playlist_name_must_not_be_empty(
     schema_class,
     extra_fields,
 ):
-    # Проверяем, что Pydantic отклоняет названия,
-    # которые нельзя сохранить в PostgreSQL.
+    # Действующий OpenAPI требует минимум один символ.
     data = {
-        "name": name,
+        "name": "",
         **extra_fields,
     }
 
@@ -230,9 +224,13 @@ def test_playlist_name_database_constraints(
 @pytest.mark.parametrize(
     "name",
     [
-        "A",                  # Минимум: один символ.
-        "A" * 100,            # Максимум: ровно 100 символов.
-        "  Моя музыка  ",     # Пробелы по краям допустимы.
+        "A",
+        "A" * 100,
+        "A" * 101,
+        "  Моя музыка  ",
+        "   ",
+        "\t",
+        "\n  \t",
     ],
 )
 @pytest.mark.parametrize(
@@ -259,30 +257,3 @@ def test_playlist_name_valid_boundaries(
     assert playlist.name == name
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "\t",       # Только символ табуляции.
-        "\n  \t",  # Только пробельные символы.
-    ],
-)
-@pytest.mark.parametrize(
-    "schema_class,extra_fields",
-    [
-        (PlaylistWrite, {"visibility": "private"}),
-        (PlaylistPatch, {}),
-    ],
-)
-def test_playlist_name_whitespace_only(
-    name,
-    schema_class,
-    extra_fields,
-):
-    # Название должно содержать непробельный символ.
-    data = {
-        "name": name,
-        **extra_fields,
-    }
-
-    with pytest.raises(ValidationError):
-        schema_class.model_validate(data)

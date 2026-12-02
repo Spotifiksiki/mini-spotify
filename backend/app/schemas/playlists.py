@@ -15,23 +15,11 @@ class PlaylistWrite(BaseModel):
     # Запрещаем поля, не предусмотренные контрактом.
     model_config = ConfigDict(extra="forbid")
 
-    # Название: от 1 до 100 символов.
-    name: str = Field(min_length=1, max_length=100, pattern=r"\S")
+    # Название по действующему OpenAPI: непустая строка.
+    name: str = Field(min_length=1)
 
     # Видимость плейлиста.
     visibility: Literal["private", "public"]
-
-    @field_validator("name")
-    @classmethod
-    def validate_name(cls, value: str) -> str:
-        # Название не должно состоять только из пробелов.
-        if not value.strip():
-            raise ValueError(
-                "Название не может состоять только из пробелов"
-            )
-
-        return value
-
 
 class PlaylistPatch(BaseModel):
     # Запрещаем поля, не предусмотренные контрактом OpenAPI.
@@ -41,24 +29,10 @@ class PlaylistPatch(BaseModel):
     name: str = Field(
         default_factory=lambda: None,
         min_length=1,
-        max_length=100,
-        pattern=r"\S",
     )
 
     # Или только видимость плейлиста.
     visibility: Literal["private", "public"] = Field(default_factory=lambda: None)
-
-
-    @field_validator("name")
-    @classmethod
-    def validate_name(cls, value: str) -> str:
-        # Запрещаем названия только из пробельных символов.
-        if not value.strip():
-            raise ValueError(
-                "Название не может состоять только из пробелов"
-            )
-
-        return value
 
 
     @model_validator(mode="before")
