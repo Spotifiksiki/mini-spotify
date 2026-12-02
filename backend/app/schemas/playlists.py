@@ -8,6 +8,7 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+from pydantic.json_schema import SkipJsonSchema
 
 
 
@@ -26,13 +27,15 @@ class PlaylistPatch(BaseModel):
     model_config = ConfigDict(extra="forbid", json_schema_extra={"minProperties": 1})
 
     # При редактировании можно передать только название.
-    name: str = Field(
+    name: str | SkipJsonSchema[None] = Field(
         default_factory=lambda: None,
         min_length=1,
     )
 
     # Или только видимость плейлиста.
-    visibility: Literal["private", "public"] = Field(default_factory=lambda: None)
+    visibility: Literal["private", "public"] | SkipJsonSchema[None] = Field(
+        default_factory=lambda: None
+    )
 
 
     @model_validator(mode="before")
