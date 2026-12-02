@@ -1,30 +1,9 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-
-import mutedIcon from '../assets/volume-down.png'
-import lowIcon from '../assets/low-volume.png'
-import mediumIcon from '../assets/medium-volume.png'
-import highIcon from '../assets/high-volume.png'
 
 interface VolumeControlProps {
     volume: number
     onChange: (volume: number) => void
-}
-
-function getVolumeIcon(volume: number): string {
-    if (volume === 0) {
-        return mutedIcon
-    }
-
-    if (volume <= 0.33) {
-        return lowIcon
-    }
-
-    if (volume <= 0.66) {
-        return mediumIcon
-    }
-
-    return highIcon
 }
 
 export function VolumeControl({
@@ -34,6 +13,7 @@ export function VolumeControl({
     const previousVolume = useRef(
         volume > 0 ? volume : 1,
     )
+    const [touchOpen, setTouchOpen] = useState(false)
 
     const percent = Math.round(volume * 100)
 
@@ -60,8 +40,13 @@ export function VolumeControl({
 
     return (
         <div
-            className="player-volume"
+            className={`player-volume${touchOpen ? ' player-volume--open' : ''}`}
             style={style}
+            onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setTouchOpen(false)
+                }
+            }}
         >
             <button
                 type="button"
@@ -72,12 +57,17 @@ export function VolumeControl({
                         : 'Выключить звук'
                 }
                 onClick={toggleMute}
+                onPointerDown={(event) => {
+                    if (event.pointerType === 'touch') setTouchOpen(true)
+                }}
             >
-                <img
-                    src={getVolumeIcon(volume)}
-                    alt=""
-                    draggable={false}
-                />
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 9v6h4l5 4V5L7 9z" />
+                    {volume === 0 ? <path d="m17 9 5 6m0-6-5 6" /> : <>
+                        {volume > 0.33 && <path d="M16 8a6 6 0 0 1 0 8" />}
+                        {volume > 0.66 && <path d="M19 5a10 10 0 0 1 0 14" />}
+                    </>}
+                </svg>
             </button>
 
             <div className="player-volume__popup">
