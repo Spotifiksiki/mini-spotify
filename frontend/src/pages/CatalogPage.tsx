@@ -13,7 +13,7 @@ export default function CatalogPage() {
     const [search, setSearch] = useState('')
     const load = useCallback(() => api.listTracks({ q: search || undefined, page: 1, page_size: 20 }), [search])
     const query = useApiQuery(load)
-    const { state, playTrack, play, pause } = usePlayer()
+    const { state, playTrack, play, pause, addToQueue } = usePlayer()
 
     function submitSearch(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -54,27 +54,50 @@ export default function CatalogPage() {
                             <span className="muted">
                                 {track.genre} - {formatDuration(track.duration_ms)}
                             </span>
-                            <button
-                                type="button"
-                                className="button"
-                                onClick={() => {
-                                    if (state.currentTrack?.id !== track.id) {
-                                        void playTrack(track)
-                                        return
-                                    }
+                            <div className="track__actions">
+                                <button
+                                    type="button"
+                                    className="button"
+                                    onClick={() => {
+                                        if (state.currentTrack?.id !== track.id) {
+                                            void playTrack(
+                                                track,
+                                                query.data.items,
+                                            )
 
-                                    if (state.status === 'playing' || state.status === 'loading') {
-                                        pause()
-                                    } else {
-                                        void play()
+                                            return
+                                        }
+                                        if (
+                                            state.status === 'playing' ||
+                                            state.status === 'loading'
+                                        ) {
+                                            pause()
+                                        } else {
+                                            void play()
+                                        }
+                                    }}
+                                >
+                                    {state.currentTrack?.id === track.id &&
+                                    (
+                                        state.status === 'playing' ||
+                                        state.status === 'loading'
+                                    )
+                                        ? 'Пауза'
+                                        : 'Воспроизвести'
                                     }
-                                }}
-                            >
-                                {state.currentTrack?.id === track.id && (state.status === 'playing' || state.status === 'loading')
-                                    ? 'Пауза'
-                                    : 'Воспроизвести'
-                                }
-                            </button>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="button"
+                                    aria-label={`Добавить ${track.title} в очередь`}
+                                    onClick={() => {
+                                        addToQueue(track)
+                                    }}
+                                >
+                                    В очередь
+                                </button>
+                            </div>
                         </li>
                     ))}
                 </ul>
