@@ -156,7 +156,7 @@ export function PlayerProvider({
                 })
             }
         },
-        [resolveAudioSource],
+        [resolveAudioSource, clearRefreshTimer],
     )
 
     const play = useCallback(async () => {
