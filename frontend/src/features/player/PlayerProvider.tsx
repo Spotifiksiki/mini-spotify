@@ -18,7 +18,7 @@ import {
 import { resolveTrackAudioSource } from './audioSource'
 import type { AudioSource } from './audioSource'
 import type { AudioSourceResolver } from './types'
-import { addToQueue as appendQueueTrack, canPlayNext, canPlayPrevious, createEmptyQueue, createQueue, getCurrentEntry, moveNext, movePrevious, removeFromQueue as removeQueueEntry } from './queue'
+import { addToQueue as appendQueueTrack, canPlayNext, canPlayPrevious, createEmptyQueue, createQueue, getCurrentEntry, moveNext, movePrevious, removeFromQueue as removeQueueEntry, clearPreviousTracks as removePreviousEntries, clearUpcomingTracks as removeUpcomingEntries } from './queue'
 
 import type { PlaybackQueue } from './queue'
 
@@ -177,8 +177,24 @@ export function PlayerProvider({
     )
 
     const playTrack = useCallback(
-        async (track: Track) => {
-            updateQueue(createQueue([track]))
+        async (
+            track: Track,
+            tracks: Track[] = [track],
+        ) => {
+            const containsTrack = tracks.some(
+                (item) => item.id === track.id,
+            )
+
+            const queueTracks = containsTrack
+                ? tracks
+                : [track]
+
+            updateQueue(
+                createQueue(
+                    queueTracks,
+                    track.id,
+                ),
+            )
 
             await startTrack(track)
         },
@@ -291,6 +307,22 @@ export function PlayerProvider({
     const clearQueue = useCallback(() => {
         stop()
     }, [stop])
+
+    const clearPreviousTracks = useCallback(() => {
+        const queue = removePreviousEntries(
+            queueRef.current,
+        )
+
+        updateQueue(queue)
+    }, [updateQueue])
+
+    const clearUpcomingTracks = useCallback(() => {
+        const queue = removeUpcomingEntries(
+            queueRef.current,
+        )
+
+        updateQueue(queue)
+    }, [updateQueue])
 
     const playNextRef = useRef(playNext)
 
@@ -625,6 +657,8 @@ export function PlayerProvider({
             addToQueue,
             removeFromQueue,
             clearQueue,
+            clearPreviousTracks,
+            clearUpcomingTracks,
             playNext,
             playPrevious,
         }),
@@ -639,6 +673,8 @@ export function PlayerProvider({
             addToQueue,
             removeFromQueue,
             clearQueue,
+            clearPreviousTracks,
+            clearUpcomingTracks,
             playNext,
             playPrevious,
         ],

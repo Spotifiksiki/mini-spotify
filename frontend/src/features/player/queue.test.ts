@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Track } from '../../api'
 
-import { addToQueue, canPlayNext, canPlayPrevious, createEmptyQueue, createQueue, getCurrentEntry, moveNext, movePrevious, removeFromQueue } from './queue'
+import { addToQueue, canPlayNext, canPlayPrevious, createEmptyQueue, createQueue, getCurrentEntry, moveNext, movePrevious, removeFromQueue, clearPreviousTracks, clearUpcomingTracks } from './queue'
 
 function createTrack(id: string): Track {
     return {
@@ -190,5 +190,101 @@ describe('playback queue', () => {
         expect(
             removeFromQueue(queue, 'unknown'),
         ).toBe(queue)
+    })
+
+    it('creates a queue with the selected track', () => {
+        const queue = createQueue(
+            [firstTrack, secondTrack, thirdTrack],
+            secondTrack.id,
+        )
+
+        expect(queue.currentIndex).toBe(1)
+
+        expect(
+            getCurrentEntry(queue)?.track,
+        ).toEqual(secondTrack)
+
+        expect(queue.entries).toHaveLength(3)
+    })
+
+    it('selects the first track for an unknown id', () => {
+        const queue = createQueue(
+            [firstTrack, secondTrack],
+            'unknown-track',
+        )
+
+        expect(queue.currentIndex).toBe(0)
+    })
+
+    it('clears previous tracks and keeps the current track', () => {
+        const queue = createQueue(
+            [firstTrack, secondTrack, thirdTrack],
+            secondTrack.id,
+        )
+
+        const result = clearPreviousTracks(queue)
+
+        expect(result.entries).toEqual(
+            queue.entries.slice(1),
+        )
+
+        expect(result.currentIndex).toBe(0)
+
+        expect(
+            getCurrentEntry(result)?.track,
+        ).toEqual(secondTrack)
+    })
+
+    it('keeps the queue unchanged without previous tracks', () => {
+        const queue = createQueue([
+            firstTrack,
+            secondTrack,
+        ])
+
+        expect(
+            clearPreviousTracks(queue),
+        ).toBe(queue)
+    })
+
+    it('clears upcoming tracks and keeps the current track', () => {
+        const queue = createQueue(
+            [firstTrack, secondTrack, thirdTrack],
+            secondTrack.id,
+        )
+
+        const result = clearUpcomingTracks(queue)
+
+        expect(result.entries).toEqual(
+            queue.entries.slice(0, 2),
+        )
+
+        expect(result.currentIndex).toBe(1)
+
+        expect(
+            getCurrentEntry(result)?.track,
+        ).toEqual(secondTrack)
+    })
+
+    it('clears upcoming tracks without an active track', () => {
+        const queue = addToQueue(
+            createEmptyQueue(),
+            firstTrack,
+        )
+
+        expect(
+            clearUpcomingTracks(queue),
+        ).toEqual(createEmptyQueue())
+    })
+
+    it('handles clearing an empty queue', () => {
+        const queue = createEmptyQueue()
+
+        expect(
+            clearPreviousTracks(queue),
+        ).toEqual(queue)
+
+        expect(
+            clearUpcomingTracks(queue),
+        ).toEqual(queue)
     })
 })

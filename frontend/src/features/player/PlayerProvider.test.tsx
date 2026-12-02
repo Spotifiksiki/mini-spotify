@@ -689,4 +689,158 @@ describe('PlayerProvider', () => {
         expect(player.state.currentTrack).toEqual(track)
         expect(player.state.queue.entries).toHaveLength(2)
     })
+
+    it('starts the selected track from a catalog queue', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(
+                secondTrack,
+                [track, secondTrack, thirdTrack],
+            )
+        })
+
+        expect(
+            player.state.queue.entries.map(
+                (entry) => entry.track,
+            ),
+        ).toEqual([
+            track,
+            secondTrack,
+            thirdTrack,
+        ])
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(1)
+
+        expect(
+            player.state.currentTrack,
+        ).toEqual(secondTrack)
+    })
+
+    it('clears previous tracks without interrupting playback', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(
+                secondTrack,
+                [track, secondTrack, thirdTrack],
+            )
+        })
+
+        const audio = container.querySelector('audio')!
+
+        const source = audio.getAttribute('src')
+
+        Object.defineProperty(audio, 'duration', {
+            configurable: true,
+            value: 120,
+        })
+
+        await act(async () => {
+            player.seek(25)
+        })
+
+        expect(audio.currentTime).toBe(25)
+        expect(player.state.currentTime).toBe(25)
+
+        await act(async () => {
+            player.clearPreviousTracks()
+        })
+
+        expect(
+            player.state.queue.entries.map(
+                (entry) => entry.track,
+            ),
+        ).toEqual([
+            secondTrack,
+            thirdTrack,
+        ])
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(0)
+
+        expect(
+            player.state.currentTrack,
+        ).toEqual(secondTrack)
+
+        expect(player.state.status).toBe('playing')
+
+        expect(
+            audio.getAttribute('src'),
+        ).toBe(source)
+
+        expect(audio.currentTime).toBe(25)
+
+        expect(
+            HTMLMediaElement.prototype.play,
+        ).toHaveBeenCalledTimes(1)
+    })
+
+    it('clears upcoming tracks without interrupting playback', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(
+                secondTrack,
+                [track, secondTrack, thirdTrack],
+            )
+        })
+
+        await act(async () => {
+            player.clearUpcomingTracks()
+        })
+
+        expect(
+            player.state.queue.entries.map(
+                (entry) => entry.track,
+            ),
+        ).toEqual([
+            track,
+            secondTrack,
+        ])
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(1)
+
+        expect(
+            player.state.currentTrack,
+        ).toEqual(secondTrack)
+
+        expect(player.state.status).toBe('playing')
+
+        expect(
+            HTMLMediaElement.prototype.play,
+        ).toHaveBeenCalledTimes(1)
+    })
+
+    it('plays the next catalog track after the current track ends', async () => {
+        await renderPlayer()
+
+        await act(async () => {
+            await player.playTrack(
+                secondTrack,
+                [track, secondTrack, thirdTrack],
+            )
+        })
+
+        const audio = container.querySelector('audio')!
+
+        await act(async () => {
+            audio.dispatchEvent(
+                new Event('ended'),
+            )
+        })
+
+        expect(
+            player.state.currentTrack,
+        ).toEqual(thirdTrack)
+
+        expect(
+            player.state.queue.currentIndex,
+        ).toBe(2)
+    })
 })
