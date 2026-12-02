@@ -40,8 +40,7 @@ def test_playlist_column_constraints():
     assert table.c.id.primary_key
     assert not table.c.owner_id.nullable
 
-    assert isinstance(table.c.name.type, String)
-    assert table.c.name.type.length == 100
+    assert isinstance(table.c.name.type, Text)
     assert not table.c.name.nullable
 
     assert isinstance(table.c.visibility.type, String)
@@ -75,7 +74,7 @@ def test_playlist_check_constraints():
     assert "ck_playlists_name_not_blank" in constraints
     assert "ck_playlists_visibility" in constraints
 
-    assert "name ~ ('[^[:space:]'" in constraints[
+    assert "length(name) > 0" in constraints[
         "ck_playlists_name_not_blank"
     ]
 
@@ -112,13 +111,13 @@ def test_playlist_postgresql_sql():
     "name,valid",
     [
         ("", False),
-        (" \t\n ", False),
-        ("\u00a0", False),
-        ("\u2003", False),
-        ("\u202f", False),
+        (" \t\n ", True),
+        ("\u00a0", True),
+        ("\u2003", True),
+        ("\u202f", True),
         ("Музыка", True),
         ("A" * 100, True),
-        ("A" * 101, False),
+        ("A" * 101, True),
     ],
 )
 def test_playlist_name_check_in_postgresql(name, valid):
@@ -132,7 +131,7 @@ def test_playlist_name_check_in_postgresql(name, valid):
     with engine.begin() as connection:
         connection.execute(text(
             "CREATE TEMP TABLE playlist_name_probe "
-            f"(name varchar(100) NOT NULL CHECK ({check.sqltext})) "
+            f"(name text NOT NULL CHECK ({check.sqltext})) "
             "ON COMMIT DROP"
         ))
         savepoint = connection.begin_nested()

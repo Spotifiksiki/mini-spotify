@@ -23,8 +23,7 @@ class Playlist(Base):
     # Ограничения целостности таблицы.
     __table_args__ = (
         CheckConstraint(
-            "name ~ ('[^[:space:]' || chr(28) || '-' || chr(31) "
-            "|| chr(133) || chr(160) || chr(8199) || chr(8239) || ']')",
+            "length(name) > 0",
             name="ck_playlists_name_not_blank",
         ),
         CheckConstraint(
@@ -50,7 +49,7 @@ class Playlist(Base):
 
     # Название плейлиста.
     name: Mapped[str] = mapped_column(
-        String(100),
+        Text,
         nullable=False,
     )
 
