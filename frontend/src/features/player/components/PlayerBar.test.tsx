@@ -17,6 +17,8 @@ import { PlayPauseButton } from './PlayPauseButton'
 import { ProgressBar } from './ProgressBar'
 import { VolumeControl } from './VolumeControl'
 import { TrackInfo } from './TrackInfo'
+import { SkipButton } from './SkipButton'
+import { QueueButton } from './QueueButton'
 
 let container: HTMLDivElement
 let root: Root
@@ -245,5 +247,120 @@ describe('TrackInfo', () => {
                 '.player-track__placeholder',
             ),
         ).not.toBeNull()
+    })
+})
+
+describe('SkipButton', () => {
+    it('calls the previous track handler', () => {
+        const onClick = vi.fn()
+
+        render(
+            <SkipButton
+                direction="previous"
+                disabled={false}
+                onClick={onClick}
+            />,
+        )
+
+        click(
+            getElement<HTMLButtonElement>(
+                '[aria-label="Предыдущий трек"]',
+            ),
+        )
+
+        expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('calls the next track handler', () => {
+        const onClick = vi.fn()
+
+        render(
+            <SkipButton
+                direction="next"
+                disabled={false}
+                onClick={onClick}
+            />,
+        )
+
+        click(
+            getElement<HTMLButtonElement>(
+                '[aria-label="Следующий трек"]',
+            ),
+        )
+
+        expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('disables unavailable navigation', () => {
+        const onClick = vi.fn()
+
+        render(
+            <SkipButton
+                direction="next"
+                disabled
+                onClick={onClick}
+            />,
+        )
+
+        const button =
+            getElement<HTMLButtonElement>(
+                '[aria-label="Следующий трек"]',
+            )
+
+        expect(button.disabled).toBe(true)
+
+        click(button)
+
+        expect(onClick).not.toHaveBeenCalled()
+    })
+})
+
+describe('QueueButton', () => {
+    it('opens the queue', () => {
+        const onClick = vi.fn()
+
+        render(
+            <QueueButton
+                isOpen={false}
+                onClick={onClick}
+            />,
+        )
+
+        const button =
+            getElement<HTMLButtonElement>(
+                '[aria-label="Открыть очередь"]',
+            )
+
+        expect(
+            button.getAttribute('aria-expanded'),
+        ).toBe('false')
+
+        click(button)
+
+        expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('indicates an open queue', () => {
+        render(
+            <QueueButton
+                isOpen
+                onClick={vi.fn()}
+            />,
+        )
+
+        const button =
+            getElement<HTMLButtonElement>(
+                '[aria-label="Скрыть очередь"]',
+            )
+
+        expect(
+            button.getAttribute('aria-expanded'),
+        ).toBe('true')
+
+        expect(
+            button.classList.contains(
+                'player-queue-button--active',
+            ),
+        ).toBe(true)
     })
 })
