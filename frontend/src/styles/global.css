@@ -51,9 +51,15 @@ a {
 }
 
 .layout {
-  min-height: 100vh;
-  display: grid;
-  grid-template-rows: auto 1fr var(--player-height);
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: grid;
+    grid-template-rows: auto 1fr;
+}
+
+.layout--authenticated {
+    grid-template-rows: auto 1fr auto;
 }
 
 .layout__content {
@@ -63,13 +69,12 @@ a {
 }
 
 .layout__player {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--gap);
-  background: var(--surface);
-  border-top: 1px solid var(--surface-2);
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    min-width: 0;
+    padding: 8px 12px 12px;
+    background: var(--bg, #121212);
 }
 
 .navbar {
