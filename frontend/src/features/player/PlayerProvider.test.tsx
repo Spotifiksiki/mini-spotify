@@ -548,7 +548,8 @@ describe('PlayerProvider', () => {
     })
 
     it('renews an expired source before resuming without losing position or volume', async () => {
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
             .mockResolvedValueOnce({ url: '/new.wav', expiresAt: 500_000 })
@@ -560,7 +561,7 @@ describe('PlayerProvider', () => {
             player.pause()
             audio.currentTime = 12
         })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         await act(async () => { await player.play() })
         expect(audio.getAttribute('src')).toBe('/new.wav')
         expect(audio.currentTime).toBe(12)
@@ -570,7 +571,8 @@ describe('PlayerProvider', () => {
     })
 
     it('renews an expired source before seeking', async () => {
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
             .mockResolvedValueOnce({ url: '/new.wav', expiresAt: 500_000 })
@@ -578,7 +580,7 @@ describe('PlayerProvider', () => {
         await act(async () => { await player.playTrack(track); player.pause() })
         const audio = container.querySelector('audio')!
         Object.defineProperty(audio, 'duration', { configurable: true, value: 120 })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         await act(async () => { player.seek(25); await Promise.resolve() })
         expect(audio.getAttribute('src')).toBe('/new.wav')
         expect(audio.currentTime).toBe(25)
@@ -586,7 +588,8 @@ describe('PlayerProvider', () => {
     })
 
     it('restores position after metadata makes the renewed source seekable', async () => {
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
             .mockResolvedValueOnce({ url: '/new.wav', expiresAt: 500_000 })
@@ -603,7 +606,7 @@ describe('PlayerProvider', () => {
                 position = value
             },
         })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         await act(async () => { await player.play() })
         position = 0
         seekable = true
@@ -612,14 +615,15 @@ describe('PlayerProvider', () => {
     })
 
     it('does not resume playback after stop during refresh', async () => {
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         let resolveRefresh!: (source: AudioSource) => void
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
             .mockImplementationOnce(() => new Promise<AudioSource>((resolve) => { resolveRefresh = resolve }))
         await renderPlayer(resolveSource)
         await act(async () => { await player.playTrack(track); player.pause() })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         let playback!: Promise<void>
         await act(async () => { playback = player.play(); await Promise.resolve() })
         await act(async () => {
@@ -632,14 +636,15 @@ describe('PlayerProvider', () => {
     })
 
     it('keeps pause when an in-flight refresh completes', async () => {
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         let resolveRefresh!: (source: AudioSource) => void
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
             .mockImplementationOnce(() => new Promise<AudioSource>((resolve) => { resolveRefresh = resolve }))
         await renderPlayer(resolveSource)
         await act(async () => { await player.playTrack(track); player.pause() })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         let playback!: Promise<void>
         await act(async () => { playback = player.play(); await Promise.resolve() })
         const playCount = vi.mocked(HTMLMediaElement.prototype.play).mock.calls.length
@@ -654,14 +659,15 @@ describe('PlayerProvider', () => {
 
     it('ignores a refresh completed after logout', async () => {
         session.setSession({ access_token: 'test-token', expires_in: 28800 })
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         let resolveRefresh!: (source: AudioSource) => void
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
             .mockImplementationOnce(() => new Promise<AudioSource>((resolve) => { resolveRefresh = resolve }))
         await renderPlayer(resolveSource)
         await act(async () => { await player.playTrack(track); player.pause() })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         let playback!: Promise<void>
         await act(async () => { playback = player.play(); await Promise.resolve() })
         await act(async () => {
@@ -674,7 +680,8 @@ describe('PlayerProvider', () => {
     })
 
     it('ignores a refresh completed after switching tracks', async () => {
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         let resolveRefresh!: (source: AudioSource) => void
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
@@ -682,7 +689,7 @@ describe('PlayerProvider', () => {
             .mockResolvedValueOnce({ url: '/second.wav', expiresAt: null })
         await renderPlayer(resolveSource)
         await act(async () => { await player.playTrack(track); player.pause() })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         let playback!: Promise<void>
         await act(async () => { playback = player.play(); await Promise.resolve() })
         await act(async () => {
@@ -695,14 +702,15 @@ describe('PlayerProvider', () => {
     })
 
     it('does not apply a refresh after unmounting', async () => {
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         let resolveRefresh!: (source: AudioSource) => void
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
             .mockImplementationOnce(() => new Promise<AudioSource>((resolve) => { resolveRefresh = resolve }))
         await renderPlayer(resolveSource)
         await act(async () => { await player.playTrack(track); player.pause() })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         let playback!: Promise<void>
         await act(async () => { playback = player.play(); await Promise.resolve() })
         const audio = container.querySelector('audio')!
@@ -767,13 +775,14 @@ describe('PlayerProvider', () => {
     })
 
     it('reports a network error when an expired source cannot be renewed', async () => {
-        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
         const resolveSource = vi.fn()
             .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
             .mockRejectedValueOnce(new Error('offline'))
         await renderPlayer(resolveSource)
         await act(async () => { await player.playTrack(track); player.pause() })
-        now.mockReturnValue(101_000)
+        vi.setSystemTime(101_000)
         await act(async () => { await player.play() })
         expect(player.state.status).toBe('error')
         expect(player.state.error).toBe('offline')
