@@ -53,5 +53,25 @@ services:
       timeout: 5s
       retries: 10
 
+  import-tracks:
+    profiles: ["import"]
+    build:
+      context: .
+      dockerfile: Dockerfile.import
+      target: runtime
+    environment:
+      DATABASE_URL: "postgresql+psycopg://"
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:?Set POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./data:/catalog:ro
+    command: ["/catalog/tracks.json", "--audio-root", "/catalog/audio"]
+
 volumes:
   db_data:

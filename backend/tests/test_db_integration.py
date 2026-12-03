@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, text
 
 from app.core.config import settings
@@ -34,7 +35,7 @@ def test_postgresql_migration():
 
     # Проверяем созданную таблицу и её столбцы.
     inspector = inspect(engine)
-    assert "users" in inspector.get_table_names()
+    assert {"users", "tracks", "track_licenses"} <= set(inspector.get_table_names())
 
     columns = {
         column["name"]: column
@@ -69,4 +70,4 @@ def test_postgresql_migration():
             text("SELECT version_num FROM alembic_version")
         ).scalar_one()
 
-    assert revision == "e7135687d061"
+    assert revision == ScriptDirectory.from_config(alembic_config).get_current_head()
