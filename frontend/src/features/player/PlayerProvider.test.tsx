@@ -585,6 +585,32 @@ describe('PlayerProvider', () => {
         expect(player.state.status).toBe('paused')
     })
 
+    it('restores position after metadata makes the renewed source seekable', async () => {
+        const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
+        const resolveSource = vi.fn()
+            .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
+            .mockResolvedValueOnce({ url: '/new.wav', expiresAt: 500_000 })
+        await renderPlayer(resolveSource)
+        await act(async () => { await player.playTrack(track); player.pause() })
+        const audio = container.querySelector('audio')!
+        let position = 12
+        let seekable = false
+        Object.defineProperty(audio, 'currentTime', {
+            configurable: true,
+            get: () => position,
+            set: (value: number) => {
+                if (!seekable) throw new Error('metadata pending')
+                position = value
+            },
+        })
+        now.mockReturnValue(101_000)
+        await act(async () => { await player.play() })
+        position = 0
+        seekable = true
+        await act(async () => { audio.dispatchEvent(new Event('loadedmetadata')) })
+        expect(audio.currentTime).toBe(12)
+    })
+
     it('does not resume playback after stop during refresh', async () => {
         const now = vi.spyOn(Date, 'now').mockReturnValue(100_000)
         let resolveRefresh!: (source: AudioSource) => void
