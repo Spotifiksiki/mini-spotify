@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { isApiError } from '../../api/errors'
@@ -20,12 +20,13 @@ const initialValues: RegisterValues = {
 export function RegisterForm({ onSubmit }: RegisterFormProps) {
   const [errors, setErrors] = useState<Partial<Record<keyof RegisterValues, string>>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const submitting = useRef(false)
   const [formError, setFormError] = useState('')
   const [values, setValues] = useState(initialValues)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting) return
+    if (submitting.current) return
     setFormError('')
     const nextErrors = validateRegister(values)
 
@@ -34,12 +35,14 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
       return
     }
 
+    submitting.current = true
     setIsSubmitting(true)
     try {
-      await onSubmit(values)
+      await onSubmit({ ...values, login: values.login.trim() })
     } catch (error) {
       setFormError(isApiError(error) ? error.message : 'Не удалось создать аккаунт.')
     } finally {
+      submitting.current = false
       setIsSubmitting(false)
     }
   }
@@ -57,7 +60,8 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
       <TextField
         autoComplete="username"
         error={errors.login}
-        label="Username"
+        label="Имя пользователя"
+        maxLength={50}
         minLength={1}
         onChange={(event) => setValues({ ...values, login: event.target.value })}
         required
@@ -66,14 +70,14 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
       <TextField
         autoComplete="new-password"
         error={errors.password}
-        hint="At least 8 characters."
-        label="Password"
+        hint="Не менее 8 символов."
+        label="Пароль"
         onChange={(event) => setValues({ ...values, password: event.target.value })}
         type="password"
         value={values.password}
       />
       <Button disabled={isSubmitting} type="submit">
-        {isSubmitting ? 'Creating account…' : 'Create account'}
+        {isSubmitting ? 'Создание аккаунта...' : 'Создать аккаунт'}
       </Button>
       {formError && <p className="error" role="alert">{formError}</p>}
     </form>

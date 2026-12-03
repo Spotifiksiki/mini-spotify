@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     postgres_db: str = "mini_spotify"
     postgres_user: str = "spotify"
     postgres_password: SecretStr
+    jwt_secret_key: SecretStr | None = None
+    frontend_origin: str | None = None
+    backend_trusted_hosts: str = "localhost,127.0.0.1,backend"
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
