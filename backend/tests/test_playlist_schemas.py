@@ -255,5 +255,3 @@ def test_playlist_name_valid_boundaries(
 
     # Название должно сохраняться без изменений.
     assert playlist.name == name
-
-

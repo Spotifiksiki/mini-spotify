@@ -92,7 +92,7 @@ PostgreSQL 17.11 runs in Docker and does not need to be installed locally.
 
 ## Getting started
 
-Docker Compose starts PostgreSQL, applies backend migrations, starts FastAPI and serves the built React application with nginx. The catalog importer still uses its own Compose setup.
+Docker Compose starts PostgreSQL, applies backend and catalog migrations, starts FastAPI and serves the built React application with nginx. The optional `import-tracks` service imports the pinned catalog into the same database.
 
 For the first launch, create a local environment file:
 
@@ -174,6 +174,12 @@ Contributions and technical discussions are managed through GitHub Issues and Pu
 
 ## Catalog importer
 
-The standalone catalog importer, proposed manifest format, Docker Compose command,
-and test instructions are documented in [docs/import_tracks.md](docs/import_tracks.md).
+Download the pinned audio files as described in [the catalog guide](docs/import_tracks.md#download-the-pinned-set).
+From the repository root, import the manifest into the same PostgreSQL database as the backend:
+
+```sh
+docker compose --profile import run --build --rm import-tracks
+```
+
+The importer waits for the backend migrations. Its JSON report lists imported tracks, skipped IDs and errors.
 The pinned catalog contains 250 CC BY 4.0 tracks; audio files can be downloaded with the documented collector.

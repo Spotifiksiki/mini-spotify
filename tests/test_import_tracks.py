@@ -68,6 +68,26 @@ def test_success_and_repeat(engine, catalog):
         assert license_info.source_url == rows[0]["source_url"]
 
 
+def test_pinned_catalog_imports_250_tracks_once(engine, tmp_path):
+    manifest = Path(__file__).resolve().parents[1] / "data/tracks.json"
+    rows = json.loads(manifest.read_text(encoding="utf-8"))
+    assert len(rows) == 250
+    for row in rows:
+        audio = tmp_path / row["audio_key"]
+        audio.parent.mkdir(parents=True, exist_ok=True)
+        audio.write_bytes(b"fixture audio")
+
+    assert import_tracks(engine, manifest, tmp_path) == {
+        "read": 250, "imported": 250, "skipped": 0, "errors": []
+    }
+    assert import_tracks(engine, manifest, tmp_path) == {
+        "read": 250, "imported": 0, "skipped": 250, "errors": []
+    }
+    with Session(engine) as session:
+        assert session.scalar(select(func.count()).select_from(Track)) == 250
+        assert session.scalar(select(func.count()).select_from(TrackLicense)) == 250
+
+
 def test_csv(engine, catalog):
     _, root, rows = catalog
     manifest = root / "tracks.csv"
