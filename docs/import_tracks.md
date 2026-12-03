@@ -70,19 +70,17 @@ Source references:
 
 ## Import into PostgreSQL 17
 
-Docker Desktop must be running. Set a URL-safe local development password:
+Docker Desktop must be running. Configure the root `.env` as described in the README, then import into the shared Backend database:
 
 ```sh
-export POSTGRES_PASSWORD='spotify_local'
-docker compose -f compose.import.yaml --profile import run --build --rm import-tracks
+docker compose --profile import run --build --rm import-tracks
 ```
 
-This starts a dedicated PostgreSQL 17 database, applies Alembic revision
-`catalog_0001` and imports the catalog with Python 3.12. Compose uses project
-`mini-spotify-catalog` and database `mini_spotify_catalog`, with a separate
-volume from the earlier prototype. Existing IDs are skipped on rerun. A
+This uses the root Compose PostgreSQL 17 database after Backend migrations, including catalog revision `1bf24c80e6a3`, and imports the catalog with Python 3.12. Existing IDs are skipped on rerun. A
 different ID with an occupied audio key produces a validation report error.
 The collector also removes files with identical source checksums.
+
+The older `compose.import.yaml` remains available for an isolated standalone catalog database. Do not use it to populate the shared Backend database.
 
 For local use against a fresh **standalone** PostgreSQL database:
 
@@ -92,10 +90,7 @@ export DATABASE_URL='postgresql+psycopg://user:password@localhost:5432/mini_spot
 uv run --locked python -m scripts.import_tracks data/tracks.json --audio-root data/audio --migrate-standalone
 ```
 
-The standalone revision has its own version table. After Issue #5 lands,
-move the models to the shared SQLAlchemy Base, adapt this revision to the
-current Backend head, and recheck that Alembic has one head. The isolated
-Compose setup is the proposed workflow pending DevOps approval.
+The standalone revision has its own version table and is separate from the shared Backend migration chain.
 
 ## Manifest and error handling
 

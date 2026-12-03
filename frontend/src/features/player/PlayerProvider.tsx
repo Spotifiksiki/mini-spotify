@@ -1,0 +1,515 @@
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useReducer,
+    useRef,
+} from 'react'
+import type { ReactNode } from 'react'
+
+import { session } from '../../api'
+import type { Track } from '../../api'
+
+import { PlayerContext } from './PlayerContext'
+import {
+    initialPlayerState,
+    playerReducer,
+} from './playerReducer'
+import type { AudioSourceResolver } from './types'
+
+interface PlayerProviderProps {
+    children: ReactNode
+    resolveAudioSource?: AudioSourceResolver
+}
+
+async function defaultAudioSource(): Promise<string> {
+    if (import.meta.env.VITE_USE_MOCKS !== 'true') {
+        throw new Error(
+            'Streaming API пока не подключён',
+        )
+    }
+
+    return `${import.meta.env.BASE_URL}audio/test-tone.wav`
+}
+
+function getErrorMessage(error: unknown): string {
+    return error instanceof Error
+        ? error.message
+        : 'Не удалось воспроизвести трек'
+}
+
+export function PlayerProvider({
+    children,
+    resolveAudioSource = defaultAudioSource,
+}: PlayerProviderProps) {
+    const [state, dispatch] = useReducer(
+        playerReducer,
+        initialPlayerState,
+    )
+
+    const audioRef = useRef<HTMLAudioElement>(null)
+    const trackRef = useRef<Track | null>(null)
+
+    const operationRef = useRef(0)
+    const playRequestedRef = useRef(false)
+    const playStartedRef = useRef(false)
+    const sourceReadyRef = useRef(false)
+    const loadingRef = useRef(false)
+    const endedRef = useRef(false)
+    const failedRef = useRef(false)
+
+    const stop = useCallback(() => {
+        operationRef.current += 1
+
+        playRequestedRef.current = false
+        playStartedRef.current = false
+        sourceReadyRef.current = false
+        loadingRef.current = false
+        endedRef.current = false
+        failedRef.current = false
+        trackRef.current = null
+
+        const audio = audioRef.current
+
+        if (audio) {
+            audio.pause()
+            audio.removeAttribute('src')
+            audio.load()
+        }
+
+        dispatch({ type: 'RESET' })
+    }, [])
+
+    const playTrack = useCallback(
+        async (track: Track) => {
+            const audio = audioRef.current
+
+            if (!audio) {
+                return
+            }
+
+            const operation = ++operationRef.current
+
+            trackRef.current = track
+            playRequestedRef.current = true
+            playStartedRef.current = false
+            sourceReadyRef.current = false
+            loadingRef.current = true
+            endedRef.current = false
+            failedRef.current = false
+
+            audio.pause()
+            audio.removeAttribute('src')
+            audio.load()
+
+            dispatch({
+                type: 'LOAD_TRACK',
+                track,
+            })
+
+            try {
+                const url = await resolveAudioSource(track)
+
+                if (operation !== operationRef.current) {
+                    return
+                }
+
+                audio.src = url
+                sourceReadyRef.current = true
+                loadingRef.current = false
+
+                audio.load()
+
+                if (!playRequestedRef.current) {
+                    dispatch({ type: 'PAUSED' })
+                    return
+                }
+
+                await audio.play()
+
+                if (
+                    operation !== operationRef.current ||
+                    !playRequestedRef.current
+                ) {
+                    return
+                }
+
+                playStartedRef.current = true
+                dispatch({ type: 'PLAYING' })
+            } catch (error) {
+                if (operation !== operationRef.current) {
+                    return
+                }
+
+                loadingRef.current = false
+                playRequestedRef.current = false
+                failedRef.current = true
+
+                dispatch({
+                    type: 'ERROR',
+                    error: getErrorMessage(error),
+                })
+            }
+        },
+        [resolveAudioSource],
+    )
+
+    const play = useCallback(async () => {
+        const audio = audioRef.current
+        const track = trackRef.current
+
+        if (!audio || !track) {
+            return
+        }
+
+        playRequestedRef.current = true
+        playStartedRef.current = false
+
+        if (loadingRef.current) {
+            dispatch({ type: 'LOADING' })
+            return
+        }
+
+        if (
+            !sourceReadyRef.current ||
+            failedRef.current
+        ) {
+            await playTrack(track)
+            return
+        }
+
+        const operation = ++operationRef.current
+
+        try {
+            if (endedRef.current || audio.ended) {
+                audio.currentTime = 0
+                endedRef.current = false
+            }
+
+            dispatch({ type: 'LOADING' })
+
+            await audio.play()
+
+            if (
+                operation !== operationRef.current ||
+                !playRequestedRef.current
+            ) {
+                return
+            }
+
+            playStartedRef.current = true
+            dispatch({ type: 'PLAYING' })
+        } catch (error) {
+            if (
+                operation !== operationRef.current ||
+                !playRequestedRef.current
+            ) {
+                return
+            }
+
+            playRequestedRef.current = false
+            failedRef.current = true
+
+            dispatch({
+                type: 'ERROR',
+                error: getErrorMessage(error),
+            })
+        }
+    }, [playTrack])
+
+    const pause = useCallback(() => {
+        playRequestedRef.current = false
+        playStartedRef.current = false
+
+        const audio = audioRef.current
+
+        if (!audio || !trackRef.current) {
+            return
+        }
+
+        if (!loadingRef.current) {
+            operationRef.current += 1
+        }
+
+        audio.pause()
+
+        dispatch({ type: 'PAUSED' })
+    }, [])
+
+    const seek = useCallback((seconds: number) => {
+        const audio = audioRef.current
+
+        if (
+            !audio ||
+            !sourceReadyRef.current ||
+            !Number.isFinite(seconds) ||
+            !Number.isFinite(audio.duration) ||
+            audio.duration <= 0
+        ) {
+            return
+        }
+
+        const position = Math.min(
+            audio.duration,
+            Math.max(0, seconds),
+        )
+
+        try {
+            audio.currentTime = position
+
+            dispatch({
+                type: 'SET_CURRENT_TIME',
+                currentTime: position,
+            })
+        } catch {
+            // Источник пока не поддерживает перемотку.
+        }
+    }, [])
+
+    const setVolume = useCallback((volume: number) => {
+        if (!Number.isFinite(volume)) {
+            return
+        }
+
+        const value = Math.min(
+            1,
+            Math.max(0, volume),
+        )
+
+        const audio = audioRef.current
+
+        if (audio) {
+            audio.volume = value
+        }
+
+        dispatch({
+            type: 'SET_VOLUME',
+            volume: value,
+        })
+    }, [])
+
+    useEffect(() => {
+        const audio = audioRef.current
+
+        if (!audio) {
+            return
+        }
+
+        function onPlaying() {
+            if (
+                !trackRef.current ||
+                !sourceReadyRef.current ||
+                !playRequestedRef.current ||
+                !playStartedRef.current
+            ) {
+                return
+            }
+
+            dispatch({ type: 'PLAYING' })
+        }
+
+        function onPause() {
+            if (
+                !trackRef.current ||
+                !sourceReadyRef.current ||
+                endedRef.current ||
+                failedRef.current ||
+                !audio!.paused
+            ) {
+                return
+            }
+
+            if (playRequestedRef.current) {
+                operationRef.current += 1
+                playRequestedRef.current = false
+                playStartedRef.current = false
+            }
+
+            dispatch({ type: 'PAUSED' })
+        }
+
+        function onTimeUpdate() {
+            if (
+                !trackRef.current ||
+                !sourceReadyRef.current
+            ) {
+                return
+            }
+
+            dispatch({
+                type: 'SET_CURRENT_TIME',
+                currentTime: audio!.currentTime,
+            })
+        }
+
+        function onDurationChange() {
+            if (
+                !trackRef.current ||
+                !sourceReadyRef.current
+            ) {
+                return
+            }
+
+            dispatch({
+                type: 'SET_DURATION',
+                duration: audio!.duration,
+            })
+        }
+
+        function onVolumeChange() {
+            dispatch({
+                type: 'SET_VOLUME',
+                volume: audio!.volume,
+            })
+        }
+
+        function onWaiting() {
+            if (
+                trackRef.current &&
+                sourceReadyRef.current &&
+                playRequestedRef.current &&
+                playStartedRef.current
+            ) {
+                dispatch({ type: 'LOADING' })
+            }
+        }
+
+        function onEnded() {
+            if (
+                !trackRef.current ||
+                !sourceReadyRef.current ||
+                !audio!.ended
+            ) {
+                return
+            }
+
+            operationRef.current += 1
+            playRequestedRef.current = false
+            playStartedRef.current = false
+            endedRef.current = true
+
+            dispatch({ type: 'ENDED' })
+        }
+
+        function onError() {
+            if (
+                !trackRef.current ||
+                !sourceReadyRef.current ||
+                !audio!.error
+            ) {
+                return
+            }
+
+            operationRef.current += 1
+            playRequestedRef.current = false
+            playStartedRef.current = false
+            failedRef.current = true
+
+            dispatch({
+                type: 'ERROR',
+                error: 'Не удалось загрузить аудиозапись',
+            })
+        }
+
+        audio.addEventListener('playing', onPlaying)
+        audio.addEventListener('pause', onPause)
+        audio.addEventListener('timeupdate', onTimeUpdate)
+        audio.addEventListener(
+            'loadedmetadata',
+            onDurationChange,
+        )
+        audio.addEventListener(
+            'durationchange',
+            onDurationChange,
+        )
+        audio.addEventListener(
+            'volumechange',
+            onVolumeChange,
+        )
+        audio.addEventListener('waiting', onWaiting)
+        audio.addEventListener('ended', onEnded)
+        audio.addEventListener('error', onError)
+
+        return () => {
+            audio.removeEventListener(
+                'playing',
+                onPlaying,
+            )
+            audio.removeEventListener('pause', onPause)
+            audio.removeEventListener(
+                'timeupdate',
+                onTimeUpdate,
+            )
+            audio.removeEventListener(
+                'loadedmetadata',
+                onDurationChange,
+            )
+            audio.removeEventListener(
+                'durationchange',
+                onDurationChange,
+            )
+            audio.removeEventListener(
+                'volumechange',
+                onVolumeChange,
+            )
+            audio.removeEventListener(
+                'waiting',
+                onWaiting,
+            )
+            audio.removeEventListener('ended', onEnded)
+            audio.removeEventListener('error', onError)
+
+            operationRef.current += 1
+            playRequestedRef.current = false
+            playStartedRef.current = false
+            sourceReadyRef.current = false
+            loadingRef.current = false
+            trackRef.current = null
+
+            audio.pause()
+            audio.removeAttribute('src')
+            audio.load()
+        }
+    }, [])
+
+    useEffect(() => {
+        return session.subscribe(() => {
+            if (!session.getToken()) {
+                stop()
+            }
+        })
+    }, [stop])
+
+    const value = useMemo(
+        () => ({
+            state,
+            playTrack,
+            play,
+            pause,
+            seek,
+            setVolume,
+            stop,
+        }),
+        [
+            state,
+            playTrack,
+            play,
+            pause,
+            seek,
+            setVolume,
+            stop,
+        ],
+    )
+
+    return (
+        <PlayerContext.Provider value={value}>
+            <audio
+                ref={audioRef}
+                preload="metadata"
+                aria-hidden="true"
+            />
+
+            {children}
+        </PlayerContext.Provider>
+    )
+}

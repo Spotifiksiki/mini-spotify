@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { api } from '../api'
 import CatalogPage from './CatalogPage'
+import { PlayerProvider } from '../features/player'
 
 let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>
@@ -13,6 +14,15 @@ beforeEach(() => {
     container = document.createElement('div')
     document.body.append(container)
     root = createRoot(container)
+    vi.spyOn(
+        HTMLMediaElement.prototype,
+        'pause',
+    ).mockImplementation(() => undefined)
+
+    vi.spyOn(
+        HTMLMediaElement.prototype,
+        'load',
+    ).mockImplementation(() => undefined)
 })
 
 afterEach(async () => {
@@ -23,7 +33,11 @@ afterEach(async () => {
 
 it('shows an empty catalog', async () => {
     vi.spyOn(api, 'listTracks').mockResolvedValue({ items: [], page: 1, page_size: 20, total: 0 })
-    await act(async () => root.render(<CatalogPage />))
+    await act(async () => root.render(
+        <PlayerProvider>
+            <CatalogPage />
+        </PlayerProvider>
+    ))
     expect(container.textContent).toContain('Треков пока нет.')
 })
 
@@ -37,10 +51,15 @@ it('offers retry after a catalog network error', async () => {
     vi.spyOn(api, 'listTracks')
         .mockRejectedValueOnce(new Error('offline'))
         .mockResolvedValueOnce({ items: [track], page: 1, page_size: 20, total: 1 })
-    await act(async () => root.render(<CatalogPage />))
+    await act(async () => root.render(
+        <PlayerProvider>
+            <CatalogPage />
+        </PlayerProvider>
+    ))
     expect(container.textContent).toContain('Повторить')
     await act(async () => {
         [...container.querySelectorAll('button')].find((button) => button.textContent === 'Повторить')!.click()
     })
     expect(container.textContent).toContain('Тестовый трек')
+    expect(container.querySelector('button[aria-label="Воспроизвести: Тестовый трек"]')).not.toBeNull()
 })
