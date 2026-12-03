@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { session } from '../session'
 import { createMockApi } from './mockApi'
+import { isApiError } from '../errors'
+import { MOCK_TRACKS } from './data'
 
 const stored = new Map<string, string>()
 
@@ -14,7 +16,17 @@ beforeEach(() => {
     })
 })
 
+afterEach(() => {
+    vi.unstubAllGlobals()
+    session.clear()
+})
+
 const api = () => createMockApi({ latencyMs: 0 })
+
+const DEMO = {
+    email: 'demo@example.com',
+    password: 'password123'
+}
 
 describe('mock API', () => {
     it('registers a user with a UUID and never stores their password', async () => {
@@ -45,14 +57,57 @@ describe('mock API', () => {
 
     it('logs in, refreshes, and logs out a demo user', async () => {
         const client = api()
-        await expect(client.loginUser({ email: 'demo@example.com', password: 'wrong' }))
-            .rejects.toMatchObject({ status: 401 })
-        await client.loginUser({ email: 'DEMO@example.com', password: 'password123' })
-        await expect(client.getCurrentUser()).resolves.toMatchObject({ login: 'Demo' })
-        await expect(client.refreshAccessToken()).resolves.toMatchObject({ expires_in: 28800 })
-        await client.logoutUser()
+
+        await expect(
+            client.loginUser({
+                ...DEMO,
+                password: 'wrong'
+            })).rejects.toMatchObject({
+                kind: 'unauthorized',
+                status: 401
+            })
+
         expect(session.getToken()).toBeNull()
-        await expect(client.refreshAccessToken()).rejects.toMatchObject({ status: 401 })
+
+        const tokens = await client.loginUser({
+            ...DEMO,
+            email: 'DEMO@example.com'
+        })
+
+        expect(tokens).toMatchObject({
+            token_type: 'bearer',
+            expires_in: 28800
+        })
+
+        expect(session.getToken()).toBe(tokens.access_token)
+
+        await expect(
+            client.getCurrentUser()
+        ).resolves.toEqual({
+            id: expect.any(String),
+            email: DEMO.email,
+            login: 'Demo',
+        })
+
+        const refreshed = await client.refreshAccessToken()
+
+        expect(refreshed).toMatchObject({
+            token_type: 'bearer',
+            expires_in: 28800
+        })
+
+        expect(session.getToken()).toBe(refreshed.access_token)
+
+        await client.logoutUser()
+
+        expect(session.getToken()).toBeNull()
+
+        await expect(
+            client.refreshAccessToken()
+        ).rejects.toMatchObject({
+            kind: 'unauthorized',
+            status: 401
+        })
     })
 
     it('restores demo after reload and discards a new account session after reload', async () => {
@@ -80,5 +135,133 @@ describe('mock API', () => {
         const unknownTrackId = crypto.randomUUID()
         await expect(client.getTrack(unknownTrackId)).rejects.toMatchObject({ status: 404, code: 'not_found' })
         await expect(client.createTrackAudioUrl(unknownTrackId)).rejects.toMatchObject({ status: 404, code: 'not_found' })
+    })
+})
+
+describe('createMockApi: дополнительные сценарии', () => {
+    it('с неверным токеном защищённые методы отвечают 401', async () => {
+        const client = api()
+
+        session.setSession({
+            access_token: 'mock.bad',
+            expires_in: 3600,
+        })
+
+        const onExpired = vi.fn()
+        const unsubscribe = session.onExpired(onExpired)
+
+        try {
+            const error = await client.listTracks()
+                .catch((e: unknown) => e)
+
+            expect(
+                isApiError(error) && error.kind,
+            ).toBe('unauthorized')
+
+            expect(onExpired).toHaveBeenCalledOnce()
+            expect(session.getToken()).toBeNull()
+        } finally {
+            unsubscribe()
+        }
+    })
+
+    it('пагинация возвращает корректные page, page_size и total', async () => {
+        const client = api()
+
+        await client.loginUser(DEMO)
+
+        const first = await client.listTracks({
+            page: 1,
+            page_size: 5,
+        })
+
+        expect(first).toMatchObject({
+            page: 1,
+            page_size: 5,
+            total: MOCK_TRACKS.length,
+        })
+
+        expect(first.items).toHaveLength(
+            Math.min(5, MOCK_TRACKS.length),
+        )
+
+        const lastPage = Math.ceil(MOCK_TRACKS.length / 5)
+
+        const last = await client.listTracks({
+            page: lastPage,
+            page_size: 5,
+        })
+
+        expect(last.items).toHaveLength(
+            MOCK_TRACKS.length - (lastPage - 1) * 5,
+        )
+    })
+
+    it('поиск по исполнителю и фильтрация по жанру', async () => {
+        const client = api()
+
+        await client.loginUser(DEMO)
+
+        const byArtist = await client.listTracks({
+            q: 'северный',
+        })
+
+        expect(byArtist.items.length).toBeGreaterThan(0)
+
+        expect(
+            byArtist.items.every((track) =>
+                track.artist.toLowerCase().includes('северный'),
+            ),
+        ).toBe(true)
+
+        const byGenre = await client.listTracks({
+            genre: 'lo-fi',
+        })
+
+        expect(byGenre.items.length).toBeGreaterThan(0)
+
+        expect(
+            byGenre.items.every(
+                (track) => track.genre === 'lo-fi',
+            ),
+        ).toBe(true)
+    })
+
+    it('возвращает карточку трека с атрибуцией', async () => {
+        const client = api()
+
+        await client.loginUser(DEMO)
+
+        const first = MOCK_TRACKS[0]!
+
+        const found = await client.getTrack(first.id)
+
+        expect(found).toEqual(first)
+        expect(found.attribution.license).toBeTruthy()
+    })
+
+    it('создаёт временную ссылку на аудио на 15 минут', async () => {
+        const client = api()
+
+        await client.loginUser(DEMO)
+
+        const before = Date.now()
+
+        const audio = await client.createTrackAudioUrl(
+            MOCK_TRACKS[0]!.id,
+        )
+
+        const after = Date.now()
+        const expiresAt = new Date(audio.expires_at).getTime()
+
+        expect(audio.expires_in).toBe(900)
+
+        expect(expiresAt).toBeGreaterThanOrEqual(
+            before + 900_000,
+        )
+
+        expect(expiresAt).toBeLessThanOrEqual(
+            after + 900_000,
+        )
     })
 })
