@@ -53,5 +53,19 @@ services:
       timeout: 5s
       retries: 10
 
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/index.html"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   db_data:
