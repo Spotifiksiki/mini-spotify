@@ -28,10 +28,20 @@ export function createQueueEntry(
 
 export function createQueue(
     tracks: Track[],
+    currentTrackId?: string,
 ): PlaybackQueue {
+    const entries = tracks.map(createQueueEntry)
+
+    const selectedIndex = tracks.findIndex(
+        (track) => track.id === currentTrackId,
+    )
+
     return {
-        entries: tracks.map(createQueueEntry),
-        currentIndex: tracks.length > 0 ? 0 : -1,
+        entries,
+        currentIndex:
+            entries.length === 0
+                ? -1
+                : Math.max(0, selectedIndex),
     }
 }
 
@@ -129,5 +139,36 @@ export function removeFromQueue(
     return {
         entries,
         currentIndex,
+    }
+}
+
+export function clearPreviousTracks(
+    queue: PlaybackQueue,
+): PlaybackQueue {
+    if (queue.currentIndex <= 0) {
+        return queue
+    }
+
+    return {
+        entries: queue.entries.slice(
+            queue.currentIndex,
+        ),
+        currentIndex: 0,
+    }
+}
+
+export function clearUpcomingTracks(
+    queue: PlaybackQueue,
+): PlaybackQueue {
+    if (queue.currentIndex === -1) {
+        return createEmptyQueue()
+    }
+
+    return {
+        entries: queue.entries.slice(
+            0,
+            queue.currentIndex + 1,
+        ),
+        currentIndex: queue.currentIndex,
     }
 }

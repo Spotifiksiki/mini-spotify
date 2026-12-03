@@ -21,7 +21,7 @@ export interface PlayerState {
 }
 
 export interface PlayerControls {
-    playTrack: (track: Track) => Promise<void>
+    playTrack: (track: Track, tracks?: Track[]) => Promise<void>
     play: () => Promise<void>
     pause: () => void
     seek: (seconds: number) => void
@@ -30,6 +30,8 @@ export interface PlayerControls {
     addToQueue: (track: Track) => void
     removeFromQueue: (entryId: string) => void
     clearQueue: () => void
+    clearPreviousTracks: () => void
+    clearUpcomingTracks: () => void
     playNext: () => Promise<void>
     playPrevious: () => Promise<void>
 }
