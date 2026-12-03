@@ -51,6 +51,8 @@ export function PlayerProvider({
     const refreshPromiseRef = useRef<Promise<AudioSource> | null>(null)
     const pendingPositionRef = useRef<number | null>(null)
     const replacingSourceRef = useRef(false)
+    const replacementVersionRef = useRef(0)
+    const seekRequestRef = useRef(0)
     const operationRef = useRef(0)
     const playRequestedRef = useRef(false)
     const playStartedRef = useRef(false)
@@ -104,6 +106,7 @@ export function PlayerProvider({
     const replaceSource = useCallback((source: AudioSource, position: number) => {
         const audio = audioRef.current
         if (!audio) return
+        replacementVersionRef.current += 1
         replacingSourceRef.current = true
         pendingPositionRef.current = position
         audio.src = source.url
@@ -115,21 +118,24 @@ export function PlayerProvider({
         failedRef.current = false
     }, [])
 
-    const ensureFreshSource = useCallback(async (track: Track, generation: number, force = false) => {
+    const ensureFreshSource = useCallback(async (track: Track, generation: number, force = false, isCurrent: () => boolean = () => true) => {
         const active = audioSourceRef.current
         if (!active || (!force && !shouldRefreshAudioSource(active))) return true
         let fresh = preparedSourceRef.current
         if (!fresh || isAudioSourceExpired(fresh)) {
             fresh = await requestFreshSource(track, generation)
         }
-        if (generation !== sourceGenerationRef.current || trackRef.current?.id !== track.id) return false
-        replaceSource(fresh, audioRef.current?.currentTime ?? 0)
-        scheduleRefresh(fresh, generation)
+        if (generation !== sourceGenerationRef.current || trackRef.current?.id !== track.id || !isCurrent()) return false
+        if (audioSourceRef.current !== fresh) {
+            replaceSource(fresh, audioRef.current?.currentTime ?? 0)
+            scheduleRefresh(fresh, generation)
+        }
         return true
     }, [replaceSource, requestFreshSource, scheduleRefresh])
 
     const stop = useCallback(() => {
         operationRef.current += 1
+        seekRequestRef.current += 1
         sourceGenerationRef.current += 1
         clearRefreshTimer()
         playRequestedRef.current = false
@@ -164,6 +170,7 @@ export function PlayerProvider({
             }
 
             const operation = ++operationRef.current
+            seekRequestRef.current += 1
             sourceGenerationRef.current += 1
             const generation = sourceGenerationRef.current
             clearRefreshTimer()
@@ -265,9 +272,17 @@ export function PlayerProvider({
         const generation = sourceGenerationRef.current
 
         try {
-            if (!await ensureFreshSource(track, generation, isAudioSourceExpired(audioSourceRef.current!))) return
+            if (!await ensureFreshSource(
+                track,
+                generation,
+                isAudioSourceExpired(audioSourceRef.current!),
+                () => operation === operationRef.current && playRequestedRef.current,
+            )) return
+            const replacementVersion = replacementVersionRef.current
             if (operation !== operationRef.current || !playRequestedRef.current) {
-                replacingSourceRef.current = false
+                if (generation === sourceGenerationRef.current && replacementVersion === replacementVersionRef.current) {
+                    replacingSourceRef.current = false
+                }
                 return
             }
             if (endedRef.current || audio.ended) {
@@ -278,7 +293,9 @@ export function PlayerProvider({
             dispatch({ type: 'LOADING' })
 
             await audio.play()
-            if (generation === sourceGenerationRef.current) replacingSourceRef.current = false
+            if (generation === sourceGenerationRef.current && replacementVersion === replacementVersionRef.current && operation === operationRef.current) {
+                replacingSourceRef.current = false
+            }
 
             if (
                 operation !== operationRef.current ||
@@ -290,7 +307,7 @@ export function PlayerProvider({
             playStartedRef.current = true
             dispatch({ type: 'PLAYING' })
         } catch (error) {
-            if (generation === sourceGenerationRef.current) replacingSourceRef.current = false
+            if (generation === sourceGenerationRef.current && operation === operationRef.current) replacingSourceRef.current = false
             if (
                 operation !== operationRef.current ||
                 !playRequestedRef.current
@@ -346,23 +363,33 @@ export function PlayerProvider({
             audio.duration,
             Math.max(0, seconds),
         )
+        const request = ++seekRequestRef.current
 
         if (track && audioSourceRef.current && shouldRefreshAudioSource(audioSourceRef.current)) {
             const generation = sourceGenerationRef.current
             const wasPlaying = playRequestedRef.current
-            void ensureFreshSource(track, generation).then(async (current) => {
-                if (!current) return
+            const operation = ++operationRef.current
+            void ensureFreshSource(track, generation, false, () => request === seekRequestRef.current && operation === operationRef.current).then(async (current) => {
+                if (!current || request !== seekRequestRef.current || operation !== operationRef.current) return
                 const currentAudio = audioRef.current
                 if (!currentAudio) return
+                const replacementVersion = replacementVersionRef.current
                 try { currentAudio.currentTime = position } catch { pendingPositionRef.current = position }
                 dispatch({ type: 'SET_CURRENT_TIME', currentTime: position })
                 if (wasPlaying && playRequestedRef.current) {
+                    dispatch({ type: 'LOADING' })
                     await currentAudio.play()
+                    if (generation === sourceGenerationRef.current && request === seekRequestRef.current && operation === operationRef.current && playRequestedRef.current) {
+                        playStartedRef.current = true
+                        dispatch({ type: 'PLAYING' })
+                    }
                 }
-                replacingSourceRef.current = false
+                if (generation === sourceGenerationRef.current && request === seekRequestRef.current && operation === operationRef.current && replacementVersion === replacementVersionRef.current) {
+                    replacingSourceRef.current = false
+                }
             }).catch((error: unknown) => {
-                replacingSourceRef.current = false
-                if (generation === sourceGenerationRef.current) {
+                if (generation === sourceGenerationRef.current && request === seekRequestRef.current && operation === operationRef.current) {
+                    replacingSourceRef.current = false
                     dispatch({ type: 'ERROR', error: getErrorMessage(error) })
                 }
             })
@@ -518,16 +545,18 @@ export function PlayerProvider({
             if (
                 !trackRef.current ||
                 !sourceReadyRef.current ||
-                replacingSourceRef.current ||
                 !audio!.error
             ) {
                 return
             }
 
             operationRef.current += 1
+            seekRequestRef.current += 1
             playRequestedRef.current = false
             playStartedRef.current = false
             failedRef.current = true
+            replacingSourceRef.current = false
+            pendingPositionRef.current = null
 
             dispatch({
                 type: 'ERROR',
@@ -584,6 +613,7 @@ export function PlayerProvider({
             audio.removeEventListener('error', onError)
 
             operationRef.current += 1
+            seekRequestRef.current += 1
             sourceGenerationRef.current += 1
             clearRefreshTimer()
             refreshPromiseRef.current = null

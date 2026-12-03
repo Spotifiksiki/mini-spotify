@@ -787,4 +787,79 @@ describe('PlayerProvider', () => {
         expect(player.state.status).toBe('error')
         expect(player.state.error).toBe('offline')
     })
+
+    it('applies only the latest seek while one URL refresh is pending', async () => {
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
+        let resolveRefresh!: (source: AudioSource) => void
+        const resolveSource = vi.fn()
+            .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
+            .mockImplementationOnce(() => new Promise<AudioSource>((resolve) => { resolveRefresh = resolve }))
+        await renderPlayer(resolveSource)
+        await act(async () => { await player.playTrack(track); player.pause() })
+        const audio = container.querySelector('audio')!
+        Object.defineProperty(audio, 'duration', { configurable: true, value: 120 })
+        vi.setSystemTime(101_000)
+        const loadCount = vi.mocked(HTMLMediaElement.prototype.load).mock.calls.length
+        await act(async () => {
+            player.seek(20)
+            player.seek(40)
+            resolveRefresh({ url: '/new.wav', expiresAt: 500_000 })
+            await Promise.resolve()
+        })
+        expect(audio.getAttribute('src')).toBe('/new.wav')
+        expect(audio.currentTime).toBe(40)
+        expect(HTMLMediaElement.prototype.load).toHaveBeenCalledTimes(loadCount + 1)
+    })
+
+    it('reports a media error from the replacement source', async () => {
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
+        let finishPlay!: () => void
+        vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(() => Promise.resolve())
+            .mockImplementationOnce(() => new Promise<void>((resolve) => { finishPlay = resolve }))
+        const resolveSource = vi.fn()
+            .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
+            .mockResolvedValueOnce({ url: '/new.wav', expiresAt: 500_000 })
+        await renderPlayer(resolveSource)
+        await act(async () => { await player.playTrack(track); player.pause() })
+        vi.setSystemTime(101_000)
+        let playback!: Promise<void>
+        await act(async () => { playback = player.play(); await Promise.resolve() })
+        const audio = container.querySelector('audio')!
+        Object.defineProperty(audio, 'error', { configurable: true, value: { code: 4 } })
+        await act(async () => { audio.dispatchEvent(new Event('error')) })
+        expect(player.state.status).toBe('error')
+        await act(async () => { finishPlay(); await playback })
+        expect(player.state.status).toBe('error')
+    })
+
+    it('does not let an old play clear a newer replacement guard', async () => {
+        vi.useFakeTimers()
+        vi.setSystemTime(100_000)
+        let finishOldPlay!: () => void
+        let finishNewPlay!: () => void
+        vi.mocked(HTMLMediaElement.prototype.play)
+            .mockResolvedValueOnce(undefined)
+            .mockImplementationOnce(() => new Promise<void>((resolve) => { finishOldPlay = resolve }))
+            .mockImplementationOnce(() => new Promise<void>((resolve) => { finishNewPlay = resolve }))
+        const resolveSource = vi.fn()
+            .mockResolvedValueOnce({ url: '/old.wav', expiresAt: 100_500 })
+            .mockResolvedValueOnce({ url: '/first-refresh.wav', expiresAt: 101_500 })
+            .mockResolvedValueOnce({ url: '/second-refresh.wav', expiresAt: 500_000 })
+        await renderPlayer(resolveSource)
+        await act(async () => { await player.playTrack(track); player.pause() })
+        const audio = container.querySelector('audio')!
+        Object.defineProperty(audio, 'duration', { configurable: true, value: 120 })
+        vi.setSystemTime(101_000)
+        let playback!: Promise<void>
+        await act(async () => { playback = player.play(); await Promise.resolve() })
+        await act(async () => { player.seek(25); await Promise.resolve() })
+        await act(async () => { finishOldPlay(); await playback })
+        Object.defineProperty(audio, 'paused', { configurable: true, value: true })
+        await act(async () => { audio.dispatchEvent(new Event('pause')) })
+        expect(player.state.status).toBe('loading')
+        await act(async () => { finishNewPlay(); await Promise.resolve() })
+        expect(player.state.status).toBe('playing')
+    })
 })
