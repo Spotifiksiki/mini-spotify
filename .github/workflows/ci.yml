@@ -155,8 +155,10 @@ jobs:
               audio.parent.mkdir(parents=True, exist_ok=True)
               audio.write_bytes(b'fixture audio')
           PY
-          docker compose --profile import run --build --rm -T import-tracks > /tmp/first-import.json
-          docker compose --profile import run --rm -T import-tracks > /tmp/second-import.json
+          docker compose --profile import run --no-deps --build --rm -T import-tracks > /tmp/first-import.json
+          docker compose --profile import run --no-deps --rm -T import-tracks > /tmp/second-import.json
+          test -s /tmp/first-import.json
+          test -s /tmp/second-import.json
           python3 - <<'PY'
           import json
           from pathlib import Path
