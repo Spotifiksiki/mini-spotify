@@ -92,7 +92,7 @@ PostgreSQL 17.11 runs in Docker and does not need to be installed locally.
 
 ## Getting started
 
-Docker Compose starts PostgreSQL, applies backend migrations and starts FastAPI. Frontend and catalog import are not integrated into this Compose setup yet.
+Docker Compose starts PostgreSQL, applies backend migrations, starts FastAPI and serves the built React application with nginx. The catalog importer still uses its own Compose setup.
 
 For the first launch, create a local environment file:
 
@@ -102,7 +102,7 @@ cp .env.example .env
 
 On Windows Command Prompt, use `copy .env.example .env`.
 
-Keep an existing `.env`; do not overwrite it. Set `POSTGRES_PASSWORD` to your local password before the first database initialization. Changing it later in `.env` does not update the password stored in an existing database volume.
+Keep an existing `.env`; do not overwrite it. Set `POSTGRES_PASSWORD` to your local password before the first database initialization. Changing it later in `.env` does not update the password stored in an existing database volume. Generate `JWT_SECRET_KEY` with `openssl rand -hex 32` and put the result in `.env`; Backend refuses to start with a missing or short key. Set `FRONTEND_ORIGIN` and `BACKEND_TRUSTED_HOSTS` to the public origin and allowed hostnames when deploying behind a reverse proxy. Use an `https://` frontend origin when TLS terminates before Backend so refresh cookies are marked Secure.
 
 ```bash
 docker compose config --quiet
@@ -110,10 +110,19 @@ docker compose up --build -d --wait
 docker compose ps -a
 ```
 
-The `db` and `backend` services should be healthy. The one-shot `migrate` service should exit with code 0; backend starts only after it succeeds.
+The `db`, `backend` and `frontend` services should be healthy. The one-shot `migrate` service should exit with code 0 before backend starts.
 
-- Health endpoint: http://127.0.0.1:8000/health
+- Open http://127.0.0.1:8080 in a browser. Opening or refreshing http://127.0.0.1:8080/login should load the React app.
+- nginx forwards `/api/` requests to FastAPI with the original path. Check the proxy at http://127.0.0.1:8080/health and expect `{"status":"ok"}`.
 - API documentation: http://127.0.0.1:8000/docs
+
+To verify the proxy and recovery after the backend container is recreated:
+
+```bash
+curl -i http://127.0.0.1:8080/health
+docker compose up -d --force-recreate --no-deps backend
+curl -i http://127.0.0.1:8080/health
+```
 
 The health endpoint checks HTTP availability. Check the database connection and applied migration with `docker compose exec backend alembic current`, and view migration output with `docker compose logs migrate`.
 

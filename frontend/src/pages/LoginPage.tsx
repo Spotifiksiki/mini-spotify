@@ -1,39 +1,41 @@
-import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
-import { api, toApiError } from '../api'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { api } from '../api'
+import { LoginForm } from '../features/auth'
+import type { LoginValues } from '../features/auth'
+
+type LoginLocationState = {
+    message?: string
+    reason?: 'expired' | 'logout_failed'
+}
 
 export default function LoginPage() {
     const navigate = useNavigate()
-    const location = useLocation() as { state: { reason?: string; message?: string } | null }
-    const [error, setError] = useState<string | null>(null)
-    const [busy, setBusy] = useState(false)
+    const location = useLocation() as { state: LoginLocationState | null }
 
-    async function loginAsDemo() {
-        setBusy(true)
-        setError(null)
-        try {
-            await api.loginUser({ email: 'demo@example.com', password: 'password123' })
-            void navigate('/catalog')
-        } catch(e) {
-            setError(toApiError(e).message)
-        } finally {
-            setBusy(false)
-        }
+    async function handleLogin(values: LoginValues) {
+        await api.loginUser(values)
+        await navigate('/catalog', { replace: true })
     }
 
     return (
-        <section className="page">
+        <section className="page auth-page">
             <h1>Вход</h1>
-            {location.state?.reason === 'expired' && <p className='notice'>Сессия истекла. Войдите снова.</p>}
-            {location.state?.reason === 'logout_failed' && <p className='notice' role='alert'>Не удалось завершить сессию на сервере. {location.state.message}</p>}
-            <p className="muted">Заглушка страницы входа</p>
-            {import.meta.env.VITE_USE_MOCKS === 'true' && <button type='button' className='button' onClick={() => void loginAsDemo()} disabled={busy}>
-                {busy
-                    ? 'Входим...'
-                    : 'Войти как demo (проверка каркаса)'
-                }
-            </button>}
-            {error && <p className='error' role='alert'>{error}</p>}
+            {location.state?.reason === 'expired' && (
+                <p className="notice" role="status">Сессия истекла. Войдите снова.</p>
+            )}
+            {location.state?.reason === 'logout_failed' && (
+                <p className="notice" role="alert">
+                    Не удалось завершить сессию на сервере. {location.state.message}
+                </p>
+            )}
+            {location.state?.reason !== 'logout_failed' && location.state?.message && (
+                <p className="notice" role="status">{location.state.message}</p>
+            )}
+            <p className="muted">Введите email и пароль от своего аккаунта.</p>
+            <LoginForm onSubmit={handleLogin} />
+            <p className="auth-page__footer">
+                Нет аккаунта? <Link to="/register">Зарегистрироваться</Link>
+            </p>
         </section>
     )
 }
