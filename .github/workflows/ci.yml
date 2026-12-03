@@ -147,6 +147,26 @@ jobs:
           docker compose up --build -d --wait
           docker compose exec -T backend alembic current --check-heads
           curl --fail --show-error http://127.0.0.1:8000/health
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for row in json.loads(Path('data/tracks.json').read_text()):
+              audio = Path('data/audio') / row['audio_key']
+              audio.parent.mkdir(parents=True, exist_ok=True)
+              audio.write_bytes(b'fixture audio')
+          PY
+          docker compose --profile import run --build --rm -T import-tracks > /tmp/first-import.json
+          docker compose --profile import run --rm -T import-tracks > /tmp/second-import.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          first = json.loads(Path('/tmp/first-import.json').read_text())
+          second = json.loads(Path('/tmp/second-import.json').read_text())
+          assert first == {'read': 250, 'imported': 250, 'skipped': 0, 'errors': []}, first
+          assert second == {'read': 250, 'imported': 0, 'skipped': 250, 'errors': []}, second
+          PY
+          test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM tracks')" = "250"
+          test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM track_licenses')" = "250"
           python3 backend/tests/smoke_auth_compose.py
           docker compose down
           docker compose up --build -d --wait
