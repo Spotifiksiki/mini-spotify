@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-
 import type { Track } from '../../api'
+import { createQueue } from './queue'
 
 import {
     initialPlayerState,
@@ -173,5 +173,83 @@ describe('playerReducer', () => {
         )
 
         expect(state).toBe(initialPlayerState)
+    })
+
+    it('updates the playback queue', () => {
+        const queue = createQueue([track])
+
+        const state = playerReducer(
+            initialPlayerState,
+            {
+                type: 'SET_QUEUE',
+                queue,
+            },
+        )
+
+        expect(state.queue).toEqual(queue)
+    })
+
+    it('preserves the queue when loading a track', () => {
+        const queue = createQueue([track])
+
+        const state = playerReducer(
+            {
+                ...initialPlayerState,
+                queue,
+            },
+            {
+                type: 'LOAD_TRACK',
+                track,
+            },
+        )
+
+        expect(state.queue).toEqual(queue)
+        expect(state.currentTrack).toEqual(track)
+    })
+
+    it('preserves playback state when updating the queue', () => {
+        const queue = createQueue([track])
+
+        const state = playerReducer(
+            {
+                ...initialPlayerState,
+                currentTrack: track,
+                status: 'playing',
+                currentTime: 40,
+                duration: 120,
+                volume: 0.5,
+            },
+            {
+                type: 'SET_QUEUE',
+                queue,
+            },
+        )
+
+        expect(state.queue).toEqual(queue)
+        expect(state.currentTrack).toEqual(track)
+        expect(state.status).toBe('playing')
+        expect(state.currentTime).toBe(40)
+        expect(state.volume).toBe(0.5)
+    })
+
+    it('clears the queue when resetting playback', () => {
+        const state = playerReducer(
+            {
+                ...initialPlayerState,
+                queue: createQueue([track]),
+                currentTrack: track,
+                status: 'playing',
+                volume: 0.4,
+            },
+            {
+                type: 'RESET',
+            },
+        )
+
+        expect(state.queue.entries).toEqual([])
+        expect(state.queue.currentIndex).toBe(-1)
+        expect(state.currentTrack).toBeNull()
+        expect(state.status).toBe('idle')
+        expect(state.volume).toBe(0.4)
     })
 })

@@ -150,6 +150,11 @@ describe('PlayerBar', () => {
             seek: vi.fn(),
             setVolume: vi.fn(),
             stop: vi.fn(),
+            addToQueue: vi.fn(),
+            removeFromQueue: vi.fn(),
+            clearQueue: vi.fn(),
+            playNext: vi.fn(),
+            playPrevious: vi.fn(),
         })
 
         render(<PlayerBar />)

@@ -1,5 +1,6 @@
 import type { Track } from '../../api'
 import type { AudioSource } from './audioSource'
+import type { PlaybackQueue } from './queue'
 
 export type PlayerStatus =
     | 'idle'
@@ -16,6 +17,7 @@ export interface PlayerState {
     duration: number
     volume: number
     error: string | null
+    queue: PlaybackQueue
 }
 
 export interface PlayerControls {
@@ -25,6 +27,11 @@ export interface PlayerControls {
     seek: (seconds: number) => void
     setVolume: (volume: number) => void
     stop: () => void
+    addToQueue: (track: Track) => void
+    removeFromQueue: (entryId: string) => void
+    clearQueue: () => void
+    playNext: () => Promise<void>
+    playPrevious: () => Promise<void>
 }
 
 export interface PlayerContextValue extends PlayerControls {

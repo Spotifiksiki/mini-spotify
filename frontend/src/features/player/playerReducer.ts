@@ -1,5 +1,7 @@
 import type { Track } from '../../api'
 import type { PlayerState } from './types'
+import { createEmptyQueue } from './queue'
+import type { PlaybackQueue } from './queue'
 
 export type PlayerAction =
     | { type: 'LOAD_TRACK'; track: Track }
@@ -11,6 +13,7 @@ export type PlayerAction =
     | { type: 'SET_VOLUME'; volume: number }
     | { type: 'ENDED' }
     | { type: 'ERROR'; error: string }
+    | { type: 'SET_QUEUE'; queue: PlaybackQueue }
     | { type: 'RESET' }
 
 export const initialPlayerState: PlayerState = {
@@ -20,6 +23,7 @@ export const initialPlayerState: PlayerState = {
     duration: 0,
     volume: 1,
     error: null,
+    queue: createEmptyQueue(),
 }
 
 export function playerReducer(
@@ -119,6 +123,12 @@ export function playerReducer(
                 ...state,
                 status: 'error',
                 error: action.error,
+            }
+
+        case 'SET_QUEUE':
+            return {
+                ...state,
+                queue: action.queue,
             }
 
         case 'RESET':
