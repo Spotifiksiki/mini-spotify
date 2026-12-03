@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { isApiError } from '../../api/errors'
@@ -19,12 +19,13 @@ const initialValues: LoginValues = {
 export function LoginForm({ onSubmit }: LoginFormProps) {
   const [errors, setErrors] = useState<Partial<Record<keyof LoginValues, string>>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const submitting = useRef(false)
   const [formError, setFormError] = useState('')
   const [values, setValues] = useState(initialValues)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting) return
+    if (submitting.current) return
     setFormError('')
     const nextErrors = validateLogin(values)
 
@@ -33,12 +34,14 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
       return
     }
 
+    submitting.current = true
     setIsSubmitting(true)
     try {
       await onSubmit(values)
     } catch (error) {
       setFormError(isApiError(error) ? error.message : 'Не удалось выполнить вход.')
     } finally {
+      submitting.current = false
       setIsSubmitting(false)
     }
   }
@@ -56,13 +59,13 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
       <TextField
         autoComplete="current-password"
         error={errors.password}
-        label="Password"
+        label="Пароль"
         onChange={(event) => setValues({ ...values, password: event.target.value })}
         type="password"
         value={values.password}
       />
       <Button disabled={isSubmitting} type="submit">
-        {isSubmitting ? 'Signing in…' : 'Sign in'}
+        {isSubmitting ? 'Вход...' : 'Войти'}
       </Button>
       {formError && <p className="error" role="alert">{formError}</p>}
     </form>
