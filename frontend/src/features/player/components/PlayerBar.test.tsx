@@ -13,10 +13,17 @@ import {
     vi,
 } from 'vitest'
 
+import type { Track } from '../../../api'
+import { usePlayer } from '../usePlayer'
+import { initialPlayerState } from '../playerReducer'
+
+import { PlayerBar } from './PlayerBar'
 import { PlayPauseButton } from './PlayPauseButton'
 import { ProgressBar } from './ProgressBar'
 import { VolumeControl } from './VolumeControl'
 import { TrackInfo } from './TrackInfo'
+
+vi.mock('../usePlayer', () => ({ usePlayer: vi.fn() }))
 
 let container: HTMLDivElement
 let root: Root
@@ -119,6 +126,46 @@ describe('PlayPauseButton', () => {
                 'button[aria-label="Пауза"]',
             ),
         ).not.toBeNull()
+    })
+})
+
+describe('PlayerBar', () => {
+    it('allows pausing while a track is loading', () => {
+        const pause = vi.fn()
+        const play = vi.fn()
+        vi.mocked(usePlayer).mockReturnValue({
+            state: {
+                ...initialPlayerState,
+                currentTrack: {
+                    id: 'track-1',
+                    title: 'Test track',
+                    artist: 'Test artist',
+                    duration_ms: 120000,
+                } as Track,
+                status: 'loading',
+            },
+            play,
+            pause,
+            playTrack: vi.fn(),
+            seek: vi.fn(),
+            setVolume: vi.fn(),
+            stop: vi.fn(),
+            addToQueue: vi.fn(),
+            removeFromQueue: vi.fn(),
+            clearQueue: vi.fn(),
+            playNext: vi.fn(),
+            playPrevious: vi.fn(),
+        })
+
+        render(<PlayerBar />)
+        const button = getElement<HTMLButtonElement>(
+            'button[aria-label="Пауза"]',
+        )
+        expect(button.disabled).toBe(false)
+        click(button)
+
+        expect(pause).toHaveBeenCalledTimes(1)
+        expect(play).not.toHaveBeenCalled()
     })
 })
 

@@ -17,10 +17,10 @@ const query = useApiQuery(load) // query.status, query.data, query.error, query.
 async function onSubmit(email: string, password: string) {
   try {
     await api.loginUser({ email, password })
-    // дальше — переход на /catalog
+    // дальше - переход на /catalog
   } catch (e) {
     const error = toApiError(e) // всегда ApiError
-    console.log(error.kind, error.status, error.code, error.message) // message — текст для пользователя
+    console.log(error.kind, error.status, error.code, error.message) // message - текст для пользователя
   }
 }
 
@@ -30,7 +30,7 @@ const { url } = await api.createTrackAudioUrl(trackId)
 
 ## Мок или настоящий сервер
 
-В `frontend/.env`: `VITE_USE_MOCKS=true` — моки (бэкенд не нужен), `false` — настоящий сервер.
+В `frontend/.env`: `VITE_USE_MOCKS=true` - моки (бэкенд не нужен), `false` - настоящий сервер.
 В mock-режиме запросы обрабатываются в браузере; демонстрационный вход доступен только там. Тестовый пользователь: `demo@example.com` / `password123`.
 В real-режиме запросы идут на `VITE_API_BASE_URL` (по умолчанию `/api/v1`); dev-сервер Vite проксирует `/api` на `VITE_DEV_PROXY_TARGET` (по умолчанию `http://localhost:8000`).
 
