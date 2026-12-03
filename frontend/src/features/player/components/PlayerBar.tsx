@@ -68,7 +68,7 @@ export function PlayerBar() {
     }, [isQueueOpen])
 
     function togglePlayback() {
-        if (isPlaying) {
+        if (isPlaying || isLoading) {
             pause()
         } else {
             void play()
@@ -111,8 +111,8 @@ export function PlayerBar() {
                         }}
                     />
                     <PlayPauseButton
-                        isPlaying={isPlaying}
-                        disabled={!currentTrack || isLoading}
+                        isPlaying={isPlaying || isLoading}
+                        disabled={!currentTrack}
                         onClick={togglePlayback}
                     />
                     <SkipButton

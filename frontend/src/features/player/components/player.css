@@ -430,21 +430,21 @@
     cursor: pointer;
 }
 
-.player-volume__button img {
+.player-volume__button svg {
     width: 24px;
     height: 24px;
     object-fit: contain;
 
-    filter: invert(1);
+    color: #fff;
     opacity: 0.65;
 
     transition: opacity 160ms ease;
 }
 
 .player-volume:hover
-.player-volume__button img,
+.player-volume__button svg,
 .player-volume:focus-within
-.player-volume__button img {
+.player-volume__button svg {
     opacity: 1;
 }
 
@@ -479,6 +479,13 @@
     visibility: visible;
     pointer-events: auto;
 
+    transform: translate(-50%, 0);
+}
+
+.player-volume--open .player-volume__popup {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
     transform: translate(-50%, 0);
 }
 
@@ -936,7 +943,7 @@
     .player-progress__fill,
     .player-progress__time,
     .player-volume__popup,
-    .player-volume__button img {
+    .player-volume__button svg {
         transition: none;
     }
 }

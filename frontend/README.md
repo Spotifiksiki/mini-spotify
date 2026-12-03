@@ -1,6 +1,8 @@
-# Mini-Spotify — frontend
+# Mini-Spotify - frontend
 
 React 19 + TypeScript 6 (strict) + Vite 8 + React Router 8.
+
+Архитектура и состояние реализации описаны в [`docs/frontend-architecture.md`](../docs/frontend-architecture.md).
 
 ## Требования
 
@@ -21,11 +23,11 @@ npm run dev                 # http://localhost:5173
 
 | Переменная | Значение |
 |---|---|
-| `VITE_USE_MOCKS` | `true` — работаем на моках (бэкенд не нужен), `false` — на настоящем API |
+| `VITE_USE_MOCKS` | `true` - работаем на моках (бэкенд не нужен), `false` - на настоящем API |
 | `VITE_API_BASE_URL` | адрес API, по умолчанию `/api/v1` |
 | `VITE_DEV_PROXY_TARGET` | куда dev-сервер проксирует `/api` (по умолчанию `http://localhost:8000`) |
 
-Файл `.env` не коммитится; шаблон — `.env.example`.
+Файл `.env` не коммитится; шаблон - `.env.example`.
 
 ## Команды
 
@@ -45,5 +47,17 @@ npm run dev                 # http://localhost:5173
 
 ## Маршруты
 
-`/login`, `/register`, `/catalog` (требует входа), остальные адреса — страница 404.
+`/login`, `/register`, `/catalog` (требует входа), остальные адреса - страница 404.
 Для проверки без бэкенда на странице входа есть кнопка «Войти как demo».
+
+## Тестовый звук
+
+`public/audio/test-tone.wav` - самостоятельно сгенерированный сигнал 440 Гц длительностью 10 секунд (PCM 16-bit, mono, 8000 Гц). Его можно воспроизвести так:
+
+```bash
+python3 -c 'import math, struct, wave; p="public/audio/test-tone.wav"; w=wave.open(p,"wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(8000); w.writeframes(b"".join(struct.pack("<h", round(6000*math.sin(2*math.pi*440*i/8000))) for i in range(80000))); w.close()'
+```
+
+## Иконки плеера
+
+Иконки воспроизведения, паузы и громкости нарисованы в коде приложения с помощью SVG. Сторонние графические файлы не используются.

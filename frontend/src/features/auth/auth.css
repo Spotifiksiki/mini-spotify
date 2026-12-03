@@ -2,6 +2,21 @@
   display: grid;
   gap: var(--gap);
   margin-top: 16px;
+  max-width: 420px;
+}
+
+.auth-page {
+  max-width: 520px;
+}
+
+.auth-page__footer {
+  margin: 20px 0 0;
+  color: var(--muted);
+}
+
+.auth-page__footer a {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .auth-preview {
@@ -20,6 +35,10 @@
 }
 
 @media (max-width: 720px) {
+  .auth-form {
+    max-width: none;
+  }
+
   .auth-preview__grid {
     grid-template-columns: 1fr;
   }

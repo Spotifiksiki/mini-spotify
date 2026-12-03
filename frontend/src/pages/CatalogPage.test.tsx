@@ -62,6 +62,7 @@ it('offers retry after a catalog network error', async () => {
         [...container.querySelectorAll('button')].find((button) => button.textContent === 'Повторить')!.click()
     })
     expect(container.textContent).toContain('Тестовый трек')
+    expect(container.querySelector('button[aria-label="Воспроизвести: Тестовый трек"]')).not.toBeNull()
 })
 
 it('adds a catalog track to the playback queue', async () => {

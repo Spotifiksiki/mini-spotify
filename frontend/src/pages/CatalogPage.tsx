@@ -58,13 +58,13 @@ export default function CatalogPage() {
                                 <button
                                     type="button"
                                     className="button"
+                                    aria-label={`${state.currentTrack?.id === track.id && (state.status === 'playing' || state.status === 'loading') ? 'Пауза' : 'Воспроизвести'}: ${track.title}`}
                                     onClick={() => {
                                         if (state.currentTrack?.id !== track.id) {
                                             void playTrack(
                                                 track,
                                                 query.data.items,
                                             )
-
                                             return
                                         }
                                         if (
