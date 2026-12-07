@@ -11,6 +11,7 @@ export const router = createBrowserRouter([
     {
         path: '/',
         element: <Layout/>,
+        hydrateFallbackElement: <p className="layout__content" role="status">Проверяем сессию…</p>,
         errorElement: <RouteErrorPage/>,
         loader: restoreOnStart,
         children: [
