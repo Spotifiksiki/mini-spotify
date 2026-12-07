@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router'
-import { api } from '../api'
+import { api, demoLoginCredentials } from '../api'
 import { LoginForm } from '../features/auth'
 import type { LoginValues } from '../features/auth'
 
@@ -32,7 +32,7 @@ export default function LoginPage() {
                 <p className="notice" role="status">{location.state.message}</p>
             )}
             <p className="muted">Введите email и пароль от своего аккаунта.</p>
-            <LoginForm onSubmit={handleLogin} />
+            <LoginForm demoCredentials={demoLoginCredentials} onSubmit={handleLogin} />
             <p className="auth-page__footer">
                 Нет аккаунта? <Link to="/register">Зарегистрироваться</Link>
             </p>

@@ -36,7 +36,7 @@ export function validateRegister(values: RegisterValues): FieldErrors<RegisterVa
     errors.login = 'Имя пользователя должно содержать от 1 до 50 символов.'
   }
 
-  if (values.password.length < 8) {
+  if ([...values.password].length < 8) {
     errors.password = 'Пароль должен содержать не менее 8 символов.'
   }
 

@@ -1,14 +1,18 @@
-import type { Track, User } from "../types";
+import type { LoginRequest, Track, User } from "../types";
 
 export interface MockUser extends User {
     password: string
 }
 
+export const DEMO_CREDENTIALS = {
+    email: 'demo@example.com',
+    password: 'password123',
+} satisfies LoginRequest
+
 export const MOCK_USERS: MockUser[] = [
     {
         id: '00000000-0000-4000-8000-00000000a001',
-        email: 'demo@example.com',
-        password: 'password123',
+        ...DEMO_CREDENTIALS,
         login: 'Demo',
     },
     {

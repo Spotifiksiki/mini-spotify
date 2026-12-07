@@ -16,4 +16,6 @@ test('registration requires a username of 1–50 characters and an eight-charact
   assert.ok(validateRegister({ ...valid, login: ' ' }).login)
   assert.ok(validateRegister({ ...valid, login: '🎵'.repeat(51) }).login)
   assert.ok(validateRegister({ ...valid, password: 'short' }).password)
+  assert.ok(validateRegister({ ...valid, password: '🎵'.repeat(4) }).password)
+  assert.deepEqual(validateRegister({ ...valid, password: '🎵'.repeat(8) }), {})
 })

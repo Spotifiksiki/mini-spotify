@@ -40,7 +40,13 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
     try {
       await onSubmit({ ...values, login: values.login.trim() })
     } catch (error) {
-      setFormError(isApiError(error) ? error.message : 'Не удалось создать аккаунт.')
+      if (isApiError(error)) {
+        setFormError(error.status === 409
+          ? 'Этот email или имя пользователя уже зарегистрированы.'
+          : error.message)
+      } else {
+        setFormError('Не удалось создать аккаунт.')
+      }
     } finally {
       submitting.current = false
       setIsSubmitting(false)
@@ -54,6 +60,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         error={errors.email}
         label="Email"
         onChange={(event) => setValues({ ...values, email: event.target.value })}
+        required
         type="email"
         value={values.email}
       />
@@ -61,8 +68,6 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         autoComplete="username"
         error={errors.login}
         label="Имя пользователя"
-        maxLength={50}
-        minLength={1}
         onChange={(event) => setValues({ ...values, login: event.target.value })}
         required
         value={values.login}
@@ -73,6 +78,7 @@ export function RegisterForm({ onSubmit }: RegisterFormProps) {
         hint="Не менее 8 символов."
         label="Пароль"
         onChange={(event) => setValues({ ...values, password: event.target.value })}
+        required
         type="password"
         value={values.password}
       />

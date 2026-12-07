@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../api', () => ({
     api: { registerUser: mocks.registerUser },
+    demoLoginCredentials: undefined,
 }))
 
 import LoginPage from './LoginPage'
@@ -71,14 +72,14 @@ it('normalizes username, preserves password, and opens login after registration'
 })
 
 it.each([
-    ['conflict', new ApiError({ kind: 'http', status: 409, code: 'conflict', message: 'Такая запись уже существует.' })],
-    ['validation error', new ApiError({ kind: 'http', status: 422, code: 'validation_error', message: 'Проверьте введённые данные.' })],
-    ['network error', new ApiError({ kind: 'network', message: 'Нет связи с сервером.' })],
-])('shows a %s response without navigating', async (_name, error) => {
+    ['conflict', new ApiError({ kind: 'http', status: 409, code: 'conflict', message: 'Такая запись уже существует.' }), 'Этот email или имя пользователя уже зарегистрированы.'],
+    ['validation error', new ApiError({ kind: 'http', status: 422, code: 'validation_error', message: 'Проверьте введённые данные.' }), 'Проверьте введённые данные.'],
+    ['network error', new ApiError({ kind: 'network', message: 'Нет связи с сервером.' }), 'Нет связи с сервером.'],
+])('shows a %s response without navigating', async (_name, error, message) => {
     mocks.registerUser.mockRejectedValueOnce(error)
     const { container, root, router } = await renderRegister()
     await submitRegister(container)
-    expect(container.querySelector('[role="alert"]')?.textContent).toBe(error.message)
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(message)
     expect(router.state.location.pathname).toBe('/register')
     await cleanup(root, router)
 })
