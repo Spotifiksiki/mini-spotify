@@ -3,6 +3,7 @@ import { act, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { api } from '../api'
+import type { Track, TrackPage } from '../api'
 import CatalogPage from './CatalogPage'
 import { PlayerProvider, usePlayer } from '../features/player'
 import type { PlayerContextValue } from '../features/player/types'
@@ -39,7 +40,63 @@ it('shows an empty catalog', async () => {
             <CatalogPage />
         </PlayerProvider>
     ))
-    expect(container.textContent).toContain('Треков пока нет.')
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Треков пока нет.')
+})
+
+it('announces loading until the catalog API returns', async () => {
+    let resolveCatalog!: (page: TrackPage) => void
+    vi.spyOn(api, 'listTracks').mockReturnValue(new Promise((resolve) => { resolveCatalog = resolve }))
+
+    await act(async () => root.render(<PlayerProvider><CatalogPage /></PlayerProvider>))
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Загрузка...')
+
+    await act(async () => resolveCatalog({ items: [], page: 1, page_size: 20, total: 0 }))
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Треков пока нет.')
+})
+
+it('shows full track metadata and falls back for missing or broken covers', async () => {
+    const withCover: Track = {
+        id: '00000000-0000-4000-8000-000000000001',
+        title: 'ДлинноеНазвание'.repeat(12),
+        artist: 'Исполнитель',
+        album: 'Альбом',
+        genre: 'rock',
+        duration_ms: 125_000,
+        cover_url: '/covers/example.png',
+        attribution: {
+            creator: 'Правообладатель',
+            source_url: 'https://example.com/track',
+            license: 'CC BY 4.0',
+            license_url: 'https://creativecommons.org/licenses/by/4.0/',
+        },
+    }
+    const withoutCover: Track = {
+        ...withCover,
+        id: '00000000-0000-4000-8000-000000000002',
+        title: 'Без обложки',
+        cover_url: null,
+        attribution: { ...withCover.attribution, license_url: null },
+    }
+    vi.spyOn(api, 'listTracks').mockResolvedValue({
+        items: [withCover, withoutCover], page: 1, page_size: 20, total: 2,
+    })
+
+    await act(async () => root.render(<PlayerProvider><CatalogPage /></PlayerProvider>))
+    const [first, second] = container.querySelectorAll('.track')
+    expect(first.querySelector('h2')?.textContent).toBe(withCover.title)
+    expect(first.textContent).toContain('Исполнитель')
+    expect(first.textContent).toContain('Альбом · rock · 2:05')
+    expect(first.querySelector(`a[href="${withCover.attribution.source_url}"]`)?.textContent).toBe('Правообладатель')
+    expect(first.querySelector(`a[href="${withCover.attribution.license_url}"]`)?.textContent).toBe('CC BY 4.0')
+    expect(second.textContent).toContain('CC BY 4.0')
+    expect(second.querySelectorAll('a')).toHaveLength(1)
+    expect(second.querySelector('.track__cover-placeholder')).not.toBeNull()
+    const image = first.querySelector('img')!
+    expect(image.getAttribute('src')).toBe(withCover.cover_url)
+
+    await act(async () => image.dispatchEvent(new Event('error')))
+    expect(first.querySelector('img')).toBeNull()
+    expect(first.querySelector('.track__cover-placeholder')).not.toBeNull()
 })
 
 it('offers retry after a catalog network error', async () => {

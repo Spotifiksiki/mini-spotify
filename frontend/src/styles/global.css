@@ -142,21 +142,3 @@ a {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
-
-.track-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-
-.track {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap);
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  background: var(--surface);
-}
