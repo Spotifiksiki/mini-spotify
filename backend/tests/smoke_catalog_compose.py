@@ -54,11 +54,13 @@ def main():
     manifest = json.loads((Path(__file__).resolve().parents[2] / "data/tracks.json").read_text())
     source = next(item for item in manifest if item["id"] == row["id"])
     expected = (Path(__file__).resolve().parents[2] / "data/audio" / source["audio_key"]).read_bytes()
+    assert expected, "Fixture audio must not be empty"
+    range_length = min(100, len(expected))
     for _ in range(2):
         status, headers, body = request(grant["url"], headers={"Range": "bytes=0-99"})
-        assert status == 206 and body == expected[:100]
-        assert headers["Content-Range"] == f"bytes 0-99/{len(expected)}"
-        assert headers["Content-Length"] == "100"
+        assert status == 206 and body == expected[:range_length]
+        assert headers["Content-Range"] == f"bytes 0-{range_length - 1}/{len(expected)}"
+        assert headers["Content-Length"] == str(range_length)
         assert headers["Cache-Control"] == "private, no-store"
     status, _, body = request(grant["url"])
     assert status == 200 and body == expected
