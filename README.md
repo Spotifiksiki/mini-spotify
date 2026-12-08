@@ -105,10 +105,13 @@ On Windows Command Prompt, use `copy .env.example .env`.
 Keep an existing `.env`; do not overwrite it. Set `POSTGRES_PASSWORD` to your local password before the first database initialization. Changing it later in `.env` does not update the password stored in an existing database volume. Generate `JWT_SECRET_KEY` with `openssl rand -hex 32` and put the result in `.env`; Backend refuses to start with a missing or short key. Set `FRONTEND_ORIGIN` and `BACKEND_TRUSTED_HOSTS` to the public origin and allowed hostnames when deploying behind a reverse proxy. Use an `https://` frontend origin when TLS terminates before Backend so refresh cookies are marked Secure.
 
 ```bash
+mkdir -p data/audio
 docker compose config --quiet
 docker compose up --build -d --wait
 docker compose ps -a
 ```
+
+Create `data/audio` before starting Compose so downloaded files remain writable by your account on Linux. Backend mounts this directory read-only; download the catalog and run the importer using the instructions below.
 
 The `db`, `backend` and `frontend` services should be healthy. The one-shot `migrate` service should exit with code 0 before backend starts.
 
