@@ -171,6 +171,7 @@ jobs:
           test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM tracks')" = "250"
           test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM track_licenses')" = "250"
           python3 backend/tests/smoke_auth_compose.py
+          python3 backend/tests/smoke_catalog_compose.py
           docker compose down
           docker compose up --build -d --wait
           docker compose exec -T backend alembic current --check-heads
