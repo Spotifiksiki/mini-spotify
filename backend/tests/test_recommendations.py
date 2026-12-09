@@ -1,0 +1,151 @@
+"""Recommendation rankings against an isolated PostgreSQL database."""
+
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from sqlalchemy import Column, DateTime, MetaData, String, Table, Uuid, select
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_db
+from app.core.config import settings
+from app.core.tokens import create_access_token
+from app.db.session import engine
+from app.main import app
+from app.models.playlist import Playlist
+from app.models.playlist_track import PlaylistTrack
+from app.models.track import Track, TrackLicense
+from app.models.user import User
+from app.services.recommendations import popular_ranking_query, similar_tracks
+
+pytestmark = pytest.mark.skipif(
+    settings.postgres_db != "mini_spotify_test", reason="Dedicated PostgreSQL test DB required"
+)
+
+
+@pytest.fixture
+def catalog(monkeypatch):
+    monkeypatch.setattr(settings, "jwt_secret_key", SecretStr("recommendation-test-key-at-least-thirty-two-bytes"))
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        with Session(bind=connection, join_transaction_mode="create_savepoint") as db:
+            user = User(id=uuid4(), email=f"{uuid4()}@example.com", login=uuid4().hex, password_hash="fixture")
+            other = User(id=uuid4(), email=f"{uuid4()}@example.com", login=uuid4().hex, password_hash="fixture")
+            db.add_all([user, other])
+            ids = {key: UUID(int=1000 + index) for index, key in enumerate("ABCDEF")}
+            for key, track_id in ids.items():
+                track = Track(id=track_id, title=key, artist="Artist", album="Album", genre="Pop",
+                              duration_ms=1000, audio_key=f"recommendations/{uuid4()}.mp3")
+                track.attribution = TrackLicense(track_id=track_id, creator="Creator", license="CC0",
+                                                 source_url="https://example.com", attribution="Credit")
+                db.add(track)
+            db.flush()
+            playlists = []
+            for visibility, keys, owner in [
+                ("public", "ABC", user), ("public", "ABD", other),
+                ("private", "ACE", other), ("public", "BE", other),
+                ("private", "AF", user),
+            ]:
+                playlist = Playlist(owner_id=owner.id, name=f"Fixture {uuid4()}", visibility=visibility)
+                db.add(playlist)
+                db.flush()
+                db.add_all(PlaylistTrack(playlist_id=playlist.id, track_id=ids[key], position=position)
+                           for position, key in enumerate(keys))
+                playlists.append(playlist)
+            db.flush()
+
+            def override_db():
+                yield db
+
+            previous = app.dependency_overrides.copy()
+            app.dependency_overrides[get_db] = override_db
+            try:
+                with TestClient(app) as client:
+                    client.headers["Authorization"] = f"Bearer {create_access_token(user.id)}"
+                    yield client, db, ids, playlists, other
+            finally:
+                app.dependency_overrides.clear()
+                app.dependency_overrides.update(previous)
+        transaction.rollback()
+
+
+def test_public_playlist_ranking_pagination_and_visibility(catalog):
+    client, db, ids, playlists, _ = catalog
+    url = f"/api/v1/tracks/{ids['A']}/similar"
+    response = client.get(url)
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"items", "page", "page_size", "total"}
+    assert body["total"] == 3
+    assert [item["id"] for item in body["items"]] == [str(ids[key]) for key in "BCD"]
+    assert body["items"][0]["attribution"]["creator"] == "Creator"
+    assert client.get(url, params={"page_size": 1, "page": 2}).json()["items"][0]["id"] == str(ids["C"])
+    assert client.get(url, params={"page": 10}).json() == {"items": [], "page": 10, "page_size": 20, "total": 3}
+
+    playlists[1].visibility = "private"
+    db.flush()
+    assert [item["id"] for item in client.get(url).json()["items"]] == [str(ids[key]) for key in "BC"]
+    playlists[1].visibility = "public"
+    db.delete(db.scalar(select(PlaylistTrack).where(
+        PlaylistTrack.playlist_id == playlists[0].id, PlaylistTrack.track_id == ids["C"]
+    )))
+    db.flush()
+    assert [item["id"] for item in client.get(url).json()["items"]] == [str(ids[key]) for key in "BD"]
+
+
+def test_empty_result_and_errors(catalog):
+    client, db, ids, _, other = catalog
+    source = f"/api/v1/tracks/{ids['A']}/similar"
+    assert similar_tracks(db, ids["A"], 1, 20).total == 3
+    assert client.get(f"/api/v1/tracks/{ids['F']}/similar").json() == {
+        "items": [], "page": 1, "page_size": 20, "total": 0,
+    }
+    assert client.get(f"/api/v1/tracks/{UUID(int=9999)}/similar").status_code == 404
+    assert client.get("/api/v1/tracks/not-a-uuid/similar").status_code == 422
+    for params in ({"page": 0}, {"page_size": 0}, {"page_size": 101}):
+        assert client.get(source, params=params).status_code == 422
+    expected = client.get(source).json()
+    client.headers["Authorization"] = f"Bearer {create_access_token(other.id)}"
+    assert client.get(source).json() == expected
+    del client.headers["Authorization"]
+    assert client.get(source).status_code == 401
+
+
+def test_draft_popular_ranking_boundaries_and_ties():
+    now = datetime(2026, 12, 9, 12, tzinfo=UTC)
+    with engine.begin() as connection:
+        events = Table(
+            f"recommendation_events_{uuid4().hex}", MetaData(),
+            Column("id", Uuid, primary_key=True),
+            Column("track_id", Uuid, nullable=False),
+            Column("event_type", String(20), nullable=False),
+            Column("occurred_at", DateTime(timezone=True), nullable=False),
+            prefixes=["TEMPORARY"], postgresql_on_commit="DROP",
+        )
+        events.create(connection)
+        rows = []
+
+        def add(track: int, kind: str, occurred_at: datetime):
+            rows.append({"id": uuid4(), "track_id": UUID(int=track),
+                         "event_type": kind, "occurred_at": occurred_at})
+
+        for _ in range(4):
+            add(1000, "completed", now - timedelta(hours=1))
+        add(1000, "completed", now - timedelta(hours=168))
+        for track in (1001, 1002):
+            for _ in range(3):
+                add(track, "completed", now)
+        add(1003, "skipped", now)
+        add(1000, "listened", now)
+        add(1000, "completed", now - timedelta(hours=168, microseconds=1))
+        add(1000, "completed", now + timedelta(microseconds=1))
+        connection.execute(events.insert(), rows)
+
+        ranked = connection.execute(popular_ranking_query(events, now)).all()
+        assert [(row.track_id, row.score) for row in ranked] == [
+            (UUID(int=1000), 5), (UUID(int=1001), 3), (UUID(int=1002), 3),
+        ]
+        with pytest.raises(ValueError, match="timezone-aware"):
+            popular_ranking_query(events, now.replace(tzinfo=None))
