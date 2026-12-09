@@ -75,13 +75,15 @@ from the credits. `audio_key` stays internal. See the
 
 ## First-stage storage
 
-Choose a **Docker named volume** for a single-host deployment. Populate the
-volume from the pinned manifest with a provisioning job that can write it.
-Mount the volume read-only in Backend at `/srv/catalog/audio`. Store each MP3
-under that root by its `audio_key`. The current standalone importer checks the
-local `data/audio` directory, so DevOps must wire the deployment mount and
-provisioning path together. Serve the placeholder from a separate public
-`/covers/` path. Private audio remains behind the playback endpoint.
+Use the shared Compose layout introduced by PR #79 for the first single-host
+deployment. The provisioner downloads into local `data/audio/`, and Backend
+mounts that directory read-only at `/catalog/audio`. Each MP3 is resolved by
+its unique `audio_key`. The importer checks the same local dataset. Serve
+`data/covers/` publicly through `/covers/`. Audio access goes through the
+protected playback endpoint.
+
+A named volume is the proposed next deployment option if DevOps moves dataset
+provisioning into a container. Its mount root and keys can remain the same.
 
 | Option | Fit and operational cost |
 | --- | --- |
@@ -153,3 +155,39 @@ track. In a browser, verify that a real `<audio>` element can start and seek, an
 that replacing an expired URL restores the playback position. Confirm the
 mount, provisioning and backup plan with DevOps. The catalog audit is complete.
 The storage layout, proposed Range cases and document still require team review.
+
+## Implemented Backend integration
+
+The shared application exposes `/api/v1/tracks`, `/api/v1/tracks/{trackId}`,
+`POST /api/v1/tracks/{trackId}/audio-url` and
+`GET /api/v1/tracks/{trackId}/audio`. Catalog and URL creation require the
+normal access JWT. Playback validates a separate HS256 audio grant with an
+explicit audio audience, user UUID, track UUID and a 900-second lifetime.
+Deleted users are rejected on subsequent audio requests.
+
+Search is a case-insensitive literal substring over title or artist. SQL
+wildcards in search text are escaped. Genre filtering uses an exact stored
+value. Results are ordered by UUID for stable pagination. The canonical
+OpenAPI leaves these details unspecified, so they are the implementation
+choices to review with the team.
+
+The implementation returns 416 for malformed byte syntax and multiple ranges,
+and ignores unknown range units. Responses use bounded 64 KiB reads and release
+the database session before sending the audio body. The file is closed when
+streaming ends or is cancelled. Audio content is never loaded wholly into RAM.
+
+For this single-host Compose deployment, `data/audio` and `data/covers` are
+mounted read-only in Backend at `/catalog/audio` and `/catalog/covers`.
+The provisioner and importer use the same local dataset. `AUDIO_ROOT` and
+`COVERS_ROOT` can be overridden for a named volume or another deployment.
+nginx forwards `/covers/` and the playback routes. Audio query strings are
+excluded from nginx access/error logs, and the Backend container runs Uvicorn
+with access logging disabled. Preserve that logging policy in deployment
+changes. Standalone Uvicorn launches must also use `--no-access-log`.
+
+After setting the root `.env` values, reproduce the application flow with
+`docker compose up --build -d --wait` and
+`docker compose --profile import run --build --rm -T import-tracks`.
+Register or log in in the browser, open Catalog and play a track. Seek after
+playback starts and confirm that the player restores playback after changing
+position. API details and attribution stay in the shared Backend schemas.

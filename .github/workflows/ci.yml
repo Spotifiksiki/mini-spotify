@@ -144,9 +144,6 @@ jobs:
       - name: Check migrations and backend health across restart
         run: |
           trap 'docker compose down -v' EXIT
-          docker compose up --build -d --wait
-          docker compose exec -T backend alembic current --check-heads
-          curl --fail --show-error http://127.0.0.1:8000/health
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -155,6 +152,9 @@ jobs:
               audio.parent.mkdir(parents=True, exist_ok=True)
               audio.write_bytes(b'fixture audio')
           PY
+          docker compose up --build -d --wait
+          docker compose exec -T backend alembic current --check-heads
+          curl --fail --show-error http://127.0.0.1:8000/health
           docker compose --profile import build import-tracks
           docker compose --profile import run --no-deps --rm -T import-tracks > /tmp/first-import.json
           docker compose --profile import run --no-deps --rm -T import-tracks > /tmp/second-import.json
@@ -171,6 +171,7 @@ jobs:
           test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM tracks')" = "250"
           test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM track_licenses')" = "250"
           python3 backend/tests/smoke_auth_compose.py
+          python3 backend/tests/smoke_catalog_compose.py
           docker compose down
           docker compose up --build -d --wait
           docker compose exec -T backend alembic current --check-heads
