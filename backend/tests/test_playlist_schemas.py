@@ -160,6 +160,8 @@ def test_playlist_order_write_duplicates():
             track_ids=[str(track_id), str(track_id)]
         )
 
+    assert PlaylistOrderWrite.model_json_schema()["properties"]["track_ids"]["uniqueItems"] is True
+
 
 
 def test_playlist_owner_valid():

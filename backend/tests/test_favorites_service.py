@@ -195,7 +195,7 @@ def test_list_favorites_query():
     db = MagicMock(spec=Session)
     user_id = uuid4()
 
-    db.scalar.return_value = 0
+    db.scalar.return_value = 20
     db.scalars.return_value.all.return_value = []
 
     # Вторая страница по 7 записей.

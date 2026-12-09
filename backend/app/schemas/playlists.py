@@ -1,7 +1,8 @@
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -10,6 +11,21 @@ from pydantic import (
 )
 from pydantic.json_schema import SkipJsonSchema
 
+from app.schemas.track import TrackResponse
+
+
+def _validate_playlist_name(value: str) -> str:
+    # PostgreSQL UTF-8 text cannot store NUL or unpaired Unicode surrogates.
+    if "\x00" in value:
+        raise ValueError("Playlist name contains a null character")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueError("Playlist name must contain valid Unicode") from exc
+    return value
+
+
+PlaylistName = Annotated[str, AfterValidator(_validate_playlist_name)]
 
 
 class PlaylistWrite(BaseModel):
@@ -17,7 +33,7 @@ class PlaylistWrite(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # Название по действующему OpenAPI: непустая строка.
-    name: str = Field(min_length=1)
+    name: PlaylistName = Field(min_length=1)
 
     # Видимость плейлиста.
     visibility: Literal["private", "public"]
@@ -27,7 +43,7 @@ class PlaylistPatch(BaseModel):
     model_config = ConfigDict(extra="forbid", json_schema_extra={"minProperties": 1})
 
     # При редактировании можно передать только название.
-    name: str | SkipJsonSchema[None] = Field(
+    name: PlaylistName | SkipJsonSchema[None] = Field(
         default_factory=lambda: None,
         min_length=1,
     )
@@ -69,7 +85,7 @@ class PlaylistOrderWrite(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # Новый порядок идентификаторов треков.
-    track_ids: list[UUID]
+    track_ids: list[UUID] = Field(json_schema_extra={"uniqueItems": True})
 
     @field_validator("track_ids")
     @classmethod
@@ -90,3 +106,24 @@ class PlaylistOwner(BaseModel):
 
     # Публичное имя пользователя.
     login: str = Field(min_length=1, max_length=50)
+
+
+class PlaylistResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    owner_id: UUID
+    owner: PlaylistOwner
+    name: str
+    visibility: Literal["private", "public"]
+    cover_url: str | None
+    tracks: list[TrackResponse]
+
+
+class PlaylistPage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[PlaylistResponse]
+    page: int
+    page_size: int
+    total: int

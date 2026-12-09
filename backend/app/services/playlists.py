@@ -149,6 +149,10 @@ def list_visible_playlists(
     # Вычисляем, сколько записей необходимо пропустить.
     offset = (page - 1) * page_size
 
+    # Avoid sending an unbounded Python integer as a PostgreSQL OFFSET.
+    if offset >= (total or 0):
+        return [], int(total or 0)
+
     # Получаем нужную страницу с устойчивым порядком.
     playlists_query = (
         select(Playlist)

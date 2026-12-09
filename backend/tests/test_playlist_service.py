@@ -392,7 +392,7 @@ def test_list_visible_playlists_query():
     db = MagicMock(spec=Session)
     user_id = uuid4()
 
-    db.scalar.return_value = 0
+    db.scalar.return_value = 20
     db.scalars.return_value.all.return_value = []
 
     list_visible_playlists(

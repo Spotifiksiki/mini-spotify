@@ -78,6 +78,9 @@ def list_favorites(
     # Вычисляем количество записей для пропуска.
     offset = (page - 1) * page_size
 
+    if offset >= (total or 0):
+        return [], int(total or 0)
+
     # Получаем записи избранного текущего пользователя.
     favorites_query = (
         select(Favorite)
