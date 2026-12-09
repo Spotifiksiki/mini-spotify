@@ -23,7 +23,9 @@ variable is required.
 
 Create a playlist with `{"name":"My music","visibility":"private"}`. PATCH
 accepts name, visibility or both; empty bodies, null fields and unknown fields
-return `422`. Playlist names follow the contract's nonempty-string rule.
+return `422`. Playlist names follow the contract's nonempty-string rule. NUL
+characters and unpaired Unicode surrogates, which PostgreSQL UTF-8 text cannot
+store, also return `422`.
 
 List/read includes owned playlists and other users' public playlists. Another
 user's private playlist returns `404`, including mutation attempts, so its

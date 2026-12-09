@@ -89,6 +89,7 @@ jobs:
       POSTGRES_PASSWORD: ci_password
       POSTGRES_DB: mini_spotify_test
       BACKEND_TRUSTED_HOSTS: testserver,localhost,127.0.0.1
+      FRONTEND_ORIGIN: http://localhost:5173
 
     steps:
       - uses: actions/checkout@v6

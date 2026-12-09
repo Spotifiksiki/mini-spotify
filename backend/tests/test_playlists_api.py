@@ -1,6 +1,7 @@
 """Exercise the complete playlist/favorites contract with real PostgreSQL and JWTs."""
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -371,6 +372,23 @@ def test_invalid_patch_preserves_playlist(api, body):
     assert api.client.get(path).json() == original
 
 
+@pytest.mark.parametrize("method", ["post", "patch"])
+@pytest.mark.parametrize("name", ["bad\x00name", "bad\ud800name"])
+def test_unstorable_names_return_validation_error(api, method, name):
+    path, original = create(api)
+    data = {"name": name}
+    if method == "post":
+        data["visibility"] = "private"
+    response = api.client.request(
+        method,
+        ROOT + "/playlists" if method == "post" else path,
+        content=json.dumps(data).encode("ascii"),
+        headers={"Content-Type": "application/json"},
+    )
+    assert_error(response, 422, "validation_error")
+    assert api.client.get(path).json() == original
+
+
 @pytest.mark.parametrize(
     "method,body",
     [
@@ -430,6 +448,8 @@ def test_missing_resources_and_malformed_uuids(api, method, path, body):
 
 @pytest.mark.parametrize("method", ["PUT", "PATCH", "DELETE"])
 def test_cross_origin_mutations_are_allowed(api, method):
+    if not settings.frontend_origin:
+        pytest.skip("Cross-origin environment not configured")
     response = api.client.options(
         ROOT + "/playlists",
         headers={
