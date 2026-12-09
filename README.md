@@ -131,6 +131,8 @@ The health endpoint checks HTTP availability. Check the database connection and 
 
 The backend container connects to PostgreSQL at `db:5432`. A backend running directly in Python connects to the same database at `127.0.0.1:5433`. See the [local backend setup](docs/backend_local_development.md) for instructions.
 
+The [playlists and favorites API guide](docs/playlists-api.md) documents access rules, request examples and the two-user HTTP smoke test.
+
 Stop the services with `docker compose down`. This preserves database data. `docker compose down -v` also deletes the database volume and its contents.
 
 ## Continuous integration

@@ -191,6 +191,7 @@ jobs:
 
           python3 backend/tests/smoke_auth_compose.py
           python3 backend/tests/smoke_catalog_compose.py
+          python3 backend/tests/smoke_playlists_compose.py
 
           docker compose down
           docker compose up --build -d --wait

@@ -10,6 +10,8 @@ from pydantic import (
 )
 from pydantic.json_schema import SkipJsonSchema
 
+from app.schemas.track import TrackResponse
+
 
 
 class PlaylistWrite(BaseModel):
@@ -69,7 +71,7 @@ class PlaylistOrderWrite(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # Новый порядок идентификаторов треков.
-    track_ids: list[UUID]
+    track_ids: list[UUID] = Field(json_schema_extra={"uniqueItems": True})
 
     @field_validator("track_ids")
     @classmethod
@@ -90,3 +92,24 @@ class PlaylistOwner(BaseModel):
 
     # Публичное имя пользователя.
     login: str = Field(min_length=1, max_length=50)
+
+
+class PlaylistResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    owner_id: UUID
+    owner: PlaylistOwner
+    name: str
+    visibility: Literal["private", "public"]
+    cover_url: str | None
+    tracks: list[TrackResponse]
+
+
+class PlaylistPage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[PlaylistResponse]
+    page: int
+    page_size: int
+    total: int

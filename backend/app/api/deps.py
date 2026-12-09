@@ -1,4 +1,6 @@
 from collections.abc import Generator
+from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends
 from fastapi.security import (
@@ -6,11 +8,14 @@ from fastapi.security import (
     HTTPBearer,
 )
 from jwt.exceptions import InvalidTokenError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.tokens import get_user_id_from_token
+from app.api.errors import ApiProblem
 from app.db.session import SessionLocal
 from app.models.user import User
+from app.models.track import Track
 
 
 bearer_scheme = HTTPBearer(
@@ -53,3 +58,15 @@ def get_current_user(
         raise AuthenticationRequired()
 
     return user
+
+
+Db = Annotated[Session, Depends(get_db)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_track(db: Session, track_id: UUID) -> None:
+    # Prevent deletion between checking existence and inserting a foreign key.
+    found = db.scalar(select(Track.id).where(Track.id == track_id)
+                      .with_for_update(read=True, key_share=True))
+    if found is None:
+        raise ApiProblem(404, "not_found", "Resource not found")
