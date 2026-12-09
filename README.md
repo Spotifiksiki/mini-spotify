@@ -105,10 +105,13 @@ On Windows Command Prompt, use `copy .env.example .env`.
 Keep an existing `.env`; do not overwrite it. Set `POSTGRES_PASSWORD` to your local password before the first database initialization. Changing it later in `.env` does not update the password stored in an existing database volume. Generate `JWT_SECRET_KEY` with `openssl rand -hex 32` and put the result in `.env`; Backend refuses to start with a missing or short key. Set `FRONTEND_ORIGIN` and `BACKEND_TRUSTED_HOSTS` to the public origin and allowed hostnames when deploying behind a reverse proxy. Use an `https://` frontend origin when TLS terminates before Backend so refresh cookies are marked Secure.
 
 ```bash
+mkdir -p data/audio
 docker compose config --quiet
 docker compose up --build -d --wait
 docker compose ps -a
 ```
+
+Create `data/audio` before starting Compose so downloaded files remain writable by your account on Linux. Backend mounts this directory read-only; download the catalog and run the importer using the instructions below.
 
 The `db`, `backend` and `frontend` services should be healthy. The one-shot `migrate` service should exit with code 0 before backend starts.
 
@@ -129,6 +132,20 @@ The health endpoint checks HTTP availability. Check the database connection and 
 The backend container connects to PostgreSQL at `db:5432`. A backend running directly in Python connects to the same database at `127.0.0.1:5433`. See the [local backend setup](docs/backend_local_development.md) for instructions.
 
 Stop the services with `docker compose down`. This preserves database data. `docker compose down -v` also deletes the database volume and its contents.
+
+## Continuous integration
+
+GitHub Actions runs on pull requests and pushes to `main`. It checks frontend lint,
+types, tests and build, runs Ruff and pytest with PostgreSQL, and verifies Compose
+configuration, migrations, database persistence, authentication and repeated catalog
+imports using fixture files. It also checks the React entry point at `/login` and
+the proxied JSON response at `/health` before and after recreating the backend.
+
+Run Python lint locally from the repository root with Python 3.12 and uv:
+
+```bash
+uv run --locked ruff check backend scripts tests
+```
 
 ## Development workflow
 
