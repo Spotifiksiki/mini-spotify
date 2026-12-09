@@ -5,6 +5,9 @@ WORKDIR /app
 ENV UV_PYTHON_DOWNLOADS=never
 COPY pyproject.toml uv.lock ./
 COPY scripts scripts
+COPY backend/app/db/base.py backend/app/db/base.py
+COPY backend/app/models/track.py backend/app/models/track.py
+COPY backend/app/schemas/track.py backend/app/schemas/track.py
 
 FROM base AS runtime
 RUN uv sync --locked --no-dev

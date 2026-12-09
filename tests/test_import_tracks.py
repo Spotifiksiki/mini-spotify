@@ -135,9 +135,16 @@ def test_missing_manifest(engine, tmp_path):
     assert import_tracks(engine, tmp_path / "missing.json", tmp_path)["errors"]
 
 
-def test_symlink_escape(catalog, tmp_path):
-    _, root, rows = catalog
-    (root / "escape.wav").symlink_to("/etc/hosts")
+def test_symlink_escape(catalog):
+    _, parent, rows = catalog
+    root = parent / "audio"
+    root.mkdir()
+    try:
+        (root / "escape.wav").symlink_to(parent / "sample.wav")
+    except OSError as exc:
+        if os.name == "nt" and getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows requires permission to create symbolic links")
+        raise
     with pytest.raises(ValueError, match="inside audio root"):
         validate({**rows[0], "audio_key": "escape.wav"}, root)
 

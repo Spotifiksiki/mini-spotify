@@ -8,6 +8,8 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
+    audio_root: Path = BASE_DIR.parent / "data" / "audio"
+    covers_root: Path = BASE_DIR.parent / "data" / "covers"
     postgres_host: str = "127.0.0.1"
     postgres_port: int = 5433
     postgres_db: str = "mini_spotify"
