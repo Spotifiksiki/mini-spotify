@@ -268,6 +268,19 @@ def remove_playlist_track(
     # Выполняем запрос внутри текущей транзакции.
     db.flush()
 
+    # Keep positions contiguous. The playlist row remains locked until commit.
+    following_tracks = db.scalars(
+        select(PlaylistTrack)
+        .where(
+            PlaylistTrack.playlist_id == playlist.id,
+            PlaylistTrack.position > playlist_track.position,
+        )
+        .order_by(PlaylistTrack.position)
+    ).all()
+    for item in following_tracks:
+        item.position -= 1
+        db.flush()
+
 
 
 class PlaylistTrackOrderError(ValueError):
