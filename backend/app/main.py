@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from app.api.catalog import router as catalog_router
 from app.api.streaming import router as streaming_router
+from app.api.recommendations import router as recommendations_router
 
 from app.api.auth import router as auth_router
 from app.api.users import router as users_router
@@ -49,6 +50,7 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(users_router, prefix="/api/v1")
 app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(streaming_router, prefix="/api/v1")
+app.include_router(recommendations_router, prefix="/api/v1")
 app.mount("/covers", StaticFiles(directory=settings.covers_root, check_dir=False), name="covers")
 
 
