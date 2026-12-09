@@ -4,6 +4,9 @@ from app.api.deps import AuthenticationRequired
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from app.api.catalog import router as catalog_router
+from app.api.streaming import router as streaming_router
 
 from app.api.auth import router as auth_router
 from app.api.users import router as users_router
@@ -38,11 +41,15 @@ if settings.frontend_origin:
         ],
         allow_credentials=True,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Accept-Ranges", "Content-Length", "Content-Range"],
+        allow_headers=["Authorization", "Content-Type", "Range"],
     )
 
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(users_router, prefix="/api/v1")
+app.include_router(catalog_router, prefix="/api/v1")
+app.include_router(streaming_router, prefix="/api/v1")
+app.mount("/covers", StaticFiles(directory=settings.covers_root, check_dir=False), name="covers")
 
 
 @app.exception_handler(RequestValidationError)

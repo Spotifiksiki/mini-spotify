@@ -57,7 +57,7 @@ manifest rows default `creator` to that value.
 
 Track and credit commit in one transaction. Retain the original notices in the
 source snapshots when redistributing. Attribution mapping still requires team
-approval and integration into the shared Backend response path.
+approval. The shared Backend response path now returns the mapped credits.
 
 The collector uses a repository-created cover at `data/covers/default.svg`
 instead of redistributing album artwork. The web service must mount/serve
@@ -138,3 +138,24 @@ To inspect the populated database:
 ```sh
 docker compose -f compose.import.yaml exec db psql -U spotify -d mini_spotify_catalog -c 'SELECT count(*) FROM tracks; SELECT count(*) FROM track_licenses;'
 ```
+
+## Shared application database
+
+The shared application already has a catalog migration. Use the root Compose
+stack and its migration dependency instead of the standalone migration flag.
+
+```sh
+uv run --locked python -m scripts.collect_tracks --download
+docker compose up --build -d --wait
+docker compose --profile import run --build --rm -T import-tracks
+```
+
+Repeat the import command to confirm 250 skipped records. The API reads these
+same tables. The compatibility modules under `scripts/` keep the existing CLI
+entry points working while using the shared Backend classes. The standalone
+migration command remains available for earlier isolated catalog deployments.
+
+On an existing application volume run `alembic upgrade head` before import.
+The model integration introduces no new revision because its schema matches
+`1bf24c80e6a3`. `alembic check` must report no new upgrade operations. Keep the
+source catalog UUIDs, including when moving data from a standalone database.

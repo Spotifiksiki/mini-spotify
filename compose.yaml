@@ -42,12 +42,17 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://127.0.0.1:8080}
+      AUDIO_ROOT: /catalog/audio
+      COVERS_ROOT: /catalog/covers
       BACKEND_TRUSTED_HOSTS: ${BACKEND_TRUSTED_HOSTS:-localhost,127.0.0.1,backend}
     depends_on:
       db:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    volumes:
+      - ./data/audio:/catalog/audio:ro
+      - ./data/covers:/catalog/covers:ro
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
