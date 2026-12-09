@@ -1,38 +1,11 @@
-"""Catalog tables. Track matches the agreed ER diagram."""
-from uuid import UUID
+"""Compatibility imports for the CLI. Backend owns the catalog mappings."""
+from pathlib import Path
+import sys
 
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+# Support `python -m scripts.import_tracks` from a source checkout.
+_backend = Path(__file__).resolve().parents[1] / "backend"
+if _backend.is_dir() and str(_backend) not in sys.path:
+    sys.path.insert(0, str(_backend))
 
-
-class CatalogBase(DeclarativeBase):
-    pass
-
-
-class Track(CatalogBase):
-    __tablename__ = "tracks"
-    __table_args__ = (
-        CheckConstraint("duration_ms > 0", name="ck_tracks_positive_duration"),
-        UniqueConstraint("audio_key", name="uq_tracks_audio_key"),
-    )
-
-    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
-    title: Mapped[str] = mapped_column(String(255))
-    artist: Mapped[str] = mapped_column(String(255))
-    album: Mapped[str] = mapped_column(String(255))
-    genre: Mapped[str] = mapped_column(String(100))
-    duration_ms: Mapped[int] = mapped_column(Integer)
-    audio_key: Mapped[str] = mapped_column(Text)
-    cover_url: Mapped[str | None] = mapped_column(Text)
-
-
-class TrackLicense(CatalogBase):
-    """Source credits used to build the public Track.attribution object."""
-    __tablename__ = "track_licenses"
-
-    track_id: Mapped[UUID] = mapped_column(ForeignKey("tracks.id", ondelete="CASCADE"), primary_key=True)
-    creator: Mapped[str] = mapped_column(String(255))
-    license: Mapped[str] = mapped_column(String(255))
-    license_url: Mapped[str | None] = mapped_column(Text)
-    source_url: Mapped[str] = mapped_column(Text)
-    attribution: Mapped[str] = mapped_column(Text)
+from app.db.base import Base as CatalogBase  # noqa: E402,F401
+from app.models.track import Track, TrackLicense  # noqa: E402,F401
