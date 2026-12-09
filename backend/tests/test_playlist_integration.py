@@ -1,4 +1,3 @@
-from app.db.base import Base
 from sqlalchemy import text
 
 from app.services.playlists import (
@@ -13,6 +12,7 @@ import pytest
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.models.user import User
+from app.models.track import Track
 from app.services.playlists import (
     create_playlist,
     get_visible_playlist,
@@ -113,11 +113,6 @@ def test_playlist_track_reordering_in_postgresql():
         try:
             # Временно загружаем описание таблицы tracks
             # из PostgreSQL, пока ORM-модель Track находится в PR #82.
-            Base.metadata.reflect(
-                bind=db.get_bind(),
-                only=["tracks"],
-            )
-
             suffix = uuid4().hex[:12]
 
             # Создаём владельца.
@@ -140,21 +135,13 @@ def test_playlist_track_reordering_in_postgresql():
             # Создаём два тестовых трека.
             track_ids = [uuid4(), uuid4()]
 
-            for track_id in track_ids:
-                db.execute(
-                    text("""
-                        INSERT INTO tracks
-                        (id, title, artist, album, genre,
-                         duration_ms, audio_key)
-                        VALUES
-                        (:id, 'Тестовый трек', 'Исполнитель',
-                         'Альбом', 'Поп', 120000, :audio_key)
-                    """),
-                    {
-                        "id": track_id,
-                        "audio_key": f"test/{track_id}.mp3",
-                    },
-                )
+            db.add_all([
+                Track(id=track_id, title="Test track", artist="Test artist",
+                      album="Test album", genre="Pop", duration_ms=120000,
+                      audio_key=f"test/{track_id}.mp3")
+                for track_id in track_ids
+            ])
+            db.flush()
 
             # Добавляем треки в исходном порядке.
             for track_id in track_ids:
