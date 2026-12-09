@@ -1,6 +1,6 @@
 """Recommendation rankings against an isolated PostgreSQL database."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
@@ -18,6 +18,7 @@ from app.models.playlist import Playlist
 from app.models.playlist_track import PlaylistTrack
 from app.models.track import Track, TrackLicense
 from app.models.user import User
+from app.schemas.auth import ApiError
 from app.services.recommendations import popular_ranking_query, similar_tracks
 
 pytestmark = pytest.mark.skipif(
@@ -71,8 +72,8 @@ def catalog(monkeypatch):
         transaction.rollback()
 
 
-def test_public_playlist_ranking_pagination_and_visibility(catalog):
-    client, db, ids, playlists, _ = catalog
+def test_public_playlist_ranking_and_pagination(catalog):
+    client, _, ids, _, _ = catalog
     url = f"/api/v1/tracks/{ids['A']}/similar"
     response = client.get(url)
     assert response.status_code == 200
@@ -82,7 +83,17 @@ def test_public_playlist_ranking_pagination_and_visibility(catalog):
     assert [item["id"] for item in body["items"]] == [str(ids[key]) for key in "BCD"]
     assert body["items"][0]["attribution"]["creator"] == "Creator"
     assert client.get(url, params={"page_size": 1, "page": 2}).json()["items"][0]["id"] == str(ids["C"])
-    assert client.get(url, params={"page": 10}).json() == {"items": [], "page": 10, "page_size": 20, "total": 3}
+    for page in (10, 10**100):
+        beyond = client.get(url, params={"page": page})
+        assert beyond.status_code == 200
+        assert beyond.json() == {"items": [], "page": page, "page_size": 20, "total": 3}
+    for _ in range(3):
+        assert client.get(url).json() == body
+
+
+def test_visibility_changes_and_removed_links(catalog):
+    client, db, ids, playlists, _ = catalog
+    url = f"/api/v1/tracks/{ids['A']}/similar"
 
     playlists[1].visibility = "private"
     db.flush()
@@ -95,22 +106,51 @@ def test_public_playlist_ranking_pagination_and_visibility(catalog):
     assert [item["id"] for item in client.get(url).json()["items"]] == [str(ids[key]) for key in "BD"]
 
 
-def test_empty_result_and_errors(catalog):
-    client, db, ids, _, other = catalog
-    source = f"/api/v1/tracks/{ids['A']}/similar"
+def test_empty_result_is_http_200(catalog):
+    client, db, ids, _, _ = catalog
     assert similar_tracks(db, ids["A"], 1, 20).total == 3
-    assert client.get(f"/api/v1/tracks/{ids['F']}/similar").json() == {
-        "items": [], "page": 1, "page_size": 20, "total": 0,
-    }
-    assert client.get(f"/api/v1/tracks/{UUID(int=9999)}/similar").status_code == 404
-    assert client.get("/api/v1/tracks/not-a-uuid/similar").status_code == 422
+    response = client.get(f"/api/v1/tracks/{ids['F']}/similar")
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "page": 1, "page_size": 20, "total": 0}
+
+
+def test_api_error_responses(catalog):
+    client, _, ids, _, _ = catalog
+    source = f"/api/v1/tracks/{ids['A']}/similar"
+    missing = client.get(f"/api/v1/tracks/{UUID(int=9999)}/similar")
+    assert missing.status_code == 404
+    assert missing.json() == {"code": "not_found", "message": "Track not found"}
+    assert ApiError.model_validate(missing.json()).model_dump() == missing.json()
+
+    invalid_uuid = client.get("/api/v1/tracks/not-a-uuid/similar")
+    assert invalid_uuid.status_code == 422
+    assert invalid_uuid.json() == {"code": "validation_error", "message": "Invalid request data"}
+    assert ApiError.model_validate(invalid_uuid.json()).model_dump() == invalid_uuid.json()
     for params in ({"page": 0}, {"page_size": 0}, {"page_size": 101}):
-        assert client.get(source, params=params).status_code == 422
+        response = client.get(source, params=params)
+        assert response.status_code == 422
+        assert response.json() == invalid_uuid.json()
+
+    del client.headers["Authorization"]
+    missing_token = client.get(source)
+    assert missing_token.status_code == 401
+    assert missing_token.json() == {"code": "unauthorized", "message": "Authentication required"}
+    assert ApiError.model_validate(missing_token.json()).model_dump() == missing_token.json()
+    assert missing_token.headers["WWW-Authenticate"] == "Bearer"
+
+    client.headers["Authorization"] = "Bearer invalid.jwt.token"
+    invalid_token = client.get(source)
+    assert invalid_token.status_code == 401
+    assert invalid_token.json() == missing_token.json()
+    assert invalid_token.headers["WWW-Authenticate"] == "Bearer"
+
+
+def test_recommendations_are_independent_of_authenticated_user(catalog):
+    client, _, ids, _, other = catalog
+    source = f"/api/v1/tracks/{ids['A']}/similar"
     expected = client.get(source).json()
     client.headers["Authorization"] = f"Bearer {create_access_token(other.id)}"
     assert client.get(source).json() == expected
-    del client.headers["Authorization"]
-    assert client.get(source).status_code == 401
 
 
 def test_draft_popular_ranking_boundaries_and_ties():
@@ -133,19 +173,22 @@ def test_draft_popular_ranking_boundaries_and_ties():
 
         for _ in range(4):
             add(1000, "completed", now - timedelta(hours=1))
-        add(1000, "completed", now - timedelta(hours=168))
+        add(1000, "completed", (now - timedelta(hours=168)).astimezone(timezone(timedelta(hours=3))))
         for track in (1001, 1002):
             for _ in range(3):
-                add(track, "completed", now)
+                add(track, "completed", now.astimezone(timezone(timedelta(hours=-5))))
         add(1003, "skipped", now)
         add(1000, "listened", now)
         add(1000, "completed", now - timedelta(hours=168, microseconds=1))
         add(1000, "completed", now + timedelta(microseconds=1))
         connection.execute(events.insert(), rows)
 
-        ranked = connection.execute(popular_ranking_query(events, now)).all()
-        assert [(row.track_id, row.score) for row in ranked] == [
+        expected = [
             (UUID(int=1000), 5), (UUID(int=1001), 3), (UUID(int=1002), 3),
         ]
+        for same_instant in (now, now.astimezone(timezone(timedelta(hours=3))),
+                             now.astimezone(timezone(timedelta(hours=-5)))):
+            ranked = connection.execute(popular_ranking_query(events, same_instant)).all()
+            assert [(row.track_id, row.score) for row in ranked] == expected
         with pytest.raises(ValueError, match="timezone-aware"):
             popular_ranking_query(events, now.replace(tzinfo=None))

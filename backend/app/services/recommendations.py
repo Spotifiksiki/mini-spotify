@@ -3,7 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, aliased, selectinload
 from sqlalchemy.sql.selectable import FromClause
 
@@ -13,7 +13,7 @@ from app.models.track import Track
 from app.schemas.track import TrackPage, TrackResponse
 
 
-def popular_ranking_query(events: FromClause, now: datetime):
+def popular_ranking_query(events: FromClause, now: datetime) -> Select[tuple[UUID, int]]:
     """Prepare the draft ranking without binding it to an unfinished #47 model."""
     if now.tzinfo is None:
         raise ValueError("now must be timezone-aware")
@@ -56,12 +56,15 @@ def similar_tracks(db: Session, source_id: UUID, page: int, page_size: int) -> T
         .subquery()
     )
     total = db.scalar(select(func.count()).select_from(ranked)) or 0
+    offset = (page - 1) * page_size
+    if offset >= total:
+        return TrackPage(items=[], page=page, page_size=page_size, total=total)
     tracks = db.scalars(
         select(Track)
         .join(ranked, Track.id == ranked.c.track_id)
         .options(selectinload(Track.attribution))
         .order_by(ranked.c.score.desc(), Track.id.asc())
-        .offset((page - 1) * page_size)
+        .offset(offset)
         .limit(page_size)
     ).all()
     return TrackPage(
