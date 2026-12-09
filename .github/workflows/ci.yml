@@ -57,6 +57,7 @@ jobs:
           version: "0.13.5"
           python-version: "3.12.15"
       - run: uv sync --locked
+      - run: uv run --locked ruff check backend scripts tests
       - run: uv run --locked pytest
 
   backend-tests:
@@ -141,12 +142,21 @@ jobs:
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
           echo "JWT_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: docker compose config --quiet
-      - name: Check migrations and backend health across restart
+      - name: Check migrations, frontend, nginx recovery and backend health
         run: |
           trap 'docker compose down -v' EXIT
           docker compose up --build -d --wait
           docker compose exec -T backend alembic current --check-heads
           curl --fail --show-error http://127.0.0.1:8000/health
+          check_frontend() {
+            curl -fsS http://127.0.0.1:8080/login -o /tmp/login.html
+            grep -Fq '<div id="root">' /tmp/login.html
+            curl -fsS --retry 8 --retry-delay 2 --retry-connrefused --max-time 5 http://127.0.0.1:8080/health -o /tmp/health.json
+            python3 -c 'import json; assert json.load(open("/tmp/health.json"))["status"] == "ok"'
+          }
+          check_frontend
+          docker compose up -d --wait --force-recreate --no-deps backend
+          check_frontend
           python3 - <<'PY'
           import json
           from pathlib import Path
