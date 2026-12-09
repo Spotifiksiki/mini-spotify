@@ -1,4 +1,4 @@
-from app.services.favorites import add_favorite, remove_favorite
+from app.services.favorites import remove_favorite
 from unittest.mock import MagicMock
 from uuid import uuid4
 

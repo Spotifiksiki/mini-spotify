@@ -8,7 +8,6 @@ from sqlalchemy import text
 
 from app.core.config import settings
 from app.db.session import engine
-from app.models.user import User
 from app.models.playlist import Playlist
 
 

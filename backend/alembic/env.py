@@ -8,7 +8,6 @@ from app.models.auth_session import AuthSession  # noqa: F401
 from app.models.favorite import Favorite  # noqa: F401
 from app.models.playlist import Playlist  # noqa: F401
 from app.models.playlist_track import PlaylistTrack  # noqa: F401
-from app.models.track import Track, TrackLicense  # noqa: F401
 from app.models.user import User  # noqa: F401
 from app.models.track import Track, TrackLicense  # noqa: F401
 
