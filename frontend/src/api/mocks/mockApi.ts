@@ -67,7 +67,7 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
     return {
         async registerUser(body){
             await sleep(latencyMs)
-            if (!EMAIL_PATTERN.test(body.email) || !body.login.trim() || [...body.login].length > 50 || body.password.length < 8) {
+            if (!EMAIL_PATTERN.test(body.email) || !body.login.trim() || [...body.login].length > 50 || [...body.password].length < 8) {
                 throw new ApiError({ kind: 'http', status: 422, code: 'validation_error', message: CODE_MESSAGES.validation_error })
             }
             if (users.some((user) => user.email.toLowerCase() === body.email.toLowerCase() || user.login === body.login)){

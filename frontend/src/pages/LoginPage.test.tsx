@@ -7,15 +7,20 @@ import { ApiError } from '../api/errors'
 
 const mocks = vi.hoisted(() => ({
     loginUser: vi.fn(),
+    demoCredentials: undefined as { email: string; password: string } | undefined,
 }))
 
 vi.mock('../api', () => ({
     api: { loginUser: mocks.loginUser },
+    get demoLoginCredentials() { return mocks.demoCredentials },
 }))
 
 import LoginPage from './LoginPage'
 
-afterEach(() => vi.clearAllMocks())
+afterEach(() => {
+    mocks.demoCredentials = undefined
+    vi.clearAllMocks()
+})
 
 function setInputValue(input: HTMLInputElement, value: string) {
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
@@ -64,6 +69,25 @@ it('sends credentials to the API and opens the catalog after login', async () =>
     expect(router.state.location.pathname).toBe('/catalog')
 
     await cleanup(root, router)
+})
+
+it('offers demo sign-in only when mock credentials are available', async () => {
+    const real = await renderLogin()
+    expect(real.container.textContent).not.toContain('Войти как demo')
+    await cleanup(real.root, real.router)
+
+    mocks.demoCredentials = { email: 'demo@example.com', password: 'password123' }
+    let resolveLogin!: () => void
+    mocks.loginUser.mockReturnValueOnce(new Promise<void>((resolve) => { resolveLogin = resolve }))
+    const mock = await renderLogin()
+    const demoButton = Array.from(mock.container.querySelectorAll('button'))
+        .find((button) => button.textContent === 'Войти как demo')!
+    await act(async () => demoButton.click())
+    expect(demoButton.disabled).toBe(true)
+    expect(mocks.loginUser).toHaveBeenCalledExactlyOnceWith(mocks.demoCredentials)
+    await act(async () => resolveLogin())
+    expect(mock.router.state.location.pathname).toBe('/catalog')
+    await cleanup(mock.root, mock.router)
 })
 
 it('shows a failed logout message only once', async () => {

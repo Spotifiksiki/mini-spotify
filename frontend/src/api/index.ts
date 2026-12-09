@@ -1,8 +1,11 @@
 import { createHttpApi, type ApiClient } from './client'
+import { DEMO_CREDENTIALS } from './mocks/data'
 import { createMockApi } from './mocks/mockApi'
 import { session } from './session'
 
 const useMocks = import.meta.env.VITE_USE_MOCKS === 'true'
+
+export const demoLoginCredentials = useMocks ? DEMO_CREDENTIALS : undefined
 
 export const api: ApiClient = useMocks
     ? createMockApi()

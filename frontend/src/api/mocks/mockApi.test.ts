@@ -39,8 +39,16 @@ describe('mock API', () => {
         { email: 'new@example.com', login: ' ', password: 'password123' },
         { email: 'new@example.com', login: 'x'.repeat(51), password: 'password123' },
         { email: 'new@example.com', login: 'New', password: 'short' },
+        { email: 'new@example.com', login: 'New', password: '🎵'.repeat(4) },
     ])('rejects invalid registration data: %j', async (body) => {
         await expect(api().registerUser(body)).rejects.toMatchObject({ status: 422, code: 'validation_error' })
+    })
+
+    it('accepts a 50-code-point username and an eight-code-point password', async () => {
+        const login = '🎵'.repeat(50)
+        const password = '🎵'.repeat(8)
+        await expect(api().registerUser({ email: 'unicode@example.com', login, password }))
+            .resolves.toMatchObject({ login })
     })
 
     it('logs in, refreshes, and logs out a demo user', async () => {
