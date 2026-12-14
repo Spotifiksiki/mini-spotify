@@ -42,13 +42,13 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
         },
     }
 
-    function issueTokens(user: MockUser): TokenResponse {
+    function issueTokens(user: MockUser, newSession = false): TokenResponse {
         const tokens: TokenResponse = {
             access_token: `${TOKEN_PREFIX}${user.id}`,
             token_type: 'bearer',
             expires_in: ACCESS_TOKEN_TTL_SECONDS,
         }
-        session.setSession(tokens)
+        session.setSession(tokens, newSession)
         return tokens
     }
 
@@ -63,6 +63,16 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
             throw new ApiError({ kind: 'unauthorized', status: 401, code: 'unauthorized', message: SESSION_EXPIRED_MESSAGE })
         }
         return user
+    }
+
+    function assertCurrentSession(generation: number): void {
+        if (session.getGeneration() !== generation) {
+            throw new ApiError({
+                kind: 'unauthorized',
+                status: 401,
+                message: SESSION_EXPIRED_MESSAGE,
+            })
+        }
     }
 
     return {
@@ -94,11 +104,13 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
                 throw new ApiError({ kind: 'unauthorized', status: 401, code: 'unauthorized', message: INVALID_CREDENTIALS_MESSAGE })
             }
             refreshCookie.set(user.id)
-            return issueTokens(user)
+            return issueTokens(user, true)
         },
 
         async refreshAccessToken() {
+            const generation = session.getGeneration()
             await sleep(latencyMs)
+            assertCurrentSession(generation)
             const user = users.find((candidate) => candidate.id === refreshCookie.get())
             if (!user) {
                 refreshCookie.set(null)
@@ -109,7 +121,11 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
         },
 
         async logoutUser() {
+            const generation = session.getGeneration()
             await sleep(latencyMs)
+            if (session.getGeneration() !== generation) {
+                return
+            }
             refreshCookie.set(null)
             session.clear()
         },
@@ -160,8 +176,11 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
             }
         },
         async recordListeningEvent(body) {
+            const generation = session.getGeneration()
             const user = requireUser()
             await sleep(latencyMs)
+
+            assertCurrentSession(generation)
 
             if (requireUser().id !== user.id) {
                 throw new ApiError({
@@ -251,9 +270,12 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
         },
 
         async listListeningHistory(query = {}) {
+            const generation = session.getGeneration()
             const user = requireUser()
 
             await sleep(latencyMs)
+
+            assertCurrentSession(generation)
 
             if (requireUser().id !== user.id) {
                 throw new ApiError({
