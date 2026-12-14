@@ -16,7 +16,11 @@ import type {
     TokenResponse,
     Track,
     TrackPage,
-    User
+    User,
+    ListeningEvent,
+    ListeningEventWrite,
+    ListeningEventPage,
+    ListeningHistoryQuery,
 } from './types'
 
 export interface ApiClient {
@@ -28,6 +32,8 @@ export interface ApiClient {
     listTracks(query?: ListTrackQuery): Promise<TrackPage>
     getTrack(trackId: string): Promise<Track>
     createTrackAudioUrl(trackId: string): Promise<AudioUrl>
+    recordListeningEvent(body: ListeningEventWrite): Promise<ListeningEvent>
+    listListeningHistory(query?: ListeningHistoryQuery): Promise<ListeningEventPage>
 }
 
 const REQUEST_TIMEOUT_MS = 15_000
@@ -38,8 +44,8 @@ type QueryValue = string | number | boolean | undefined | null
 interface RequestOptions {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
     path: string
-    query?: object 
-    body?: unknown 
+    query?: object
+    body?: unknown
     auth?: boolean
     unauthorizedMessage?: string
 }
@@ -183,5 +189,7 @@ export function createHttpApi(baseUrl: string): ApiClient {
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),
         createTrackAudioUrl: (trackId) => request<AudioUrl>({ method: 'POST', path: `/tracks/${encodeURIComponent(trackId)}/audio-url` }),
+        recordListeningEvent: (body) => request<ListeningEvent>({ method: 'POST', path: '/listening-events', body }),
+        listListeningHistory: (query) => request<ListeningEventPage>({ method: 'GET', path: '/users/me/listening-history', query }),
     }
 }
