@@ -1,9 +1,10 @@
 """Модель итоговых событий воспроизведения для конкретного пользователя."""
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import (
-    CheckConstraint, DateTime, Float, ForeignKey, Index, Integer,
+    CheckConstraint, DateTime, Numeric, ForeignKey, Index, Integer,
     String, UniqueConstraint, func, text,
 )
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
@@ -41,16 +42,19 @@ class ListeningEvent(Base):
         nullable=False,
     )
     track_id: Mapped[UUID] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("tracks.id", ondelete="CASCADE"),
+        PG_UUID(as_uuid=True), ForeignKey("tracks.id", ondelete="RESTRICT"),
         nullable=False,
     )
     event_type: Mapped[str] = mapped_column(String(9), nullable=False)
     position_ms: Mapped[int] = mapped_column(Integer, nullable=False)
     played_ms: Mapped[int] = mapped_column(Integer, nullable=False)
-    listen_ratio: Mapped[float] = mapped_column(Float, nullable=False)
+    listen_ratio: Mapped[Decimal] = mapped_column(Numeric(5, 4), nullable=False)
     client_event_id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), nullable=False,
     )
+    # Отпечаток исходных полей для точного сравнения повторных запросов.
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+
     occurred_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False,
         server_default=func.current_timestamp(),
