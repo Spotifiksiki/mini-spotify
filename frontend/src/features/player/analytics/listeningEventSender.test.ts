@@ -195,7 +195,7 @@ describe('sendListeningEvent', () => {
         expect(request).toHaveBeenCalledTimes(3)
     })
 
-    it.each([401, 404, 409, 422])(
+    it.each([401, 403, 404, 409, 422])(
         'does not retry HTTP error %i',
         async (status) => {
             const request = vi.spyOn(
