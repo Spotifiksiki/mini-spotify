@@ -1,4 +1,4 @@
-"""Persist final playback events for the owning user."""
+"""Модель итоговых событий воспроизведения для конкретного пользователя."""
 from datetime import datetime
 from uuid import UUID
 
