@@ -1,4 +1,7 @@
 """Транзакционная запись событий и однозначное определение типа прослушивания."""
+import hashlib
+import json
+from decimal import Decimal, ROUND_HALF_UP
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -36,15 +39,19 @@ def validate_event(payload: ListeningEventWrite, duration_ms: int) -> None:
         _invalid()
 
 
-def _same_event(event: ListeningEvent, payload: ListeningEventWrite) -> bool:
-    return (
-        event.track_id == payload.track_id
-        and event.event_type == payload.event_type
-        and event.position_ms == payload.position_ms
-        and event.played_ms == payload.played_ms
-        and event.listen_ratio == payload.listen_ratio
-        and event.client_event_id == payload.client_event_id
+def _event_hash(payload: ListeningEventWrite) -> str:
+    """Хеш исходных полей, не зависящий от округления в PostgreSQL."""
+    canonical = json.dumps(
+        payload.model_dump(mode="json"),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
     )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _same_event(event: ListeningEvent, payload: ListeningEventWrite) -> bool:
+    return event.request_hash == _event_hash(payload)
 
 
 def _existing_or_conflict(
@@ -65,6 +72,7 @@ def record_event(
     Уникальное ограничение PostgreSQL и ON CONFLICT защищают от дубликатов
     в том числе при одновременных повторных запросах клиента.
     """
+    request_hash = _event_hash(payload)
     lookup = (
         select(ListeningEvent)
         .where(
@@ -93,7 +101,11 @@ def record_event(
             event_type=payload.event_type,
             position_ms=payload.position_ms,
             played_ms=payload.played_ms,
-            listen_ratio=payload.listen_ratio,
+            # Храним долю с четырьмя десятичными знаками по архитектуре.
+            listen_ratio=(
+                Decimal(payload.played_ms) / Decimal(duration_ms)
+            ).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP),
+            request_hash=request_hash,
             client_event_id=payload.client_event_id,
         )
         .on_conflict_do_nothing(
@@ -120,6 +132,9 @@ def list_history(
         select(func.count()).select_from(ListeningEvent)
         .where(ListeningEvent.user_id == user_id)
     ) or 0
+    # При огромном номере страницы избегаем переполнения BIGINT в OFFSET.
+    if (page - 1) * page_size >= total:
+        return [], total
     events = list(
         db.scalars(
             select(ListeningEvent)
