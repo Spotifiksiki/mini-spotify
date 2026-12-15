@@ -1,4 +1,4 @@
-"""Fast checks of the frozen OpenAPI playback thresholds (no DB required)."""
+"""Проверки утверждённых порогов OpenAPI без подключения к базе данных."""
 from uuid import uuid4
 
 import pytest
@@ -51,7 +51,7 @@ def valid_payload(**changes):
 
 
 def test_validate_accepts_valid_seek_position():
-    # Seeking changes final position; it cannot inflate unique played time.
+    # Перемотка меняет конечную позицию, но не увеличивает уникальное время прослушивания.
     validate_event(valid_payload(position_ms=70_000), 100_000)
 
 
