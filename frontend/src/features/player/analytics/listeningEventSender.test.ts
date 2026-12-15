@@ -195,6 +195,22 @@ describe('sendListeningEvent', () => {
         expect(request).toHaveBeenCalledTimes(3)
     })
 
+    it('does not notify history after final delivery failure', async () => {
+        vi.spyOn(api, 'recordListeningEvent').mockRejectedValue(
+            new ApiError({ kind: 'network', message: 'Offline' }),
+        )
+        const listener = vi.fn()
+        const unsubscribe = subscribeToListeningHistory(listener)
+        try {
+            const result = sendListeningEvent(createEvent())
+            await vi.runAllTimersAsync()
+            await expect(result).resolves.toBe(false)
+            expect(listener).not.toHaveBeenCalled()
+        } finally {
+            unsubscribe()
+        }
+    })
+
     it.each([401, 403, 404, 409, 422])(
         'does not retry HTTP error %i',
         async (status) => {
