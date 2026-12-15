@@ -1,11 +1,12 @@
 """Интеграционные HTTP-тесты событий и истории с PostgreSQL."""
 from types import SimpleNamespace
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import select, text
+from sqlalchemy import delete, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
@@ -204,3 +205,46 @@ def test_history_pagination_order_and_short_track(api):
         params={"page": 0, "page_size": 101}, headers=api.own,
     )
     assert invalid.status_code == 422
+
+    huge_page = api.client.get(
+        ROOT + "/users/me/listening-history",
+        params={"page": str(10**30), "page_size": 2}, headers=api.own,
+    )
+    assert huge_page.status_code == 200, huge_page.text
+    assert huge_page.json()["items"] == []
+    assert huge_page.json()["total"] == 5
+
+def test_track_with_history_cannot_be_deleted(api):
+    """Решение O11: удаление трека с историей должно быть запрещено."""
+    track = api.tracks[0]
+    saved = post(api, payload(track, played=12_000))
+    assert saved.status_code == 201, saved.text
+
+    with Session(bind=api.connection, join_transaction_mode="create_savepoint") as db:
+        with pytest.raises(IntegrityError):
+            with db.begin_nested():
+                db.execute(delete(Track).where(Track.id == track.id))
+        assert db.scalar(select(Track.id).where(Track.id == track.id)) == track.id
+        assert db.get(ListeningEvent, UUID(saved.json()["id"])) is not None
+
+
+def test_numeric_ratio_and_exact_retry_payload(api):
+    """Округление NUMERIC(5,4) не должно скрывать конфликт повторных запросов."""
+    data = payload(api.tracks[0], played=12_345)
+    assert data["listen_ratio"] == 0.12345
+    first = post(api, data)
+    assert first.status_code == 201, first.text
+    assert first.json()["listen_ratio"] == 0.1235
+
+    repeated = post(api, data)
+    assert repeated.status_code == 200
+    assert repeated.json() == first.json()
+
+    # Отличие меньше точности NUMERIC(5,4), но содержимое запроса изменено.
+    conflict = post(api, {**data, "listen_ratio": data["listen_ratio"] + 5e-7})
+    assert conflict.status_code == 409, conflict.text
+    assert conflict.json()["code"] == "conflict"
+
+    history = api.client.get(ROOT + "/users/me/listening-history", headers=api.own)
+    assert history.status_code == 200
+    assert history.json()["items"][0]["listen_ratio"] == 0.1235
