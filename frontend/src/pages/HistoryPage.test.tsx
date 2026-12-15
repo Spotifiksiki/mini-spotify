@@ -335,6 +335,31 @@ describe('HistoryPage', () => {
             .toContain(track.title)
     })
 
+    it('keeps the current page when a listening event triggers a reload', async () => {
+        load
+            .mockResolvedValueOnce(createPage([createEntry()], 1, 40))
+            .mockResolvedValueOnce(createPage([createEntry()], 2, 40))
+            .mockResolvedValueOnce(createPage([createEntry()], 2, 41))
+
+        await renderPage()
+        await clickButton('Далее')
+        await act(async () => { notifyListeningHistoryUpdated() })
+
+        expect(load).toHaveBeenLastCalledWith(
+            { page: 2, page_size: 20 },
+            session.getGeneration(),
+        )
+        expect(container.textContent).toContain('Страница 2 из 3')
+    })
+
+    it('unsubscribes from listening updates after leaving the page', async () => {
+        load.mockResolvedValue(createPage())
+        await renderPage()
+        await act(async () => { root.render(<div />) })
+        await act(async () => { notifyListeningHistoryUpdated() })
+        expect(load).toHaveBeenCalledTimes(1)
+    })
+
     it('ignores stale history responses', async () => {
         const oldRequest = deferred<HistoryPageData>()
 
