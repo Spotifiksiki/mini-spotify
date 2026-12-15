@@ -1,11 +1,12 @@
-# Listening events and history (Issue #47)
+# События прослушивания и история пользователя (Issue #47)
 
-The API contract is frozen in `docs/openapi.yaml` (do not change thresholds
-independently). Both endpoints require an access bearer token.
+Контракт API зафиксирован в `docs/openapi.yaml`. Менять пороги независимо
+от него нельзя. Для обоих эндпоинтов требуется авторизация с помощью
+токена доступа Bearer.
 
 ## POST /api/v1/listening-events
 
-The player sends one **final** event per playback:
+После каждого воспроизведения плеер отправляет **одно итоговое событие**:
 
 ```json
 {
@@ -18,39 +19,68 @@ The player sends one **final** event per playback:
 }
 ```
 
-`played_ms` is the union of **unique, actually played intervals**, not
-the current playhead position. Seeking and replaying the same interval do not
-increase the counted duration. Pausing without any actual playback produces
-no event.
+`played_ms` — суммарная длительность **уникальных фактически
+прослушанных интервалов**, а не положение ползунка плеера.
+Перемотка и повторное воспроизведение уже учтённого фрагмента
+не увеличивают `played_ms`. Если воспроизведения не было
+(например, пользователь только поставил трек на паузу),
+событие не отправляется.
 
-The Backend validates `1 <= played_ms <= track.duration_ms`,
-`0 <= position_ms <= track.duration_ms`,
-`listen_ratio ~= played_ms / duration_ms`, and the event type:
+Backend проверяет:
 
-1. `completed` if `played_ms >= 70% * duration_ms`;
-2. otherwise `listened` if
-   `played_ms >= max(10000, 10% * duration_ms)`;
-3. otherwise `skipped`.
+- `1 <= played_ms <= track.duration_ms`;
+- `0 <= position_ms <= track.duration_ms`;
+- `listen_ratio` соответствует `played_ms / track.duration_ms`
+  (допустимая погрешность реализации — `0.000001`);
+- `event_type` соответствует утверждённым порогам.
 
-A track shorter than ten seconds can still be `completed`.
+Тип события определяется **строго в указанном порядке**:
 
-The same `client_event_id` must be reused for retrying the **same**
-playback. Identical retries return `200` with the original event, new
-events return `201`, and reused IDs with different payloads return
-`409`. Events are unique per user, so a later playback of the same
-track has a different client event ID. The server checks numerical
-consistency, but cannot independently prove actual playback.
+1. `completed` — прослушано не менее 70% длительности трека.
+2. Иначе `listened` — прослушано не менее 10 секунд **и**
+   не менее 10% длительности трека.
+3. Иначе `skipped`.
+
+Короткий трек продолжительностью менее 10 секунд также может получить
+тип `completed`, если достигнут порог 70%.
+
+При повторной отправке **того же события** Frontend обязан использовать
+прежний `client_event_id`:
+
+- новое событие: `201 Created`;
+- полностью идентичный повтор: `200 OK`, возвращается существующая запись;
+- прежний `client_event_id` с другим содержимым: `409 Conflict`.
+
+Уникальность `client_event_id` проверяется в пределах одного пользователя.
+Если пользователь прослушал тот же трек ещё раз, новое воспроизведение
+должно получить новый `client_event_id`.
+
+Сервер проверяет числовые границы и согласованность полей, но
+не может самостоятельно доказать, что воспроизведение действительно
+происходило. Учёт уникальных интервалов выполняет Frontend.
 
 ## GET /api/v1/users/me/listening-history
 
-Accepts `page` (default 1) and `page_size` (default 20, maximum 100).
-Returns `{items, page, page_size, total}`, ordered by `occurred_at`
-descending, then event `id` ascending. A user sees **only their own**
-events.
+Эндпоинт возвращает историю **только текущего пользователя**.
+Параметры запроса:
 
-## Testing
+- `page` — номер страницы, начиная с 1 (по умолчанию 1);
+- `page_size` — размер страницы от 1 до 100 (по умолчанию 20).
 
-Run `BACKEND_TRUSTED_HOSTS=testserver,localhost,127.0.0.1,backend uv run --locked pytest -q`
-from `backend/`. The integration tests use only the isolated PostgreSQL
-database named `mini_spotify_test`; other local databases skip those tests.
-GitHub Actions provisions this test DB and applies Alembic migrations.
+Ответ содержит поля `{items, page, page_size, total}`.
+События сортируются сначала по `occurred_at` от новых к старым,
+а при совпадении времени — по `id` по возрастанию.
+
+## Тестирование
+
+Из каталога `backend/` выполните:
+
+```bash
+BACKEND_TRUSTED_HOSTS=testserver,localhost,127.0.0.1,backend uv run --locked pytest -q
+```
+
+Интеграционные тесты запускаются только с отдельной базой PostgreSQL
+`mini_spotify_test`. При другой конфигурации БД они пропускаются,
+чтобы не повредить рабочие данные. В GitHub Actions тестовая база
+создаётся автоматически, затем применяются миграции Alembic
+и запускаются тесты.
