@@ -1,4 +1,4 @@
-"""Request and response models from docs/openapi.yaml (Listening)."""
+"""Схемы запросов и ответов для событий прослушивания из docs/openapi.yaml."""
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
