@@ -1,13 +1,15 @@
-import { createBrowserRouter, redirect } from "react-router";
+import { redirect } from "react-router";
+import type { RouteObject } from 'react-router'
 import Layout from "../components/layout/Layout";
 import CatalogPage from "../pages/CatalogPage";
 import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/NotFoundPage";
+import ProfilePage from '../pages/ProfilePage'
 import RegisterPage from "../pages/RegisterPage";
 import RouteErrorPage from "../pages/RouteErrorPage";
 import { redirectIfAuthenticated, requireAuth, restoreOnStart } from "./guards";
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
     {
         path: '/',
         element: <Layout/>,
@@ -18,8 +20,9 @@ export const router = createBrowserRouter([
             { index: true, loader:() => redirect('/catalog') },
             { path: 'login', loader: redirectIfAuthenticated, element: <LoginPage/> },
             { path: 'register', loader: redirectIfAuthenticated, element: <RegisterPage/> },
+            { path: 'profile', loader: requireAuth, element: <ProfilePage/> },
             { path: 'catalog', loader: requireAuth, element: <CatalogPage/> },
             { path: '*', element: <NotFoundPage/> },
         ]
     }
-])
+]
