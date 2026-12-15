@@ -28,14 +28,14 @@ export function classifyPlayback(
         return null
     }
 
-    const listenRatio = played / durationMs
+    const listenRatio = Math.min(played / durationMs, 1)
 
     let eventType: ListeningEventType
 
-    if (listenRatio >= 0.7) {
+    if (played * 10 >= durationMs * 7) {
         eventType = 'completed'
     } else if (
-        listenRatio >= 0.1 &&
+        played * 10 >= durationMs &&
         played >= 10000
     ) {
         eventType = 'listened'

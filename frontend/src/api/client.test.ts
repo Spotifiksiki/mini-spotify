@@ -12,6 +12,27 @@ beforeEach(() => {
 })
 
 describe('HTTP API session handling', () => {
+    it.each([200, 201])('accepts listening event response %i', async (status) => {
+        const event = {
+            track_id: '00000000-0000-4000-8000-000000000001',
+            event_type: 'listened' as const,
+            position_ms: 20000,
+            played_ms: 20000,
+            listen_ratio: 0.2,
+            client_event_id: crypto.randomUUID(),
+        }
+        const response = { ...event, id: crypto.randomUUID(), occurred_at: '2026-12-15T12:00:00Z' }
+        const fetchMock = vi.fn(async () => json(response, status))
+        vi.stubGlobal('fetch', fetchMock)
+        session.setSession({ access_token: 'test-token', expires_in: 28800 }, true)
+
+        await expect(createHttpApi('/api/v1').recordListeningEvent(event)).resolves.toEqual(response)
+        expect(fetchMock).toHaveBeenCalledWith(
+            '/api/v1/listening-events',
+            expect.objectContaining({ method: 'POST', body: JSON.stringify(event) }),
+        )
+    })
+
     it('does not refresh again when a late 401 belongs to an older token', async () => {
         let releaseLate!: () => void
         const late = new Promise<void>((resolve) => { releaseLate = resolve })

@@ -18,6 +18,8 @@ import {
 import { isAudioSourceExpired, resolveTrackAudioSource, shouldRefreshAudioSource } from './audioSource'
 import type { AudioSource } from './audioSource'
 import { getAudioRefreshDelay, getAudioRefreshRetryDelay } from './audioRefresh'
+import { sendListeningEvent } from './analytics/listeningEventSender'
+import { PlaybackTracker } from './analytics/playbackTracker'
 import type { AudioSourceResolver } from './types'
 import { addToQueue as appendQueueTrack, canPlayNext, canPlayPrevious, createEmptyQueue, createQueue, getCurrentEntry, moveNext, movePrevious, removeFromQueue as removeQueueEntry, clearPreviousTracks as removePreviousEntries, clearUpcomingTracks as removeUpcomingEntries } from './queue'
 
@@ -64,6 +66,19 @@ export function PlayerProvider({
     const loadingRef = useRef(false)
     const endedRef = useRef(false)
     const failedRef = useRef(false)
+    const playbackRef = useRef<{ tracker: PlaybackTracker; generation: number } | null>(null)
+    const capturePlayback = useCallback(() => {
+        const audio = audioRef.current
+        if (audio && playbackRef.current) playbackRef.current.tracker.capture(audio.played)
+    }, [])
+    const finishPlayback = useCallback(() => {
+        const playback = playbackRef.current
+        if (!playback) return
+        capturePlayback()
+        playbackRef.current = null
+        const event = playback.tracker.finish(audioRef.current?.currentTime ?? 0)
+        if (event) void sendListeningEvent(event, playback.generation).catch(() => undefined)
+    }, [capturePlayback])
     const clearRefreshTimer = useCallback(() => {
         if (refreshTimerRef.current !== null) {
             clearTimeout(refreshTimerRef.current)
@@ -110,6 +125,7 @@ export function PlayerProvider({
     const replaceSource = useCallback((source: AudioSource, position: number) => {
         const audio = audioRef.current
         if (!audio) return
+        capturePlayback()
         replacementVersionRef.current += 1
         replacingSourceRef.current = true
         pendingPositionRef.current = position
@@ -120,7 +136,7 @@ export function PlayerProvider({
         preparedSourceRef.current = null
         sourceReadyRef.current = true
         failedRef.current = false
-    }, [])
+    }, [capturePlayback])
 
     const ensureFreshSource = useCallback(async (track: Track, generation: number, force = false, isCurrent: () => boolean = () => true) => {
         const active = audioSourceRef.current
@@ -150,6 +166,7 @@ export function PlayerProvider({
     )
 
     const stop = useCallback(() => {
+        finishPlayback()
         operationRef.current += 1
         seekRequestRef.current += 1
         sourceGenerationRef.current += 1
@@ -176,7 +193,7 @@ export function PlayerProvider({
         }
 
         dispatch({ type: 'RESET' })
-    }, [clearRefreshTimer])
+    }, [clearRefreshTimer, finishPlayback])
 
     const startTrack = useCallback(
         async (track: Track) => {
@@ -186,6 +203,7 @@ export function PlayerProvider({
                 return
             }
 
+            finishPlayback()
             const operation = ++operationRef.current
             seekRequestRef.current += 1
             sourceGenerationRef.current += 1
@@ -202,6 +220,9 @@ export function PlayerProvider({
             loadingRef.current = true
             endedRef.current = false
             failedRef.current = false
+            playbackRef.current = session.getToken()
+                ? { tracker: new PlaybackTracker(track), generation: session.getGeneration() }
+                : null
 
             audio.pause()
             audio.removeAttribute('src')
@@ -258,7 +279,7 @@ export function PlayerProvider({
                 })
             }
         },
-        [resolveAudioSource, clearRefreshTimer, scheduleRefresh],
+        [resolveAudioSource, clearRefreshTimer, scheduleRefresh, finishPlayback],
     )
 
     const playTrack = useCallback(
@@ -439,6 +460,11 @@ export function PlayerProvider({
             return
         }
 
+        if (endedRef.current || audio.ended) {
+            await startTrack(track)
+            return
+        }
+
         const operation = ++operationRef.current
         const generation = sourceGenerationRef.current
 
@@ -456,11 +482,6 @@ export function PlayerProvider({
                 }
                 return
             }
-            if (endedRef.current || audio.ended) {
-                audio.currentTime = 0
-                endedRef.current = false
-            }
-
             dispatch({ type: 'LOADING' })
 
             await audio.play()
@@ -709,6 +730,7 @@ export function PlayerProvider({
             playRequestedRef.current = false
             playStartedRef.current = false
             endedRef.current = true
+            finishPlayback()
 
             dispatch({ type: 'ENDED' })
 
@@ -731,6 +753,7 @@ export function PlayerProvider({
             playRequestedRef.current = false
             playStartedRef.current = false
             failedRef.current = true
+            finishPlayback()
             replacingSourceRef.current = false
             pendingPositionRef.current = null
 
@@ -806,13 +829,15 @@ export function PlayerProvider({
             audio.removeAttribute('src')
             audio.load()
         }
-    }, [clearRefreshTimer])
+    }, [clearRefreshTimer, finishPlayback])
 
     useEffect(() => {
+        let generation = session.getGeneration()
         return session.subscribe(() => {
-            if (!session.getToken()) {
+            if (!session.getToken() || session.getGeneration() !== generation) {
                 stop()
             }
+            generation = session.getGeneration()
         })
     }, [stop])
 
