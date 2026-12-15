@@ -33,6 +33,107 @@ afterEach(async () => {
     vi.restoreAllMocks()
 })
 
+function searchCatalog(search: string, genre: string) {
+    const form = container.querySelector<HTMLFormElement>('form[role="search"]')!
+    form.querySelector<HTMLInputElement>('[name="search"]')!.value = search
+    form.querySelector<HTMLInputElement>('[name="genre"]')!.value = genre
+    form.requestSubmit()
+}
+
+function paginationButton(label: string) {
+    return [...container.querySelectorAll<HTMLButtonElement>('.catalog-pagination button')]
+        .find((button) => button.textContent === label)!
+}
+
+function catalogResponse(title: string, page = 1, total = 41): TrackPage {
+    return {
+        items: [{
+            id: '00000000-0000-4000-8000-000000000001',
+            title,
+            artist: 'Исполнитель',
+            album: 'Альбом',
+            genre: 'rock',
+            duration_ms: 1000,
+            cover_url: null,
+            attribution: { creator: 'Исполнитель', source_url: 'https://example.com', license: 'CC BY 4.0' },
+        }],
+        page,
+        page_size: 20,
+        total,
+    }
+}
+
+it('sends both filters, keeps them during pagination and resets page on a new search', async () => {
+    const listTracks = vi.spyOn(api, 'listTracks')
+        .mockImplementation(async (params) => catalogResponse('Трек', params?.page))
+    await act(async () => root.render(<PlayerProvider><CatalogPage /></PlayerProvider>))
+
+    expect(listTracks).toHaveBeenLastCalledWith({ q: undefined, genre: undefined, page: 1, page_size: 20 })
+    expect(paginationButton('Предыдущая').getAttribute('aria-disabled')).toBe('true')
+
+    await act(async () => searchCatalog('  туман  ', '  rock  '))
+    expect(listTracks).toHaveBeenLastCalledWith({ q: 'туман', genre: 'rock', page: 1, page_size: 20 })
+    const next = paginationButton('Следующая')
+    next.focus()
+    await act(async () => next.click())
+    expect(listTracks).toHaveBeenLastCalledWith({ q: 'туман', genre: 'rock', page: 2, page_size: 20 })
+    expect(container.textContent).toContain('Страница 2 из 3')
+    expect(document.activeElement).toBe(next)
+
+    await act(async () => next.click())
+    expect(listTracks).toHaveBeenLastCalledWith({ q: 'туман', genre: 'rock', page: 3, page_size: 20 })
+    expect(next.getAttribute('aria-disabled')).toBe('true')
+    await act(async () => next.click())
+    expect(listTracks).toHaveBeenCalledTimes(4)
+    await act(async () => paginationButton('Предыдущая').click())
+    expect(listTracks).toHaveBeenLastCalledWith({ q: 'туман', genre: 'rock', page: 2, page_size: 20 })
+
+    await act(async () => searchCatalog('туман', 'jazz'))
+    expect(listTracks).toHaveBeenLastCalledWith({ q: 'туман', genre: 'jazz', page: 1, page_size: 20 })
+    await act(async () => next.click())
+    await act(async () => searchCatalog('ночь', 'jazz'))
+    expect(listTracks).toHaveBeenLastCalledWith({ q: 'ночь', genre: 'jazz', page: 1, page_size: 20 })
+})
+
+it('ignores delayed results from a previous filter and shows an empty filtered result', async () => {
+    let resolveOld!: (page: TrackPage) => void
+    const listTracks = vi.spyOn(api, 'listTracks')
+        .mockResolvedValueOnce(catalogResponse('Начальный трек'))
+        .mockReturnValueOnce(new Promise((resolve) => { resolveOld = resolve }))
+        .mockResolvedValueOnce({ items: [], page: 1, page_size: 20, total: 0 })
+    await act(async () => root.render(<PlayerProvider><CatalogPage /></PlayerProvider>))
+
+    await act(async () => searchCatalog('старый запрос', 'rock'))
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Загрузка...')
+    expect(container.textContent).not.toContain('Начальный трек')
+
+    await act(async () => searchCatalog('', 'jazz'))
+    expect(listTracks).toHaveBeenLastCalledWith({ q: undefined, genre: 'jazz', page: 1, page_size: 20 })
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Ничего не найдено.')
+    await act(async () => resolveOld(catalogResponse('Запоздавший трек')))
+    expect(container.textContent).not.toContain('Запоздавший трек')
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('Ничего не найдено.')
+})
+
+it('retries a failed page with its search and genre intact', async () => {
+    const listTracks = vi.spyOn(api, 'listTracks')
+        .mockResolvedValueOnce(catalogResponse('Каталог'))
+        .mockResolvedValueOnce(catalogResponse('Первая страница'))
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockResolvedValueOnce(catalogResponse('Вторая страница', 2))
+    await act(async () => root.render(<PlayerProvider><CatalogPage /></PlayerProvider>))
+    await act(async () => searchCatalog('трек', 'rock'))
+    await act(async () => paginationButton('Следующая').click())
+    expect(container.querySelector('[role="alert"]')).not.toBeNull()
+    expect(container.textContent).not.toContain('Первая страница')
+
+    await act(async () => {
+        [...container.querySelectorAll('button')].find((button) => button.textContent === 'Повторить')!.click()
+    })
+    expect(listTracks).toHaveBeenLastCalledWith({ q: 'трек', genre: 'rock', page: 2, page_size: 20 })
+    expect(container.textContent).toContain('Вторая страница')
+})
+
 it('shows an empty catalog', async () => {
     vi.spyOn(api, 'listTracks').mockResolvedValue({ items: [], page: 1, page_size: 20, total: 0 })
     await act(async () => root.render(
