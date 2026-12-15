@@ -22,13 +22,14 @@ def upgrade() -> None:
         ),
         sa.Column(
             "track_id", sa.Uuid(),
-            sa.ForeignKey("tracks.id", ondelete="CASCADE"), nullable=False,
+            sa.ForeignKey("tracks.id", ondelete="RESTRICT"), nullable=False,
         ),
         sa.Column("event_type", sa.String(9), nullable=False),
         sa.Column("position_ms", sa.Integer(), nullable=False),
         sa.Column("played_ms", sa.Integer(), nullable=False),
-        sa.Column("listen_ratio", sa.Float(), nullable=False),
+        sa.Column("listen_ratio", sa.Numeric(5, 4), nullable=False),
         sa.Column("client_event_id", sa.Uuid(), nullable=False),
+        sa.Column("request_hash", sa.String(64), nullable=False),
         sa.Column(
             "occurred_at", sa.DateTime(timezone=True), nullable=False,
             server_default=sa.text("CURRENT_TIMESTAMP"),
