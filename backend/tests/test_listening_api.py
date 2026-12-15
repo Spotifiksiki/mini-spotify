@@ -1,4 +1,4 @@
-"""PostgreSQL-backed HTTP contract tests for listening events and history."""
+"""Интеграционные HTTP-тесты событий и истории с PostgreSQL."""
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -118,12 +118,12 @@ def test_create_idempotent_retry_conflict_and_user_scoping(api):
     assert conflict.status_code == 409
     assert conflict.json()["code"] == "conflict"
 
-    # Same track may be listened to again with a distinct client event ID.
+    # Повторное прослушивание того же трека допустимо с новым client_event_id.
     another = post(api, payload(api.tracks[0], played=20_000))
     assert another.status_code == 201
     assert another.json()["id"] != result["id"]
 
-    # Idempotency keys and history are scoped to the current user.
+    # Идентификаторы повторов и история изолированы по пользователям.
     second_user = post(api, data, other=True)
     assert second_user.status_code == 201
     assert second_user.json()["id"] != result["id"]
