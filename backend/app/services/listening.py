@@ -1,4 +1,4 @@
-"""Transactional listening events and deterministic classification."""
+"""Транзакционная запись событий и однозначное определение типа прослушивания."""
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -12,7 +12,7 @@ from app.schemas.listening import ListeningEventWrite
 
 
 def classify_event(played_ms: int, duration_ms: int) -> str:
-    """Check completed first, then listened, using integer thresholds."""
+    """Сначала проверяем completed, затем listened, избегая дробных порогов."""
     if duration_ms <= 0 or played_ms <= 0 or played_ms > duration_ms:
         raise ValueError("Invalid unique playback duration")
     if played_ms * 10 >= duration_ms * 7:
@@ -60,10 +60,10 @@ def _existing_or_conflict(
 def record_event(
     db: Session, user_id: UUID, payload: ListeningEventWrite,
 ) -> tuple[ListeningEvent, bool]:
-    """Create one final event or return the original on an identical retry.
+    """Создаём итоговое событие либо возвращаем ранее сохранённое при повторе.
 
-    PostgreSQL's unique constraint plus ON CONFLICT also handles concurrent
-    client retries without producing duplicate listening events.
+    Уникальное ограничение PostgreSQL и ON CONFLICT защищают от дубликатов
+    в том числе при одновременных повторных запросах клиента.
     """
     lookup = (
         select(ListeningEvent)
@@ -106,7 +106,7 @@ def record_event(
         db.commit()
         return event, True
 
-    # A concurrent request committed the same (user_id, client_event_id).
+    # Параллельный запрос уже сохранил событие с теми же user_id и client_event_id.
     event = db.scalar(lookup)
     if event is None:
         raise RuntimeError("Idempotency winner was not visible")
