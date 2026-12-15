@@ -1,0 +1,182 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "title": "Утренний туман",
+    "artist": "Северный ветер",
+    "album": "Рассвет",
+    "genre": "ambient",
+    "duration_ms": 214000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Северный ветер",
+      "source_url": "https://example.org/tracks/1",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "title": "Ночная трасса",
+    "artist": "Неоновый мост",
+    "album": "Город огней",
+    "genre": "synthwave",
+    "duration_ms": 187000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Неоновый мост",
+      "source_url": "https://example.org/tracks/2",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "title": "Пыль дорог",
+    "artist": "Рыжий лис",
+    "album": "Лесные истории",
+    "genre": "folk",
+    "duration_ms": 243000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Рыжий лис",
+      "source_url": "https://example.org/tracks/3",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "title": "Стеклянное море",
+    "artist": "Северный ветер",
+    "album": "Рассвет",
+    "genre": "ambient",
+    "duration_ms": 301000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Северный ветер",
+      "source_url": "https://example.org/tracks/4",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "title": "Бит на кухне",
+    "artist": "Лампа и Ко",
+    "album": "Домашние сессии",
+    "genre": "lo-fi",
+    "duration_ms": 156000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Лампа и Ко",
+      "source_url": "https://example.org/tracks/5",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "title": "Электричка в семь",
+    "artist": "Неоновый мост",
+    "album": "Город огней",
+    "genre": "synthwave",
+    "duration_ms": 199000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Неоновый мост",
+      "source_url": "https://example.org/tracks/6",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "title": "Тихий двор",
+    "artist": "Лампа и Ко",
+    "album": "Домашние сессии",
+    "genre": "lo-fi",
+    "duration_ms": 172000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Лампа и Ко",
+      "source_url": "https://example.org/tracks/7",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "title": "Костёр у реки",
+    "artist": "Рыжий лис",
+    "album": "Лесные истории",
+    "genre": "folk",
+    "duration_ms": 228000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Рыжий лис",
+      "source_url": "https://example.org/tracks/8",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000009",
+    "title": "Гроза в июле",
+    "artist": "Три грозы",
+    "album": "Лето",
+    "genre": "rock",
+    "duration_ms": 265000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Три грозы",
+      "source_url": "https://example.org/tracks/9",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000010",
+    "title": "Пульс",
+    "artist": "Три грозы",
+    "album": "Лето",
+    "genre": "rock",
+    "duration_ms": 208000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Три грозы",
+      "source_url": "https://example.org/tracks/10",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000011",
+    "title": "Полярный круг",
+    "artist": "Северный ветер",
+    "album": "Рассвет",
+    "genre": "ambient",
+    "duration_ms": 342000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Северный ветер",
+      "source_url": "https://example.org/tracks/11",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000012",
+    "title": "Слайды и пыль",
+    "artist": "Лампа и Ко",
+    "album": "Домашние сессии",
+    "genre": "lo-fi",
+    "duration_ms": 144000,
+    "cover_url": null,
+    "attribution": {
+      "creator": "Лампа и Ко",
+      "source_url": "https://example.org/tracks/12",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  }
+]
