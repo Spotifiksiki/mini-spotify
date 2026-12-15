@@ -1,4 +1,4 @@
-"""Authenticated listening events API matching docs/openapi.yaml."""
+"""API событий прослушивания с авторизацией по контракту docs/openapi.yaml."""
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Response
