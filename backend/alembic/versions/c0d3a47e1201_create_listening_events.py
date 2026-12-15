@@ -1,4 +1,4 @@
-"""Create listening events with per-user idempotency and history ordering."""
+"""Создание таблицы событий прослушивания с защитой от дублей и индексом истории."""
 import sqlalchemy as sa
 from alembic import op
 
