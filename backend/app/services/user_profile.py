@@ -22,6 +22,7 @@ class Interaction:
     track_id: UUID
     kind: str
     occurred_at: datetime | None = None
+    listen_ratio: float | None = None
 
 
 @dataclass(frozen=True)
@@ -45,16 +46,19 @@ def build_profile(
     if now.tzinfo is None:
         raise ValueError("now must be timezone aware")
     now = now.astimezone(UTC)
-    persistent: dict[UUID, float] = {}
-    positive_events: dict[UUID, float] = {}
-    negative_events: dict[UUID, float] = {}
+    persistent_terms: dict[UUID, list[float]] = {}
+    positive_terms: dict[UUID, list[float]] = {}
+    negative_terms: dict[UUID, list[float]] = {}
     recent_positive: list[tuple[datetime, UUID]] = []
     for signal in interactions:
         if signal.track_id not in vectors:
             continue
+        ratio = signal.listen_ratio
+        if ratio is not None and (not math.isfinite(ratio) or not 0 <= ratio <= 1):
+            raise ValueError("listen_ratio must be between zero and one")
         if signal.kind in {"favorite", "playlist"}:
             amount = weights.favorite if signal.kind == "favorite" else weights.playlist
-            persistent[signal.track_id] = min(5.0, persistent.get(signal.track_id, 0) + amount)
+            persistent_terms.setdefault(signal.track_id, []).append(amount)
             continue
         if signal.occurred_at is None or signal.occurred_at.tzinfo is None:
             continue
@@ -64,33 +68,37 @@ def build_profile(
         age_days = (now - timestamp).total_seconds() / 86_400
         decay = math.exp(-math.log(2) * age_days / weights.half_life_days)
         if signal.kind in {"completed", "listened"}:
-            amount = weights.completed if signal.kind == "completed" else weights.listened
-            positive_events[signal.track_id] = min(
-                3.0, positive_events.get(signal.track_id, 0) + amount * decay
-            )
+            base = weights.completed if signal.kind == "completed" else weights.listened
+            positive_terms.setdefault(signal.track_id, []).append(base * decay * (ratio if ratio is not None else 1))
             recent_positive.append((timestamp, signal.track_id))
         elif signal.kind == "skipped":
-            negative_events[signal.track_id] = min(
-                2.0, negative_events.get(signal.track_id, 0) + weights.skipped * decay
+            negative_terms.setdefault(signal.track_id, []).append(
+                weights.skipped * decay * (1 - ratio if ratio is not None else 1)
             )
 
+    persistent = {key: min(5.0, math.fsum(sorted(terms))) for key, terms in persistent_terms.items()}
+    positive_events = {key: min(3.0, math.fsum(sorted(terms))) for key, terms in positive_terms.items()}
+    negative_events = {key: min(2.0, math.fsum(sorted(terms))) for key, terms in negative_terms.items()}
     dimension = len(next(iter(vectors.values()))) if vectors else 0
-    positive = [0.0] * dimension
-    negative = [0.0] * dimension
     positive_ids = set(persistent) | set(positive_events)
-    for track_id in positive_ids:
-        amount = min(7.0, persistent.get(track_id, 0) + positive_events.get(track_id, 0))
-        for index, value in enumerate(vectors[track_id]):
-            positive[index] += amount * value
-    for track_id, amount in negative_events.items():
-        for index, value in enumerate(vectors[track_id]):
-            negative[index] += amount * value
+    sorted_positive_ids = sorted(positive_ids)
+    sorted_negative_ids = sorted(negative_events)
+    positive_amounts = {key: min(7.0, math.fsum((persistent.get(key, 0), positive_events.get(key, 0))))
+                        for key in positive_ids}
+    positive = [math.fsum(positive_amounts[key] * vectors[key][index] for key in sorted_positive_ids)
+                for index in range(dimension)]
+    negative = [math.fsum(negative_events[key] * vectors[key][index] for key in sorted_negative_ids)
+                for index in range(dimension)]
     positive_unit = unit(positive)
     if positive_unit is None:
         return UserProfile(None, {key: value / 2 for key, value in negative_events.items()}, ())
     negative_unit = unit(negative)
+    positive_norm = math.sqrt(math.fsum(value * value for value in positive))
+    negative_norm = math.sqrt(math.fsum(value * value for value in negative))
+    relative_negative_strength = min(1.0, negative_norm / positive_norm)
     raw = [
-        value - weights.negative_lambda * (negative_unit[index] if negative_unit else 0)
+        value - weights.negative_lambda * relative_negative_strength
+        * (negative_unit[index] if negative_unit else 0)
         for index, value in enumerate(positive_unit)
     ]
     ranked_recent = [track_id for _, track_id in sorted(recent_positive, key=lambda item: (-item[0].timestamp(), item[1]))]
