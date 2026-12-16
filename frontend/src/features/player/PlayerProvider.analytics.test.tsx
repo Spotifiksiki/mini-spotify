@@ -258,4 +258,38 @@ describe('PlayerProvider listening events', () => {
         expect(record.mock.calls[0]![0].client_event_id).not.toBe(record.mock.calls[1]![0].client_event_id)
     })
 
+    it('discards the tracker on unmount and ignores subsequent stale callbacks', async () => {
+        await renderPlayer()
+        await act(async () => { await player.playTrack(track) })
+        played = [[0, 10]]
+        Object.defineProperty(audio, 'error', { configurable: true, value: { code: 2 } })
+        await act(async () => { audio.dispatchEvent(new Event('error')) })
+        await act(async () => { root.render(null) })
+        await act(async () => { player.stop(); audio.dispatchEvent(new Event('ended')) })
+        expect(record).not.toHaveBeenCalled()
+    })
+
+    it('ignores media events from the previous source while the next source is pending', async () => {
+        let resolveNext!: (source: { url: string; expiresAt: null }) => void
+        const source = vi.fn()
+            .mockResolvedValueOnce({ url: '/first.mp3', expiresAt: null })
+            .mockReturnValueOnce(new Promise((resolve) => { resolveNext = resolve }))
+        await renderPlayer(source)
+        await act(async () => { await player.playTrack(track) })
+        played = [[0, 12]]
+        let next!: Promise<void>
+        await act(async () => { next = player.playTrack(second) })
+        played = []
+        Object.defineProperty(audio, 'ended', { configurable: true, value: true })
+        Object.defineProperty(audio, 'error', { configurable: true, value: { code: 2 } })
+        await act(async () => { audio.dispatchEvent(new Event('ended')); audio.dispatchEvent(new Event('error')) })
+        Object.defineProperty(audio, 'ended', { configurable: true, value: false })
+        Object.defineProperty(audio, 'error', { configurable: true, value: null })
+        await act(async () => { resolveNext({ url: '/second.mp3', expiresAt: null }); await next })
+        played = [[0, 15]]
+        await act(async () => { player.stop() })
+        expect(record.mock.calls.map(([event]) => [event.track_id, event.played_ms]))
+            .toEqual([[track.id, 12000], [second.id, 15000]])
+    })
+
 })
