@@ -246,7 +246,9 @@ export function createHttpApi(baseUrl: string): ApiClient {
     return {
         registerUser: (body) => request<User>({ method: 'POST', path: '/auth/register' , body, auth: false }),
         async loginUser(body) {
+            const generation = session.getGeneration()
             const tokens = await request<TokenResponse>({ method: 'POST', path: '/auth/login', body, auth: false, unauthorizedMessage: INVALID_CREDENTIALS_MESSAGE})
+            assertCurrentSession(generation)
             session.setSession(tokens, true)
             return tokens
         },

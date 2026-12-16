@@ -220,4 +220,42 @@ describe('PlayerProvider listening events', () => {
         expect(record).toHaveBeenCalledTimes(1)
         expect(record.mock.calls[0]![0]).toMatchObject({ track_id: track.id, played_ms: 20000 })
     })
+    it('keeps one playback and its position after a temporary source error', async () => {
+        await renderPlayer()
+        await act(async () => { await player.playTrack(track) })
+        played = [[0, 10]]
+        audio.currentTime = 10
+        Object.defineProperty(audio, 'error', { configurable: true, value: { code: 2 } })
+        await act(async () => { audio.dispatchEvent(new Event('error')) })
+        expect(record).not.toHaveBeenCalled()
+        Object.defineProperty(audio, 'error', { configurable: true, value: null })
+        await act(async () => { await player.play() })
+        expect(audio.currentTime).toBe(10)
+        played = [[10, 20]]
+        await act(async () => { player.stop() })
+        expect(record).toHaveBeenCalledTimes(1)
+        expect(record.mock.calls[0]![0].played_ms).toBe(20000)
+    })
+
+    it('starts a new playback at the chosen position after completion and seeking', async () => {
+        await renderPlayer()
+        await act(async () => { await player.playTrack(track) })
+        played = [[0, 120]]
+        audio.currentTime = 120
+        Object.defineProperty(audio, 'duration', { configurable: true, value: 120 })
+        Object.defineProperty(audio, 'ended', { configurable: true, value: true })
+        await act(async () => { audio.dispatchEvent(new Event('ended')) })
+        played = []
+        Object.defineProperty(audio, 'ended', { configurable: true, value: false })
+        // Loading a new resource resets currentTime in a real browser.
+        vi.mocked(audio.load).mockImplementation(() => { audio.currentTime = 0 })
+        await act(async () => { player.seek(30); await player.play() })
+        expect(audio.currentTime).toBe(30)
+        played = [[30, 45]]
+        await act(async () => { player.stop() })
+        expect(record).toHaveBeenCalledTimes(2)
+        expect(record.mock.calls[1]![0].played_ms).toBe(15000)
+        expect(record.mock.calls[0]![0].client_event_id).not.toBe(record.mock.calls[1]![0].client_event_id)
+    })
+
 })

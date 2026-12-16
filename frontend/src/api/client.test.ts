@@ -85,3 +85,18 @@ describe('HTTP API session handling', () => {
         expect(session.getToken()).toBeNull()
     })
 })
+
+ it('does not restore a login completed after logout', async () => {
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+        if (input.endsWith('/auth/login')) { await pending; return json(tokens) }
+        return new Response(null, { status: 204 })
+    }))
+    const api = createHttpApi('/api/v1')
+    const login = api.loginUser({ email: user.email, password: 'password' })
+    await api.logoutUser()
+    release()
+    await expect(login).rejects.toMatchObject({ kind: 'unauthorized' })
+    expect(session.getToken()).toBeNull()
+ })
