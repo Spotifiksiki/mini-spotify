@@ -12,6 +12,27 @@ beforeEach(() => {
 })
 
 describe('HTTP API session handling', () => {
+    it.each([200, 201])('accepts listening event response %i', async (status) => {
+        const event = {
+            track_id: '00000000-0000-4000-8000-000000000001',
+            event_type: 'listened' as const,
+            position_ms: 20000,
+            played_ms: 20000,
+            listen_ratio: 0.2,
+            client_event_id: crypto.randomUUID(),
+        }
+        const response = { ...event, id: crypto.randomUUID(), occurred_at: '2026-12-15T12:00:00Z' }
+        const fetchMock = vi.fn(async () => json(response, status))
+        vi.stubGlobal('fetch', fetchMock)
+        session.setSession({ access_token: 'test-token', expires_in: 28800 }, true)
+
+        await expect(createHttpApi('/api/v1').recordListeningEvent(event)).resolves.toEqual(response)
+        expect(fetchMock).toHaveBeenCalledWith(
+            '/api/v1/listening-events',
+            expect.objectContaining({ method: 'POST', body: JSON.stringify(event) }),
+        )
+    })
+
     it('does not refresh again when a late 401 belongs to an older token', async () => {
         let releaseLate!: () => void
         const late = new Promise<void>((resolve) => { releaseLate = resolve })
@@ -64,3 +85,18 @@ describe('HTTP API session handling', () => {
         expect(session.getToken()).toBeNull()
     })
 })
+
+ it('does not restore a login completed after logout', async () => {
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+        if (input.endsWith('/auth/login')) { await pending; return json(tokens) }
+        return new Response(null, { status: 204 })
+    }))
+    const api = createHttpApi('/api/v1')
+    const login = api.loginUser({ email: user.email, password: 'password' })
+    await api.logoutUser()
+    release()
+    await expect(login).rejects.toMatchObject({ kind: 'unauthorized' })
+    expect(session.getToken()).toBeNull()
+ })
