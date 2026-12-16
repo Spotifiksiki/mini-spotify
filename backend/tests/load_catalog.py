@@ -5,6 +5,7 @@ from datetime import datetime
 import json
 import math
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -32,13 +33,27 @@ def sample_resources(stop):
         stop.wait(3)
 
 
+def valid_range_response(headers, body):
+    match = re.fullmatch(r"bytes 0-(\d+)/(\d+)", headers.get("Content-Range", ""))
+    if match is None:
+        return False
+    end, total = map(int, match.groups())
+    expected = min(65536, total)
+    return (
+        total > 0 and end == expected - 1 and len(body) == expected
+        and headers.get("Content-Length") == str(expected)
+    )
+
+
 def user_flow(deadline):
     results = []
 
-    def measure(name, status, *args, **kwargs):
+    def measure(name, status, *args, check_range=False, **kwargs):
         start = perf_counter()
         try:
-            actual, _, body = request(*args, **kwargs)
+            actual, headers, body = request(*args, **kwargs)
+            if check_range and actual == status and not valid_range_response(headers, body):
+                actual = "invalid-range"
         except OSError as exc:
             actual, body = type(exc).__name__, b""
         results.append((name, round(1000 * (perf_counter() - start), 1), actual, actual == status))
@@ -57,7 +72,7 @@ def user_flow(deadline):
             page = json.loads(measure("catalog", 200, "/api/v1/tracks?page_size=10", token=token))
             track = page["items"][0]["id"]
             grant = json.loads(measure("audio-url", 200, f"/api/v1/tracks/{track}/audio-url", "POST", token=token))
-            measure("audio-range", 206, grant["url"], headers={"Range": "bytes=0-65535"})
+            measure("audio-range", 206, grant["url"], headers={"Range": "bytes=0-65535"}, check_range=True)
             cycles += 1
             if deadline is not None:
                 sleep(0.25)
