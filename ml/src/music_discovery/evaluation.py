@@ -1,6 +1,7 @@
 """Reproducible, label-honest offline retrieval evaluation for the fixed catalog."""
 
 import argparse
+import csv
 import hashlib
 import json
 import random
@@ -92,6 +93,8 @@ def retrieval_metrics(ranked: list[str], labels: dict[str, int]) -> dict[str, fl
         ideal_discount = np.log2(np.arange(2, len(ideal) + 2))
         denominator = float(np.sum(ideal / ideal_discount))
         result[f"ndcg@{k}"] = float(np.sum(gains / discount) / denominator) if denominator else 0.0
+    result["mrr"] = next((1 / rank for rank, key in enumerate(ranked, start=1)
+                          if labels[key] >= 2), 0.0)
     return result
 
 
@@ -145,6 +148,28 @@ def svg_histogram(path: Path, values: np.ndarray) -> None:
                     + bars + '</svg>')
 
 
+def write_annotation_template(path: Path, rows: list[dict], metadata: dict[str, dict],
+                              source_ids: list[str], source_limit: int = 10) -> int:
+    """Export unique pairs without method names or manufactured judgments."""
+    selected = set(source_ids[:source_limit])
+    pairs = set()
+    for row in rows:
+        if "source_id" in row and row["source_id"] in selected:
+            pairs.update(("audio", row["source_id"], candidate) for candidate in row["candidate_ids"])
+        elif "query" in row:
+            pairs.update(("text", row["query"], candidate) for candidate in row["candidate_ids"])
+    ordered = sorted(pairs)
+    random.Random(42).shuffle(ordered)
+    with path.open("w", encoding="utf-8", newline="") as destination:
+        writer = csv.writer(destination)
+        writer.writerow(("task", "source_id_or_query", "source_title", "candidate_id",
+                         "candidate_title", "rating_0_to_3", "rater_id"))
+        for task, source, candidate in ordered:
+            writer.writerow((task, source, metadata[source]["title"] if task == "audio" else "",
+                             candidate, metadata[candidate]["title"], "", ""))
+    return len(ordered)
+
+
 def evaluate(catalog: Path, artifacts: Path, output: Path, service: str | None,
              events: Path | None = None, playlists: Path | None = None,
              labels: Path | None = None, as_of: datetime | None = None) -> dict:
@@ -189,7 +214,6 @@ def evaluate(catalog: Path, artifacts: Path, output: Path, service: str | None,
         public_playlists = [set(item["track_ids"]) for item in
                             json.loads(playlists.read_text(encoding="utf-8")) if item["is_public"]]
     judgments = json.loads(labels.read_text(encoding="utf-8")) if labels else {}
-    measured = defaultdict(list)
     for source in sources:
         source_track = metadata[source]
         random_ids = [key for key in ids if key != source]
@@ -223,11 +247,6 @@ def evaluate(catalog: Path, artifacts: Path, output: Path, service: str | None,
                 artist_coverage[name].append(len({metadata[key].get("artist") for key in candidates}) / len(candidates))
                 genre_coverage[name].append(len({metadata[key].get("genre") for key in candidates}) / len(candidates))
             rows.append({"source_id": source, "method": name, "candidate_ids": candidates})
-            if source in judgments:
-                try:
-                    measured[name].append(retrieval_metrics(candidates, judgments[source]))
-                except ValueError:
-                    pass
     if service:
         for query in TEXT_QUERIES:
             vector = text_vector(service, query)
@@ -245,12 +264,45 @@ def evaluate(catalog: Path, artifacts: Path, output: Path, service: str | None,
     pairwise = similarities[np.triu_indices(len(ids), k=1)]
     svg_histogram(output / "cosine-distribution.svg", pairwise)
     (output / "candidates.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
+    annotation_pairs = write_annotation_template(output / "annotation-template.csv", rows, metadata, sources)
+    audio_rankings = defaultdict(dict)
+    text_rankings = {}
+    for row in rows:
+        if "source_id" in row:
+            audio_rankings[row["source_id"]][row["method"]] = row["candidate_ids"]
+        else:
+            text_rankings[row["query"]] = row["candidate_ids"]
+    complete_sources = [source for source, methods in audio_rankings.items()
+                        if source in judgments and all(
+                            candidate in judgments[source] for candidates in methods.values()
+                            for candidate in candidates)]
+    complete_queries = [query for query, candidates in text_rankings.items()
+                        if query in judgments and all(candidate in judgments[query]
+                                                      for candidate in candidates)]
+    relevance = "NOT EVALUATED: no complete independent human labels"
+    if complete_sources or complete_queries:
+        relevance = {"audio_sources": len(complete_sources), "text_queries": len(complete_queries)}
+        if complete_sources:
+            relevance["audio"] = {
+                name: {metric: float(np.mean([retrieval_metrics(audio_rankings[source][name], judgments[source])[metric]
+                                              for source in complete_sources]))
+                       for metric in ("precision@5", "precision@10", "ndcg@5", "ndcg@10")}
+                for name in audio_rankings[complete_sources[0]]
+            }
+        if complete_queries:
+            scores = [retrieval_metrics(text_rankings[query], judgments[query])
+                      for query in complete_queries]
+            relevance["text"] = {
+                metric: float(np.mean([score[metric] for score in scores]))
+                for metric in ("precision@5", "precision@10", "ndcg@5", "ndcg@10", "mrr")
+            }
     summary = {
         "catalog_sha256": hashlib.sha256(catalog.read_bytes()).hexdigest(),
         "model_id": MODEL_ID, "model_revision": MODEL_REVISION,
         "catalog_tracks": len(tracks), "valid_embeddings": len(vectors),
         "embedding_coverage": len(vectors) / len(tracks),
         "source_ids": sources, "source_genres": dict(Counter(metadata[key].get("genre") for key in sources)),
+        "annotation_template_pairs": annotation_pairs,
         "methods": {name: {"catalog_coverage": len(seen[name]) / len(tracks),
                             "intra_list_diversity": float(np.mean(ild[name])) if ild[name] else None,
                             "artist_coverage_per_list": float(np.mean(artist_coverage[name]))
@@ -258,12 +310,7 @@ def evaluate(catalog: Path, artifacts: Path, output: Path, service: str | None,
                             "genre_coverage_per_list": float(np.mean(genre_coverage[name]))
                             if genre_coverage[name] else None}
                     for name in sorted(seen)},
-        "relevance_metrics": {
-            name: {metric: float(np.mean([row[metric] for row in values]))
-                   for metric in values[0]}
-            for name, values in measured.items() if len(values) == len(sources)
-        } if labels and any(len(values) == len(sources) for values in measured.values())
-        else "NOT EVALUATED: no complete independent human labels",
+        "relevance_metrics": relevance,
         "personalization_quality": "NOT EVALUATED: no real held-out listening histories",
         "unavailable_baselines": (["popularity: no real event snapshot"] if not events else []) +
                                  (["playlist co-occurrence: no public playlist snapshot"] if not playlists else []),

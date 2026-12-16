@@ -1,6 +1,7 @@
 """Evaluation never substitutes model scores or missing labels for ground truth."""
 
 import json
+import csv
 from datetime import datetime, timezone
 
 import numpy as np
@@ -37,6 +38,7 @@ def test_ranking_metrics_require_complete_independent_labels():
     assert scores["precision@5"] == pytest.approx(0.2)
     assert scores["precision@10"] == pytest.approx(0.1)
     assert scores["ndcg@5"] == pytest.approx(1)
+    assert scores["mrr"] == pytest.approx(1)
     with pytest.raises(ValueError, match="independent label"):
         retrieval_metrics(ranked, {"0": 3})
     with pytest.raises(ValueError, match="integers"):
@@ -47,7 +49,8 @@ def test_optional_real_baseline_snapshots_and_missing_labels(tmp_path):
     catalog = tmp_path / "tracks.json"
     artifacts = tmp_path / "artifacts"
     artifacts.mkdir()
-    tracks = [{"id": str(index), "genre": "A", "artist": str(index), "album": str(index)}
+    tracks = [{"id": str(index), "title": f"Track {index}", "genre": "A",
+               "artist": str(index), "album": str(index)}
               for index in range(3)]
     catalog.write_text(json.dumps(tracks))
     records = []
@@ -70,3 +73,14 @@ def test_optional_real_baseline_snapshots_and_missing_labels(tmp_path):
     assert "popularity" in summary["methods"]
     assert "playlist_cooccurrence" in summary["methods"]
     assert summary["relevance_metrics"].startswith("NOT EVALUATED")
+    with (tmp_path / "out" / "annotation-template.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == len({(row["task"], row["source_id_or_query"], row["candidate_id"])
+                             for row in rows})
+    assert all(row["rating_0_to_3"] == "" and row["rater_id"] == "" for row in rows)
+    assert "method" not in rows[0]
+    labels.write_text(json.dumps({"0": {"1": 3, "2": 0}}))
+    judged = evaluate(catalog, artifacts, tmp_path / "judged", None, events, playlists, labels,
+                      datetime(2026, 12, 16, tzinfo=timezone.utc))
+    assert judged["relevance_metrics"]["audio_sources"] == 1
+    assert "clap_audio" in judged["relevance_metrics"]["audio"]
