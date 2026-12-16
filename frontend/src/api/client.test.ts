@@ -118,3 +118,26 @@ it.each(['login', 'logout'])('rejects a pending refresh after %s changes the acc
     await expect(refresh).rejects.toMatchObject({ kind: 'unauthorized' })
     expect(session.getToken()).toBe(action === 'login' ? 'account-b' : null)
 })
+
+it('invalidates an earlier login as soon as logout begins, even if logout finishes last', async () => {
+    let releaseLogin!: () => void
+    let releaseLogout!: () => void
+    const loginPending = new Promise<void>((resolve) => { releaseLogin = resolve })
+    const logoutPending = new Promise<void>((resolve) => { releaseLogout = resolve })
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+        if (input.endsWith('/auth/login')) { await loginPending; return json(tokens) }
+        await logoutPending
+        return new Response(null, { status: 204 })
+    }))
+    const api = createHttpApi('/api/v1')
+    const loginResult = api.loginUser({ email: user.email, password: 'password' }).catch((error: unknown) => error)
+    const logout = api.logoutUser()
+    releaseLogin()
+    const result = await loginResult
+    const tokenBeforeLogoutResponse = session.getToken()
+    releaseLogout()
+    await logout
+    expect(result).toMatchObject({ kind: 'unauthorized' })
+    expect(tokenBeforeLogoutResponse).toBeNull()
+    expect(session.getToken()).toBeNull()
+})
