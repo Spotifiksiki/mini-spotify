@@ -105,6 +105,7 @@ def encode_catalog(args: argparse.Namespace) -> int:
             target = artifact_path(args.output_dir, track_id)
             expected = expected_metadata(track, audio_hash, config)
             if args.resume and not args.force and is_current(target, expected):
+                report["valid_files"] += 1
                 report["skipped"] += 1
                 continue
             duration = probe_duration(path)

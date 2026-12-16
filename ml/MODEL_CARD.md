@@ -25,6 +25,16 @@ are cosine similarities, not probabilities. This checkpoint has not been trained
 on Mini-Spotify user behavior and must not be presented as a personalized model.
 Minor numeric variation across platforms or CPU/GPU implementations is expected.
 
+## Catalog run
+
+On 2026-12-16, the CLI read 250 rows from the existing PostgreSQL `tracks`
+table and found all 250 MP3 files in the catalog audio root. It generated 247
+new embeddings in 501.68 seconds after an earlier three-track smoke run. There
+were no processing errors. A subsequent run skipped all 250 unchanged files in
+9.45 seconds and produced a manifest with 250 validated artifacts and coverage
+1.0. These measurements apply to the isolated local CPU test environment; the
+generated vectors and audio files are not included in the repository.
+
 ## Verification
 
 On 2026-12-16, CPU inference in a Linux container succeeded with two different
