@@ -103,10 +103,10 @@ it('clears the previous account and ignores a late response from an earlier sess
     await openProfile()
     expect(container.querySelector('dl')?.textContent).toContain(user.email)
 
-    await act(async () => session.setSession({ ...initialToken, access_token: 'second-session' }))
+    await act(async () => session.setSession({ ...initialToken, access_token: 'second-session' }, true))
     expect(container.querySelector('dl')).toBeNull()
     expect(container.textContent).not.toContain(user.email)
-    await act(async () => session.setSession({ ...initialToken, access_token: 'third-session' }))
+    await act(async () => session.setSession({ ...initialToken, access_token: 'third-session' }, true))
     expect(container.querySelector('dl')?.textContent).toContain(latestUser.email)
     await act(async () => resolveOld({ ...user, email: 'late@example.com' }))
     expect(container.querySelector('dl')?.textContent).toContain(latestUser.email)
@@ -124,4 +124,20 @@ it('returns to login with the expiration notice and discards a pending profile',
     expect(container.textContent).toContain('Сессия истекла. Войдите снова.')
     await act(async () => resolveProfile(user))
     expect(container.textContent).not.toContain(user.email)
+})
+
+it('preserves profile DOM and a pending request through a JWT refresh', async () => {
+    session.setSession(initialToken, true)
+    let resolveProfile!: (profile: User) => void
+    const getProfile = vi.spyOn(api, 'getCurrentUser')
+        .mockReturnValueOnce(new Promise((resolve) => { resolveProfile = resolve }))
+    await openProfile()
+    await act(async () => session.setSession({ ...initialToken, access_token: 'refreshed-session' }))
+    expect(getProfile).toHaveBeenCalledTimes(1)
+    await act(async () => resolveProfile(user))
+    const details = container.querySelector('dl')
+    expect(details?.textContent).toContain(user.email)
+    await act(async () => session.setSession({ ...initialToken, access_token: 'refreshed-again' }))
+    expect(getProfile).toHaveBeenCalledTimes(1)
+    expect(container.querySelector('dl')).toBe(details)
 })

@@ -1,4 +1,5 @@
-import { api, useApiQuery } from '../api'
+import { useSyncExternalStore } from 'react'
+import { api, session, useApiQuery } from '../api'
 import { useSession } from '../app/useSession'
 import { Button } from '../components/ui'
 import './profile.css'
@@ -40,13 +41,14 @@ function ProfileDetails() {
 
 export default function ProfilePage() {
     const { token } = useSession()
+    const generation = useSyncExternalStore(session.subscribe, session.getGeneration)
 
     if (!token) return null
 
     return (
         <section className="profile-page" aria-labelledby="profile-title">
             <h1 id="profile-title">Профиль</h1>
-            <ProfileDetails key={token} />
+            <ProfileDetails key={generation} />
         </section>
     )
 }
