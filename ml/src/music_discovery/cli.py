@@ -4,12 +4,11 @@ import argparse
 import json
 import os
 import time
-import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID
 
-from .artifacts import artifact_path, read_artifact, write_artifact, write_manifest
+from .artifacts import artifact_path, is_current, read_artifact, write_artifact, write_manifest
 from .audio import decode_segment, probe_duration, resolve_audio, segment_starts, sha256_file
 from .config import (
     EMBEDDING_DIMENSION,
@@ -23,30 +22,24 @@ from .config import (
 from .encoder import ClapEncoder, aggregate
 
 
-def catalog_tracks(database_url: str, selected_ids: list[str] | None, limit: int | None) -> tuple[int, list[dict]]:
+def catalog_tracks(database_url: str, selected_ids: list[str] | None, limit: int | None) -> tuple[list[dict], list[dict]]:
     import psycopg
 
-    query = "SELECT id, audio_key, duration_ms, title, artist, album, genre FROM tracks"
-    parameters: list = []
-    if selected_ids:
-        query += " WHERE id = ANY(%s)"
-        parameters.append([UUID(item) for item in selected_ids])
-    query += " ORDER BY id"
-    if limit is not None:
-        if limit < 1:
-            raise ValueError("limit must be positive")
-        query += " LIMIT %s"
-        parameters.append(limit)
+    if limit is not None and limit < 1:
+        raise ValueError("limit must be positive")
+    query = "SELECT id, audio_key, duration_ms, title, artist, album, genre FROM tracks ORDER BY id"
     with psycopg.connect(database_url) as connection:
         with connection.cursor() as cursor:
-            cursor.execute("SELECT count(*) FROM tracks")
-            catalog_count = cursor.fetchone()[0]
-            cursor.execute(query, parameters)
-            tracks = [
+            cursor.execute(query)
+            all_tracks = [
                 dict(zip(("id", "audio_key", "duration_ms", "title", "artist", "album", "genre"), row))
                 for row in cursor.fetchall()
             ]
-            return catalog_count, tracks
+    requested = {UUID(item) for item in selected_ids} if selected_ids else None
+    tracks = [track for track in all_tracks if requested is None or track["id"] in requested]
+    if limit is not None:
+        tracks = tracks[:limit]
+    return all_tracks, tracks
 
 
 def expected_metadata(track: dict, audio_sha256: str, config: EncodeConfig) -> dict:
@@ -65,12 +58,17 @@ def expected_metadata(track: dict, audio_sha256: str, config: EncodeConfig) -> d
     }
 
 
-def is_current(path: Path, expected: dict) -> bool:
-    try:
-        metadata, _ = read_artifact(path)
-    except (OSError, ValueError, KeyError, json.JSONDecodeError, zipfile.BadZipFile, EOFError):
-        return False
-    return all(metadata.get(key) == value for key, value in expected.items()) and metadata.get("processing_status") == "success"
+def catalog_expectations(tracks: list[dict], audio_root: Path, config: EncodeConfig) -> dict[str, dict | None]:
+    """Recheck the live catalog and file checksums before publishing coverage."""
+    expected = {}
+    for track in tracks:
+        track_id = str(track["id"])
+        try:
+            path = resolve_audio(audio_root, track["audio_key"])
+            expected[track_id] = expected_metadata(track, sha256_file(path), config)
+        except (OSError, ValueError):
+            expected[track_id] = None
+    return expected
 
 
 def encode_catalog(args: argparse.Namespace) -> int:
@@ -87,10 +85,10 @@ def encode_catalog(args: argparse.Namespace) -> int:
     database_url = args.database_url or os.environ.get("DATABASE_URL")
     if not database_url:
         raise ValueError("Set DATABASE_URL or pass --database-url")
-    catalog_count, tracks = catalog_tracks(database_url, args.track_id, args.limit)
+    all_tracks, tracks = catalog_tracks(database_url, args.track_id, args.limit)
     if args.track_id and not tracks:
         raise ValueError("Requested track IDs were not found in the catalog")
-    report = {"tracks_in_database": catalog_count, "tracks_in_query": len(tracks),
+    report = {"tracks_in_database": len(all_tracks), "tracks_in_query": len(tracks),
               "found_files": 0, "valid_files": 0,
               "processed": 0, "skipped": 0, "errors": {}, "embedding_dimension": EMBEDDING_DIMENSION,
               "device": config.device}
@@ -134,7 +132,11 @@ def encode_catalog(args: argparse.Namespace) -> int:
     report["elapsed_seconds"] = round(time.monotonic() - started, 2)
     report["coverage_in_query"] = (report["processed"] + report["skipped"]) / len(tracks) if tracks else 0
     if not args.dry_run:
-        manifest_path = write_manifest(args.output_dir, catalog_count=catalog_count)
+        manifest_path = write_manifest(
+            args.output_dir,
+            expected_by_id=catalog_expectations(all_tracks, args.audio_root, config),
+            failed_ids=set(report["errors"]),
+        )
         report["manifest"] = str(manifest_path)
         report["catalog_coverage"] = json.loads(manifest_path.read_text(encoding="utf-8"))["coverage"]
     print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -170,7 +172,8 @@ def main() -> None:
     validate.add_argument("--output-dir", type=Path, required=True)
     manifest = commands.add_parser("write-manifest")
     manifest.add_argument("--output-dir", type=Path, required=True)
-    manifest.add_argument("--catalog-count", type=int, required=True)
+    manifest.add_argument("--database-url")
+    manifest.add_argument("--audio-root", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "model-info":
         print(json.dumps({"model_id": MODEL_ID, "revision": MODEL_REVISION,
@@ -187,7 +190,13 @@ def main() -> None:
                 raise ValueError(f"Artifact track ID mismatch: {path.name}")
         print(json.dumps({"validated": len(files)}))
     elif args.command == "write-manifest":
-        print(write_manifest(args.output_dir, catalog_count=args.catalog_count))
+        database_url = args.database_url or os.environ.get("DATABASE_URL")
+        if not database_url:
+            raise ValueError("Set DATABASE_URL or pass --database-url")
+        all_tracks, _ = catalog_tracks(database_url, None, None)
+        print(write_manifest(args.output_dir, expected_by_id=catalog_expectations(
+            all_tracks, args.audio_root, EncodeConfig(),
+        )))
     else:
         raise SystemExit(encode_catalog(args))
 

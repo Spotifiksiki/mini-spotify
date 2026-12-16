@@ -22,8 +22,8 @@ class EncodeConfig:
     def __post_init__(self) -> None:
         if self.sample_rate != 48_000:
             raise ValueError("This checkpoint requires 48000 Hz audio")
-        if self.segment_duration <= 0 or self.segment_duration > 30:
-            raise ValueError("segment_duration must be between 0 and 30 seconds")
+        if self.segment_duration <= 0 or self.segment_duration > 10:
+            raise ValueError("segment_duration must be between 0 and 10 seconds for this checkpoint")
         if not 1 <= self.number_of_segments <= 20:
             raise ValueError("number_of_segments must be between 1 and 20")
         if not 1 <= self.batch_size <= 32:
