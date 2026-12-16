@@ -27,7 +27,7 @@ def request(path, method="GET", data=None, token=None, headers=None):
         return response.status, response.headers, response.read()
 
 
-def main():
+def main(data_dir=Path(__file__).resolve().parents[2] / "data"):
     suffix = secrets.token_hex(8)
     credentials = {"email": f"catalog-{suffix}@example.com", "login": f"catalog_{suffix}",
                    "password": secrets.token_urlsafe(24)}
@@ -51,9 +51,9 @@ def main():
     grant = json.loads(body)
     assert grant["expires_in"] == 900
     assert request(path + "/audio")[0] == 401
-    manifest = json.loads((Path(__file__).resolve().parents[2] / "data/tracks.json").read_text())
+    manifest = json.loads((data_dir / "tracks.json").read_text(encoding="utf-8"))
     source = next(item for item in manifest if item["id"] == row["id"])
-    expected = (Path(__file__).resolve().parents[2] / "data/audio" / source["audio_key"]).read_bytes()
+    expected = (data_dir / "audio" / source["audio_key"]).read_bytes()
     assert expected, "Fixture audio must not be empty"
     range_length = min(100, len(expected))
     for _ in range(2):
