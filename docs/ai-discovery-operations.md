@@ -8,11 +8,15 @@ Python dependencies. `AI_DISCOVERY_ENABLED` defaults to `false`.
 
 `compose.yaml` uses the maintained `pgvector/pgvector:0.8.7-pg17-bookworm`
 image. It contains PostgreSQL 17.12 and pgvector 0.8.7. The previous image was
-PostgreSQL 17.11, so this is a minor release update within the same major. The
-existing `db_data` volume stays mounted at `/var/lib/postgresql/data`. No volume
-removal or database reinitialization is required. CI PostgreSQL services use
-the same pgvector image. The Alembic migration creates the extension, a release
-registry, and versioned 512-dimensional vectors. It fails clearly if an
+PostgreSQL 17.11, so this is a minor release update within the same major. A
+separate Docker volume test preserved a row across this exact image change and
+loaded pgvector 0.8.7 afterward. The existing `db_data` volume stays mounted
+at `/var/lib/postgresql/data`. No volume removal or database reinitialization
+is required. CI PostgreSQL services use
+the same pgvector image. The Alembic migrations create the extension, a release
+registry, versioned 512-dimensional vectors, and triggers that prevent changes
+to published release identity and vector rows while allowing active switching.
+They fail clearly if an
 unsupported PostgreSQL image lacks pgvector. There is one Alembic head.
 
 Before changing the image for an existing deployment, make a logical backup
@@ -48,7 +52,10 @@ The importer compares manifest metadata to each NPZ, verifies dimensions and
 finite unit vectors, checks every track ID in the existing catalog, and hashes
 the current audio files. A release ID includes a digest of model settings and
 all track IDs/audio hashes, so a changed catalog cannot silently replace the
-previous release. Inserts use `ON CONFLICT DO NOTHING`. Activation requires a
+previous release. Repeat imports compare every stored float32 vector and its
+metadata exactly; a changed vector with the same release ID raises an error,
+including in `--dry-run`. A transaction-scoped PostgreSQL advisory lock
+serializes concurrent imports and active-release switching. Activation requires a
 vector for every current catalog track and switches the active release in one
 transaction. The previous release remains stored for rollback. Reimporting an
 unchanged release inserts zero rows.
