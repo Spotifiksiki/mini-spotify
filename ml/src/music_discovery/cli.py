@@ -171,6 +171,12 @@ def main() -> None:
     manifest = commands.add_parser("write-manifest")
     manifest.add_argument("--output-dir", type=Path, required=True)
     manifest.add_argument("--catalog-count", type=int, required=True)
+    importing = commands.add_parser("import-embeddings")
+    importing.add_argument("--database-url")
+    importing.add_argument("--audio-root", type=Path, required=True)
+    importing.add_argument("--output-dir", type=Path, required=True)
+    importing.add_argument("--activate", action="store_true")
+    importing.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if args.command == "model-info":
         print(json.dumps({"model_id": MODEL_ID, "revision": MODEL_REVISION,
@@ -188,6 +194,16 @@ def main() -> None:
         print(json.dumps({"validated": len(files)}))
     elif args.command == "write-manifest":
         print(write_manifest(args.output_dir, catalog_count=args.catalog_count))
+    elif args.command == "import-embeddings":
+        from .importer import import_embeddings
+
+        database_url = args.database_url or os.environ.get("DATABASE_URL")
+        if not database_url:
+            raise ValueError("Set DATABASE_URL or pass --database-url")
+        print(json.dumps(import_embeddings(
+            database_url, args.output_dir, args.audio_root,
+            activate=args.activate, dry_run=args.dry_run,
+        ), indent=2))
     else:
         raise SystemExit(encode_catalog(args))
 

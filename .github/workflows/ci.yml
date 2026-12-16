@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:17.11-bookworm
+        image: pgvector/pgvector:0.8.7-pg17-bookworm
         env:
           POSTGRES_USER: spotify
           POSTGRES_PASSWORD: ci_password
@@ -84,7 +84,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:17.11-bookworm
+        image: pgvector/pgvector:0.8.7-pg17-bookworm
         env:
           POSTGRES_USER: spotify
           POSTGRES_PASSWORD: ci_password
@@ -121,6 +121,7 @@ jobs:
       - run: uv run --locked alembic upgrade head
       - run: uv run --locked pytest -v
       - run: uv run --locked alembic current
+      - run: uv run --locked alembic check
 
   compose-db-smoke:
     runs-on: ubuntu-24.04
