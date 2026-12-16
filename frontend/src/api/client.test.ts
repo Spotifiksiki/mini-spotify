@@ -60,6 +60,52 @@ describe('HTTP API session handling', () => {
         expect(oldRequests).toBe(2)
     })
 
+    it.each([
+        { reason: 'near expiry', expiresIn: 30, expectedUnauthorized: 0 },
+        { reason: 'simultaneous 401s', expiresIn: 3600, expectedUnauthorized: 2 },
+    ])('shares one refresh between protected requests on $reason', async ({ expiresIn, expectedUnauthorized }) => {
+        const originalToken = crypto.randomUUID()
+        session.setSession({ access_token: originalToken, expires_in: expiresIn }, true)
+        const generation = session.getGeneration()
+        let finishRefresh!: () => void
+        const pending = new Promise<void>((resolve) => { finishRefresh = resolve })
+        let refreshes = 0
+        let unauthorized = 0
+        let successful = 0
+
+        vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+            if (url.endsWith('/auth/refresh')) {
+                refreshes++
+                await pending
+                return json(tokens)
+            }
+            const bearer = new Headers(init.headers).get('Authorization')
+            if (bearer === `Bearer ${originalToken}`) {
+                unauthorized++
+                return json({ code: 'unauthorized' }, 401)
+            }
+            expect(bearer).toBe(`Bearer ${tokens.access_token}`)
+            successful++
+            return json(user)
+        }))
+
+        const api = createHttpApi('/api/v1')
+        const requests = Promise.all([api.getCurrentUser(), api.getCurrentUser()])
+        try {
+            await vi.waitFor(() => {
+                expect(refreshes).toBe(1)
+                expect(unauthorized).toBe(expectedUnauthorized)
+            })
+        } finally {
+            finishRefresh()
+        }
+
+        await expect(requests).resolves.toEqual([user, user])
+        expect(refreshes).toBe(1)
+        expect(successful).toBe(2)
+        expect(session.getGeneration()).toBe(generation)
+    })
+
     it('retries an unauthorized request only once', async () => {
         let requests = 0
         let refreshes = 0
