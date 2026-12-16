@@ -13,6 +13,7 @@ from app.api.auth import router as auth_router
 from app.api.users import router as users_router
 from app.api.playlists import router as playlists_router
 from app.api.favorites import router as favorites_router
+from app.api.listening import router as listening_router
 from app.api.errors import ApiProblem, api_problem_handler
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -55,6 +56,7 @@ app.include_router(catalog_router, prefix="/api/v1")
 app.include_router(streaming_router, prefix="/api/v1")
 app.include_router(playlists_router, prefix="/api/v1")
 app.include_router(favorites_router, prefix="/api/v1")
+app.include_router(listening_router, prefix="/api/v1")
 app.add_exception_handler(ApiProblem, api_problem_handler)
 app.include_router(recommendations_router, prefix="/api/v1")
 app.mount("/covers", StaticFiles(directory=settings.covers_root, check_dir=False), name="covers")
