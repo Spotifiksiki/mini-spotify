@@ -1,10 +1,13 @@
 import { createBrowserRouter, redirect } from "react-router";
 import Layout from "../components/layout/Layout";
 import CatalogPage from "../pages/CatalogPage";
+import FavoritesPage from '../pages/FavoritesPage'
 import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import RegisterPage from "../pages/RegisterPage";
 import RouteErrorPage from "../pages/RouteErrorPage";
+import PlaylistPage from '../pages/PlaylistPage'
+import PlaylistsPage from '../pages/PlaylistsPage'
 import { redirectIfAuthenticated, requireAuth, restoreOnStart } from "./guards";
 
 export const router = createBrowserRouter([
@@ -16,6 +19,9 @@ export const router = createBrowserRouter([
         loader: restoreOnStart,
         children: [
             { index: true, loader:() => redirect('/catalog') },
+            { path: 'playlists', loader: requireAuth, element: <PlaylistsPage/> },
+            { path: 'playlists/:playlistId', loader: requireAuth, element: <PlaylistPage/> },
+            { path: 'favorites', loader: requireAuth, element: <FavoritesPage/> },
             { path: 'login', loader: redirectIfAuthenticated, element: <LoginPage/> },
             { path: 'register', loader: redirectIfAuthenticated, element: <RegisterPage/> },
             { path: 'catalog', loader: requireAuth, element: <CatalogPage/> },

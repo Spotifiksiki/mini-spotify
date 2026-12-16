@@ -7,6 +7,7 @@ import {
     isApiError
 } from './errors'
 import { session } from './session'
+import type { CollectionApi } from './collectionApi'
 import type {
     ApiErrorCode,
     AudioUrl,
@@ -19,7 +20,7 @@ import type {
     User
 } from './types'
 
-export interface ApiClient {
+export interface ApiClient extends CollectionApi {
     registerUser(body: RegisterRequest): Promise<User>
     loginUser(body: LoginRequest): Promise<TokenResponse>
     refreshAccessToken(): Promise<TokenResponse>
@@ -42,6 +43,7 @@ interface RequestOptions {
     body?: unknown 
     auth?: boolean
     unauthorizedMessage?: string
+    accountBound?: boolean
 }
 
 function buildUrl(baseUrl: string, path: string, query?: object): string {
@@ -76,6 +78,10 @@ async function parseJson(response: Response): Promise<unknown> {
 
 function sessionExpired(): ApiError {
     session.expire()
+    return sessionChanged()
+}
+
+function sessionChanged(): ApiError {
     return new ApiError({ kind: 'unauthorized', status: 401, message: SESSION_EXPIRED_MESSAGE })
 }
 
@@ -121,27 +127,35 @@ export function createHttpApi(baseUrl: string): ApiClient {
     }
 
     async function refreshAccessToken(): Promise<TokenResponse> {
+        const previousToken = session.getToken()
         const tokens = await send<TokenResponse>(
             { method: 'POST', path: '/auth/refresh', auth: false, unauthorizedMessage: SESSION_EXPIRED_MESSAGE },
             null,
         )
+        if (session.getToken() !== previousToken) throw sessionChanged()
         session.setSession(tokens)
         return tokens
     }
 
-    let refreshing: Promise<TokenResponse> | null = null
-    function refreshOnce(): Promise<TokenResponse>{
-        refreshing ??= refreshAccessToken()
-            .finally (() => {
-                refreshing = null
-            })
-        return refreshing
+    let refreshing: { token: string | null; promise: Promise<TokenResponse> } | null = null
+    function refreshOnce(): Promise<TokenResponse> {
+        const token = session.getToken()
+        if (refreshing?.token === token) return refreshing.promise
+        const promise = refreshAccessToken().finally(() => {
+            if (refreshing?.promise === promise) refreshing = null
+        })
+        refreshing = { token, promise }
+        return promise
     }
 
     async function request<T>(options: RequestOptions, retried = false): Promise<T> {
         const useAuth = options.auth !== false
-        if (useAuth && session.getToken() && session.msUntilExpiry() < REFRESH_BEFORE_EXPIRY_MS) {
-            await refreshOnce().catch(() => undefined)
+        const startingToken = session.getToken()
+        if (useAuth && startingToken && session.msUntilExpiry() < REFRESH_BEFORE_EXPIRY_MS) {
+            const refreshed = await refreshOnce().catch(() => undefined)
+            if (options.accountBound && session.getToken() !== (refreshed?.access_token ?? startingToken)) {
+                throw sessionChanged()
+            }
         }
 
         const token = useAuth ? session.getToken(): null
@@ -149,19 +163,27 @@ export function createHttpApi(baseUrl: string): ApiClient {
             return await send<T>(options, token)
         } catch (error) {
             if(!(isApiError(error) && error.kind == 'unauthorized' && token)) throw error
+            if (options.accountBound && session.getToken() !== token) throw sessionChanged()
             if (retried) throw sessionExpired()
             if (session.getToken() !== token) {
                 if (session.getToken()) return request<T>(options, true)
                 throw sessionExpired()
             }
+            let refreshed: TokenResponse
             try{
-                await refreshOnce()
+                refreshed = await refreshOnce()
             } catch (refreshError) {
+                if (options.accountBound && session.getToken() !== token) throw sessionChanged()
                 if (isApiError(refreshError) && refreshError.kind === 'unauthorized') throw sessionExpired()
                 throw refreshError
             }
+            if (options.accountBound && session.getToken() !== refreshed.access_token) throw sessionChanged()
             return request<T>(options, true)
         }
+    }
+
+    function collectionMutation<T>(options: RequestOptions): Promise<T> {
+        return request({ ...options, accountBound: true })
     }
 
     return {
@@ -179,9 +201,25 @@ export function createHttpApi(baseUrl: string): ApiClient {
                 session.clear()
             }
         },
+        listPlaylists: (query) => request({ method: 'GET', path: '/playlists', query }),
+        createPlaylist: (body) => collectionMutation({ method: 'POST', path: '/playlists', body }),
+        getPlaylist: (id) => request({ method: 'GET', path: playlistPath(id) }),
+        updatePlaylist: (id, body) => collectionMutation({ method: 'PATCH', path: playlistPath(id), body }),
+        deletePlaylist: (id) => collectionMutation({ method: 'DELETE', path: playlistPath(id) }),
+        addPlaylistTrack: (id, body) => collectionMutation({ method: 'POST', path: `${playlistPath(id)}/tracks`, body }),
+        reorderPlaylistTracks: (id, body) => collectionMutation({ method: 'PUT', path: `${playlistPath(id)}/tracks`, body }),
+        removePlaylistTrack: (id, trackId) => collectionMutation({
+            method: 'DELETE', path: `${playlistPath(id)}/tracks/${encodeURIComponent(trackId)}`,
+        }),
+        listFavorites: (query) => request({ method: 'GET', path: '/users/me/favorites', query }),
+        addFavorite: (trackId) => collectionMutation({ method: 'PUT', path: favoritePath(trackId) }),
+        removeFavorite: (trackId) => collectionMutation({ method: 'DELETE', path: favoritePath(trackId) }),
         getCurrentUser: () => request<User>({ method: 'GET', path: '/users/me' }),
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),
         createTrackAudioUrl: (trackId) => request<AudioUrl>({ method: 'POST', path: `/tracks/${encodeURIComponent(trackId)}/audio-url` }),
     }
 }
+
+const playlistPath = (id: string) => `/playlists/${encodeURIComponent(id)}`
+const favoritePath = (id: string) => `/users/me/favorites/${encodeURIComponent(id)}`

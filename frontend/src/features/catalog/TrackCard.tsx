@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import type { Track } from '../../api'
 import { Button } from '../../components/ui'
 import './catalog.css'
@@ -8,6 +9,7 @@ type TrackCardProps = {
     playbackActive: boolean
     onTogglePlayback: () => void
     onAddToQueue: () => void
+    actions?: ReactNode
 }
 
 function formatDuration(ms: number): string {
@@ -15,7 +17,7 @@ function formatDuration(ms: number): string {
     return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`
 }
 
-export function TrackCard({ track, playbackActive, onTogglePlayback, onAddToQueue }: TrackCardProps) {
+export function TrackCard({ track, playbackActive, onTogglePlayback, onAddToQueue, actions }: TrackCardProps) {
     const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null)
     const { attribution, cover_url: coverUrl } = track
     const showCover = coverUrl && coverUrl !== failedCoverUrl
@@ -53,6 +55,7 @@ export function TrackCard({ track, playbackActive, onTogglePlayback, onAddToQueu
                 <Button aria-label={`Добавить ${track.title} в очередь`} variant="secondary" onClick={onAddToQueue}>
                     В очередь
                 </Button>
+                {actions}
             </div>
         </li>
     )
