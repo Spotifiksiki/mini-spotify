@@ -8,6 +8,7 @@
 
 # Python
 .venv/
+ml/.venv-windows/
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -33,3 +34,7 @@ data/import-report*.json
 .DS_Store
 Thumbs.db
 *.log
+
+# Generated ML artifacts and downloaded model weights
+ml/artifacts/
+ml/.cache/
