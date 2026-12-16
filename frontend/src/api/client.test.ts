@@ -100,3 +100,21 @@ describe('HTTP API session handling', () => {
     await expect(login).rejects.toMatchObject({ kind: 'unauthorized' })
     expect(session.getToken()).toBeNull()
  })
+
+it.each(['login', 'logout'])('rejects a pending refresh after %s changes the account', async (action) => {
+    let release!: () => void
+    const pending = new Promise<void>((resolve) => { release = resolve })
+    vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+        if (input.endsWith('/auth/refresh')) { await pending; return json(tokens) }
+        if (input.endsWith('/auth/login')) return json({ ...tokens, access_token: 'account-b' })
+        return new Response(null, { status: 204 })
+    }))
+    session.setSession({ access_token: 'account-a', expires_in: 3600 }, true)
+    const api = createHttpApi('/api/v1')
+    const refresh = api.refreshAccessToken()
+    if (action === 'login') await api.loginUser({ email: user.email, password: 'password' })
+    else await api.logoutUser()
+    release()
+    await expect(refresh).rejects.toMatchObject({ kind: 'unauthorized' })
+    expect(session.getToken()).toBe(action === 'login' ? 'account-b' : null)
+})
