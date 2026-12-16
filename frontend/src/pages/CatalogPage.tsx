@@ -7,17 +7,38 @@ import { TrackCard } from '../features/catalog/TrackCard'
 import { AddFavoriteButton } from '../features/collections/AddFavoriteButton'
 import { usePlayer } from '../features/player'
 
+const pageSize = 20
+
 export default function CatalogPage() {
-    const [draft, setDraft] = useState('')
-    const [search, setSearch] = useState('')
-    const load = useCallback(() => api.listTracks({ q: search || undefined, page: 1, page_size: 20 }), [search])
+    const [{ search, genre, page }, setFilters] = useState({ search: '', genre: '', page: 1 })
+    const load = useCallback(() => api.listTracks({
+        q: search || undefined,
+        genre: genre || undefined,
+        page,
+        page_size: pageSize,
+    }), [search, genre, page])
     const query = useApiQuery(load)
     const { state, playTrack, play, pause, addToQueue } = usePlayer()
     const playbackActive = state.status === 'playing' || state.status === 'loading'
+    const lastPage = query.status === 'success'
+        ? Math.max(1, Math.ceil(query.data.total / query.data.page_size))
+        : null
+    const pageOutOfRange = lastPage !== null && page > lastPage
+    const canGoBack = page > 1
+    const canGoForward = lastPage !== null && page < lastPage
 
     function submitSearch(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
-        setSearch(draft.trim())
+        const fields = new FormData(event.currentTarget)
+        setFilters({
+            search: String(fields.get('search') ?? '').trim(),
+            genre: String(fields.get('genre') ?? '').trim(),
+            page: 1,
+        })
+    }
+
+    function goToPage(nextPage: number) {
+        setFilters((filters) => ({ ...filters, page: nextPage }))
     }
 
     function togglePlayback(track: Track, tracks: Track[]) {
@@ -34,7 +55,8 @@ export default function CatalogPage() {
         <section className="page">
             <h1>Каталог</h1>
             <form className="catalog-search" onSubmit={submitSearch} role="search">
-                <TextField label="Поиск треков" onChange={(event) => setDraft(event.target.value)} type="search" value={draft} />
+                <TextField label="Поиск треков" name="search" type="search" />
+                <TextField label="Жанр" name="genre" placeholder="Например, rock" type="search" />
                 <Button type="submit">Найти</Button>
             </form>
 
@@ -50,7 +72,10 @@ export default function CatalogPage() {
             )}
 
             {query.status === 'success' && query.data.items.length === 0 && (
-                <p className="muted" role="status">{search ? 'Ничего не найдено.' : 'Треков пока нет.'}</p>
+                <p className="muted" role="status">
+                    {pageOutOfRange ? 'На этой странице больше нет треков.'
+                        : search || genre ? 'Ничего не найдено.' : 'Треков пока нет.'}
+                </p>
             )}
 
             {query.status === 'success' && query.data.items.length > 0 && (
@@ -67,6 +92,30 @@ export default function CatalogPage() {
                     ))}
                 </ul>
             )}
+
+            <nav className="catalog-pagination" aria-label="Страницы каталога">
+                <Button
+                    variant="secondary"
+                    aria-disabled={!canGoBack}
+                    onClick={() => {
+                        if (canGoBack) goToPage(Math.min(page - 1, lastPage ?? page))
+                    }}
+                >
+                    Предыдущая
+                </Button>
+                <p className="muted" aria-live="polite">
+                    {lastPage !== null && !pageOutOfRange ? `Страница ${page} из ${lastPage}` : `Страница ${page}`}
+                </p>
+                <Button
+                    variant="secondary"
+                    aria-disabled={!canGoForward}
+                    onClick={() => {
+                        if (canGoForward) goToPage(page + 1)
+                    }}
+                >
+                    Следующая
+                </Button>
+            </nav>
         </section>
     )
 }
