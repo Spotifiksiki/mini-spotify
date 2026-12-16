@@ -8,11 +8,15 @@ Python dependencies. `AI_DISCOVERY_ENABLED` defaults to `false`.
 
 `compose.yaml` uses the maintained `pgvector/pgvector:0.8.7-pg17-bookworm`
 image. It contains PostgreSQL 17.12 and pgvector 0.8.7. The previous image was
-PostgreSQL 17.11, so this is a minor release update within the same major. The
-existing `db_data` volume stays mounted at `/var/lib/postgresql/data`. No volume
-removal or database reinitialization is required. CI PostgreSQL services use
-the same pgvector image. The Alembic migration creates the extension, a release
-registry, and versioned 512-dimensional vectors. It fails clearly if an
+PostgreSQL 17.11, so this is a minor release update within the same major. A
+separate Docker volume test preserved a row across this exact image change and
+loaded pgvector 0.8.7 afterward. The existing `db_data` volume stays mounted
+at `/var/lib/postgresql/data`. No volume removal or database reinitialization
+is required. CI PostgreSQL services use
+the same pgvector image. The Alembic migrations create the extension, a release
+registry, versioned 512-dimensional vectors, and triggers that prevent changes
+to published release identity and vector rows while allowing active switching.
+They fail clearly if an
 unsupported PostgreSQL image lacks pgvector. There is one Alembic head.
 
 Before changing the image for an existing deployment, make a logical backup
@@ -48,7 +52,10 @@ The importer compares manifest metadata to each NPZ, verifies dimensions and
 finite unit vectors, checks every track ID in the existing catalog, and hashes
 the current audio files. A release ID includes a digest of model settings and
 all track IDs/audio hashes, so a changed catalog cannot silently replace the
-previous release. Inserts use `ON CONFLICT DO NOTHING`. Activation requires a
+previous release. Repeat imports compare every stored float32 vector and its
+metadata exactly; a changed vector with the same release ID raises an error,
+including in `--dry-run`. A transaction-scoped PostgreSQL advisory lock
+serializes concurrent imports and active-release switching. Activation requires a
 vector for every current catalog track and switches the active release in one
 transaction. The previous release remains stored for rollback. Reimporting an
 unchanged release inserts zero rows.
@@ -72,7 +79,11 @@ The optional `ml-text` Compose profile builds a separate CPU image from
 private Compose network. No host port is published. Its readiness endpoint
 responds only after model loading. The service bounds actual inference to two
 worker threads, rejects blank or oversized input, rejects text above the
-tokenizer limit, and times out requests. User prompts are not written to
+tokenizer limit, and times out requests. At most four inference jobs are admitted
+(two active and two queued); admission waits up to one second and returns 503 on
+overload. A timed-out request retains its slot until its worker thread actually
+finishes, since cancelling the HTTP coroutine cannot stop that thread. Backend
+releases its PostgreSQL connection before waiting for inference. User prompts are not written to
 access logs. Backend checks the returned model ID, revision, vector dimension,
 finiteness, and unit norm before searching pgvector; service failures return
 the shared 503 error envelope while other API routes remain available.
@@ -91,3 +102,21 @@ vectors are ready.
 The first supported AI Search language is English. Russian queries are not
 blocked, but retrieval quality has not been validated. Text requests are sent
 only to the local private model service, with no external translation API.
+## For You signals and mandatory Popular
+
+For You uses hand-set heuristic weights, not trained parameters. A completed or
+listened event is scaled by its stored `listen_ratio` within its event type; a
+skip is scaled by `1 - listen_ratio`. Each event decays with age, per-track
+contributions are capped, and signal sums use a stable track-ID order with
+`math.fsum`. The negative direction is weighted by its magnitude relative to
+the positive profile before the final L2 normalization. Thus one old skip
+cannot have the same directional effect as several recent skips merely because
+both negative vectors were normalized. Direct per-track skip penalties remain
+capped at one.
+
+The popularity component calls the existing `popular_ranking_query` helper:
+distinct completed events in the inclusive rolling 168-hour UTC window,
+sorted by count and track UUID. This shared query does **not** register the
+mandatory `GET /recommendations/popular` endpoint. Issue #49 still requires
+the full Popular API, pagination, tests and acceptance review; this ML feature
+does not replace or close it.

@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import numpy as np
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -18,6 +18,7 @@ from app.models.track_embedding import EmbeddingRelease, TrackEmbedding
 from app.schemas.ai import ForYouResponse
 from app.schemas.track import TrackResponse
 from app.services.user_profile import Interaction, ProfileWeights, build_profile
+from app.services.recommendations import popular_ranking_query
 
 
 def cosine(left: list[float] | tuple[float, ...], right: list[float] | tuple[float, ...]) -> float:
@@ -88,7 +89,8 @@ def for_you(db: Session, user_id: UUID, limit: int, now: datetime | None = None)
     ).all()
     interactions = [Interaction(track_id, "favorite") for track_id in favorites]
     interactions.extend(Interaction(track_id, "playlist") for track_id in playlist_tracks)
-    interactions.extend(Interaction(event.track_id, event.event_type, event.occurred_at) for event in events)
+    interactions.extend(Interaction(event.track_id, event.event_type, event.occurred_at,
+                                    float(event.listen_ratio)) for event in events)
     weights = ProfileWeights(
         favorite=settings.ai_favorite_weight, playlist=settings.ai_playlist_weight,
         completed=settings.ai_completed_weight, listened=settings.ai_listened_weight,
@@ -97,17 +99,7 @@ def for_you(db: Session, user_id: UUID, limit: int, now: datetime | None = None)
     )
     profile = build_profile(vectors, interactions, now, weights)
 
-    popular_rows = db.execute(
-        select(ListeningEvent.track_id, func.count(ListeningEvent.id))
-        .where(
-            ListeningEvent.event_type == "completed",
-            ListeningEvent.occurred_at >= now - timedelta(days=7),
-            ListeningEvent.occurred_at <= now,
-        )
-        .group_by(ListeningEvent.track_id)
-        .order_by(func.count(ListeningEvent.id).desc(), ListeningEvent.track_id.asc())
-        .limit(5000)
-    ).all()
+    popular_rows = db.execute(popular_ranking_query(ListeningEvent.__table__, now).limit(5000)).all()
     popularity = {track_id: int(count) for track_id, count in popular_rows}
 
     if profile.vector is None:

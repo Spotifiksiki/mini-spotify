@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from uuid import UUID
 
+import numpy as np
 import psycopg
 from pgvector.psycopg import register_vector
 
@@ -20,10 +21,34 @@ IDENTITY_KEYS = (
 )
 
 
+def assert_existing_vector(cursor, item: dict, vector: np.ndarray, release_id: str) -> bool:
+    track_id = UUID(item["track_id"])
+    cursor.execute(
+        """SELECT model_id, model_revision, embedding, embedding_dimension,
+                  audio_sha256, preprocessing_version
+           FROM track_embeddings WHERE track_id = %s AND embedding_version = %s""",
+        (track_id, release_id),
+    )
+    existing = cursor.fetchone()
+    if existing is None:
+        return False
+    identity = (item["model_id"], item["model_revision"], item["embedding_dimension"],
+                item["audio_sha256"], item["preprocessing_version"])
+    actual_identity = (existing[0], existing[1], existing[3], existing[4], existing[5])
+    if actual_identity != identity or not np.array_equal(existing[2].to_numpy(), vector):
+        raise ValueError(f"Embedding release is immutable: {track_id}")
+    return True
+
+
 def load_manifest(output_dir: Path) -> tuple[dict, list[tuple[dict, object]], str]:
     manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("format_version") != 1 or manifest.get("artifact_count") != len(manifest.get("tracks", [])):
         raise ValueError("Invalid manifest format or artifact count")
+    catalog_count = manifest.get("catalog_count")
+    if (type(catalog_count) is not int or catalog_count < 0
+            or len(manifest["tracks"]) > catalog_count
+            or manifest.get("coverage") != (len(manifest["tracks"]) / catalog_count if catalog_count else 0)):
+        raise ValueError("Invalid manifest catalog coverage")
     records = []
     identity = None
     seen = set()
@@ -44,7 +69,7 @@ def load_manifest(output_dir: Path) -> tuple[dict, list[tuple[dict, object]], st
                 or actual.get("sample_rate") != 48_000):
             raise ValueError("Unverified embedding or preprocessing configuration")
         if not (isinstance(actual.get("segment_duration"), (int, float))
-                and 0 < actual["segment_duration"] <= 30
+                and 0 < actual["segment_duration"] <= 10
                 and isinstance(actual.get("number_of_segments"), int)
                 and 1 <= actual["number_of_segments"] <= 20):
             raise ValueError("Invalid segmentation configuration")
@@ -56,8 +81,8 @@ def load_manifest(output_dir: Path) -> tuple[dict, list[tuple[dict, object]], st
         if len(actual.get("audio_sha256", "")) != 64:
             raise ValueError("Missing audio SHA-256")
         records.append((actual, vector))
-    if len(records) != len(list(output_dir.glob("*.npz"))):
-        raise ValueError("Artifact directory and manifest counts disagree")
+    # Older or orphaned NPZ files may remain on disk. Only manifest entries are
+    # eligible for the current release; each was checked against its artifact.
     release_input = {
         "identity": identity,
         "catalog": sorted((item["track_id"], item["audio_sha256"]) for item, _ in records),
@@ -77,6 +102,9 @@ def import_embeddings(
     with psycopg.connect(database_url) as connection:
         register_vector(connection)
         with connection.cursor() as cursor:
+            # One transaction-scoped lock serializes release creation, vector
+            # import and active-release switching across independent sessions.
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", (0x4D4C5F52454C4541,))
             cursor.execute("SELECT id, audio_key FROM tracks WHERE id = ANY(%s)", (ids,))
             audio_keys = dict(cursor.fetchall())
             cursor.execute("SELECT count(*) FROM tracks")
@@ -89,26 +117,38 @@ def import_embeddings(
                 path = resolve_audio(audio_root, audio_keys[UUID(item["track_id"])])
                 if sha256_file(path) != item["audio_sha256"]:
                     raise ValueError(f"Audio file changed for {item['track_id']}")
-            if dry_run:
-                return {"validated": len(records), "release_id": release_id, "activated": False}
-
             first = records[0][0]
+            release_identity = (first["model_id"], first["model_revision"],
+                                first["preprocessing_version"], first["embedding_dimension"])
             cursor.execute(
-                """INSERT INTO embedding_releases
-                   (version, model_id, model_revision, preprocessing_version, embedding_dimension)
-                   VALUES (%s, %s, %s, %s, %s) ON CONFLICT (version) DO NOTHING""",
-                (release_id, first["model_id"], first["model_revision"],
-                 first["preprocessing_version"], first["embedding_dimension"]),
+                """SELECT model_id, model_revision, preprocessing_version, embedding_dimension
+                   FROM embedding_releases WHERE version = %s""", (release_id,),
             )
+            existing_release = cursor.fetchone()
+            if existing_release is not None and existing_release != release_identity:
+                raise ValueError("Embedding release identity is immutable")
+            if dry_run:
+                for item, vector in records:
+                    assert_existing_vector(cursor, item, vector, release_id)
+                return {"validated": len(records), "release_id": release_id, "activated": False}
+            if existing_release is None:
+                cursor.execute(
+                    """INSERT INTO embedding_releases
+                       (version, model_id, model_revision, preprocessing_version, embedding_dimension)
+                       VALUES (%s, %s, %s, %s, %s)""", (release_id, *release_identity),
+                )
             inserted = 0
             for item, vector in records:
+                track_id = UUID(item["track_id"])
+                if assert_existing_vector(cursor, item, vector, release_id):
+                    continue
                 cursor.execute(
                     """INSERT INTO track_embeddings
                        (track_id, embedding_version, model_id, model_revision, embedding,
                         embedding_dimension, audio_sha256, preprocessing_version)
                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                       ON CONFLICT (track_id, embedding_version) DO NOTHING""",
-                    (UUID(item["track_id"]), release_id, item["model_id"], item["model_revision"],
+                       """,
+                    (track_id, release_id, item["model_id"], item["model_revision"],
                      vector, item["embedding_dimension"], item["audio_sha256"], item["preprocessing_version"]),
                 )
                 inserted += cursor.rowcount

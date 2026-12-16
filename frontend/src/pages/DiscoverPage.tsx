@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { FormEvent } from 'react'
-import { api, toApiError, useApiQuery } from '../api'
+import { api, session, toApiError, useApiQuery } from '../api'
 import type { AiSearchResponse, AiSimilarResponse, Track } from '../api'
 import { Button, TextField } from '../components/ui'
 import { TrackCard } from '../features/catalog/TrackCard'
@@ -21,6 +21,11 @@ function errorMessage(error: unknown): string {
 }
 
 export default function DiscoverPage() {
+    const generation = useSyncExternalStore(session.subscribe, session.getGeneration)
+    return <DiscoverContent key={generation} />
+}
+
+function DiscoverContent() {
     const [draft, setDraft] = useState('')
     const [searchState, setSearchState] = useState<SearchState>({ status: 'idle' })
     const [lastQuery, setLastQuery] = useState('')

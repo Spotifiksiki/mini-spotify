@@ -16,6 +16,12 @@ def ai_search(db: Session, query: str, limit: int, inference_url: str) -> AiSear
     release = db.scalar(select(EmbeddingRelease).where(EmbeddingRelease.active.is_(True)))
     if release is None:
         raise RuntimeError("No active embedding release")
+    model_id = release.model_id
+    model_revision = release.model_revision
+    embedding_dimension = release.embedding_dimension
+    release_version = release.version
+    # The remote inference can take tens of seconds; do not pin a PG connection.
+    db.rollback()
     try:
         with httpx.Client(timeout=35) as client:
             response = client.post(
@@ -30,9 +36,9 @@ def ai_search(db: Session, query: str, limit: int, inference_url: str) -> AiSear
     try:
         payload = response.json()
         vector = payload["embedding"]
-        if payload["model_id"] != release.model_id or payload["model_revision"] != release.model_revision:
+        if payload["model_id"] != model_id or payload["model_revision"] != model_revision:
             raise ValueError("Text and audio model revisions differ")
-        if (not isinstance(vector, list) or len(vector) != release.embedding_dimension
+        if (not isinstance(vector, list) or len(vector) != embedding_dimension
                 or not all(isinstance(value, (int, float)) and math.isfinite(value) for value in vector)):
             raise ValueError("Invalid text vector")
         norm = math.sqrt(math.fsum(value * value for value in vector))
@@ -41,6 +47,6 @@ def ai_search(db: Session, query: str, limit: int, inference_url: str) -> AiSear
     except (ValueError, KeyError, TypeError) as error:
         raise RuntimeError("Invalid response from text inference service") from error
     return AiSearchResponse(
-        items=search_by_vector(db, release.version, vector, limit),
-        model_version=release.version,
+        items=search_by_vector(db, release_version, vector, limit),
+        model_version=release_version,
     )
