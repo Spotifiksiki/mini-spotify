@@ -8,9 +8,12 @@ import {
 } from './errors'
 import { session } from './session'
 import type {
+    AiSearchResponse,
+    AiSimilarResponse,
     ApiErrorCode,
     AudioUrl,
     ListTrackQuery,
+    ForYouResponse,
     LoginRequest,
     RegisterRequest,
     TokenResponse,
@@ -28,6 +31,9 @@ export interface ApiClient {
     listTracks(query?: ListTrackQuery): Promise<TrackPage>
     getTrack(trackId: string): Promise<Track>
     createTrackAudioUrl(trackId: string): Promise<AudioUrl>
+    getAiSimilarTracks(trackId: string, limit?: number): Promise<AiSimilarResponse>
+    getAiForYou(limit?: number): Promise<ForYouResponse>
+    searchAiTracks(query: string, limit?: number): Promise<AiSearchResponse>
 }
 
 const REQUEST_TIMEOUT_MS = 15_000
@@ -183,5 +189,14 @@ export function createHttpApi(baseUrl: string): ApiClient {
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),
         createTrackAudioUrl: (trackId) => request<AudioUrl>({ method: 'POST', path: `/tracks/${encodeURIComponent(trackId)}/audio-url` }),
+        getAiSimilarTracks: (trackId, limit = 20) => request<AiSimilarResponse>({
+            method: 'GET', path: `/ai/tracks/${encodeURIComponent(trackId)}/similar`, query: { limit },
+        }),
+        getAiForYou: (limit = 20) => request<ForYouResponse>({
+            method: 'GET', path: '/ai/recommendations/for-you', query: { limit },
+        }),
+        searchAiTracks: (query, limit = 20) => request<AiSearchResponse>({
+            method: 'POST', path: '/ai/search', body: { query, limit },
+        }),
     }
 }

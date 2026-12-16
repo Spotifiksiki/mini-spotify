@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     ai_half_life_days: float = Field(default=30.0, gt=0)
     ai_negative_lambda: float = Field(default=0.25, ge=0, le=1)
     ai_mmr_lambda: float = Field(default=0.85, ge=0, le=1)
+    ai_text_inference_url: str | None = None
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

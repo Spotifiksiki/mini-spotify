@@ -5,6 +5,8 @@ interface ImportMetaEnv {
     readonly VITE_USE_MOCKS?: string
     /** Адрес API */
     readonly VITE_API_BASE_URL?: string
+    /** Optional AI Discovery navigation and screens. */
+    readonly VITE_AI_DISCOVERY_ENABLED?: string
 }
 
 interface ImportMeta {

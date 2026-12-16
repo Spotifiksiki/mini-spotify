@@ -10,6 +10,7 @@ from app.api.streaming import router as streaming_router
 from app.api.recommendations import router as recommendations_router
 from app.api.ai_similarity import router as ai_similarity_router
 from app.api.ai_for_you import router as ai_for_you_router
+from app.api.ai_search import router as ai_search_router
 
 from app.api.auth import router as auth_router
 from app.api.users import router as users_router
@@ -63,6 +64,7 @@ app.add_exception_handler(ApiProblem, api_problem_handler)
 app.include_router(recommendations_router, prefix="/api/v1")
 app.include_router(ai_similarity_router, prefix="/api/v1")
 app.include_router(ai_for_you_router, prefix="/api/v1")
+app.include_router(ai_search_router, prefix="/api/v1")
 app.mount("/covers", StaticFiles(directory=settings.covers_root, check_dir=False), name="covers")
 
 

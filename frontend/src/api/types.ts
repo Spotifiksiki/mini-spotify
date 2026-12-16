@@ -12,3 +12,23 @@ export type AudioUrl = components['schemas']['AudioUrl']
 export type ApiErrorBody = components['schemas']['ApiError']
 export type ApiErrorCode = ApiErrorBody['code']
 export type ListTrackQuery = NonNullable<paths['/tracks']['get']['parameters']['query']>
+
+export type AiSimilarItem = { track: Track; score: number }
+export type AiSimilarResponse = {
+    items: AiSimilarItem[]
+    limit: number
+    model_version: string
+    strategy: 'audio_similarity'
+}
+export type AiSearchResponse = {
+    items: AiSimilarItem[]
+    model_version: string
+    strategy: 'text_audio_similarity'
+}
+export type ForYouResponse = {
+    items: Track[]
+    limit: number
+    model_version: string
+    strategy: 'hybrid_mmr' | 'cold_start'
+    fallback_reason: 'no_positive_signals' | 'no_embeddings' | null
+}

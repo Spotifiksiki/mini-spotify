@@ -63,3 +63,31 @@ or IVFFlat index is required until measured growth justifies one.
 
 The extension contract is in `docs/ai-openapi.yaml`. The mandatory
 `docs/openapi.yaml` remains unchanged.
+
+## Private text inference service and UI
+
+AI Search uses the same pinned CLAP checkpoint as audio embedding generation.
+The optional `ml-text` Compose profile builds a separate CPU image from
+`ml/uv.lock`, loads the checkpoint once, and exposes port 8090 only to the
+private Compose network. No host port is published. Its readiness endpoint
+responds only after model loading. The service bounds actual inference to two
+worker threads, rejects blank or oversized input, rejects text above the
+tokenizer limit, and times out requests. User prompts are not written to
+access logs. Backend checks the returned model ID, revision, vector dimension,
+finiteness, and unit norm before searching pgvector; service failures return
+the shared 503 error envelope while other API routes remain available.
+
+Run the model download once with the persistent `ml_model_cache` volume using
+`docker compose --profile ai run --rm ml-text music-discovery download-model`
+before setting `ML_OFFLINE=true` for a deployment that has no outbound network.
+Start the optional service with `docker compose --profile ai up -d --build ml-text`.
+After the release has been imported and activated, set
+`AI_DISCOVERY_ENABLED=true`, `AI_TEXT_INFERENCE_URL=http://ml-text:8090`, and
+`VITE_AI_DISCOVERY_ENABLED=true`, then rebuild Backend and Frontend. The Vite
+flag controls navigation at build time; Backend remains the authority for
+endpoint availability. Keep both flags false until the real model service and
+vectors are ready.
+
+The first supported AI Search language is English. Russian queries are not
+blocked, but retrieval quality has not been validated. Text requests are sent
+only to the local private model service, with no external translation API.

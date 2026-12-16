@@ -10,6 +10,30 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /ai/search:
+    post:
+      tags: [AI Discovery]
+      operationId: searchAiTracks
+      summary: Search audio with an English natural-language description
+      description: >-
+        Uses the pinned CLAP text encoder from a private inference service.
+        The ordinary catalog search is unchanged. Scores are cosine
+        similarities, not probabilities. Queries beyond the model tokenizer
+        limit are rejected rather than silently truncated.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AiSearchRequest' }
+      responses:
+        '200':
+          description: Ranked tracks; may be empty.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiSearchResponse' }
+        '401': { $ref: '#/components/responses/ApiError' }
+        '422': { $ref: '#/components/responses/ApiError' }
+        '503': { $ref: '#/components/responses/ApiError' }
   /ai/recommendations/for-you:
     get:
       tags: [AI Discovery]
@@ -73,6 +97,23 @@ components:
         application/json:
           schema: { $ref: './openapi.yaml#/components/schemas/ApiError' }
   schemas:
+    AiSearchRequest:
+      type: object
+      additionalProperties: false
+      required: [query]
+      properties:
+        query: { type: string, minLength: 1, maxLength: 500 }
+        limit: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    AiSearchResponse:
+      type: object
+      additionalProperties: false
+      required: [items, model_version, strategy]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AiSimilarItem' }
+        model_version: { type: string }
+        strategy: { type: string, const: text_audio_similarity }
     ForYouResponse:
       type: object
       additionalProperties: false

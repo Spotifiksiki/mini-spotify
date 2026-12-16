@@ -158,5 +158,17 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
                 expires_in: AUDIO_URL_TTL_SECONDS,
             }
         },
+        async getAiSimilarTracks() {
+            requireUser()
+            throw new ApiError({ kind: 'server', status: 503, message: 'Нейросетевые функции недоступны в mock-режиме.' })
+        },
+        async getAiForYou() {
+            requireUser()
+            throw new ApiError({ kind: 'server', status: 503, message: 'Нейросетевые функции недоступны в mock-режиме.' })
+        },
+        async searchAiTracks() {
+            requireUser()
+            throw new ApiError({ kind: 'server', status: 503, message: 'Нейросетевые функции недоступны в mock-режиме.' })
+        },
     }
 }
