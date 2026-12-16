@@ -12,6 +12,21 @@ beforeEach(() => {
 })
 
 describe('HTTP API session handling', () => {
+    it('rejects a response from the previous account after a session switch', async () => {
+        let release!: () => void
+        const pending = new Promise<void>((resolve) => { release = resolve })
+        vi.stubGlobal('fetch', vi.fn(async () => {
+            await pending
+            return json(user)
+        }))
+        session.setSession({ access_token: 'account-a', expires_in: 3600 }, true)
+        const request = createHttpApi('/api/v1').getCurrentUser()
+        session.setSession({ access_token: 'account-b', expires_in: 3600 }, true)
+        release()
+        await expect(request).rejects.toMatchObject({ status: 401 })
+        expect(session.getToken()).toBe('account-b')
+    })
+
     it('does not refresh again when a late 401 belongs to an older token', async () => {
         let releaseLate!: () => void
         const late = new Promise<void>((resolve) => { releaseLate = resolve })

@@ -78,6 +78,7 @@ def ai_catalog(monkeypatch):
                     audio_sha256="a" * 64, preprocessing_version="test",
                 ))
             db.flush()
+            db.commit()  # keep fixtures in the outer transaction across read-only route rollbacks
 
             def override_db():
                 yield db
@@ -163,6 +164,7 @@ def test_ai_search_uses_same_release_and_exact_ranking(ai_catalog, monkeypatch):
         def post(self, url, json):
             assert url == "http://ml-text:8090/internal/v1/embed/text"
             assert json == {"query": "calm music"}
+            assert not ai_catalog[1].in_transaction()
             return httpx.Response(200, json={
                 "model_id": active.model_id, "model_revision": active.model_revision,
                 "embedding": unit_vector(1),

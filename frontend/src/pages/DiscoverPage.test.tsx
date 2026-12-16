@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { api } from '../api'
+import { session } from '../api/session'
 import type { AiSearchResponse, Track } from '../api'
 import { PlayerProvider, usePlayer } from '../features/player'
 import type { PlayerContextValue } from '../features/player/types'
@@ -58,6 +59,23 @@ it('runs search only on action and ignores an older response', async () => {
     }))
     expect(container.textContent).toContain('Новый результат')
     expect(container.textContent).not.toContain('Устаревший результат')
+})
+
+it('drops Discover results and reloads For You after an account switch', async () => {
+    let resolveSearch!: (response: AiSearchResponse) => void
+    vi.spyOn(api, 'searchAiTracks').mockImplementation(() => new Promise((resolve) => {
+        resolveSearch = resolve
+    }))
+    session.setSession({ access_token: 'account-a', expires_in: 3600 }, true)
+    await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
+    await act(async () => container.querySelector<HTMLButtonElement>('.discover__examples button')!.click())
+    session.setSession({ access_token: 'account-b', expires_in: 3600 }, true)
+    await act(async () => {})
+    await act(async () => resolveSearch({
+        items: [{ track, score: 0.1 }], model_version: 'test', strategy: 'text_audio_similarity',
+    }))
+    expect(container.textContent).not.toContain(track.title)
+    expect(api.getAiForYou).toHaveBeenCalledTimes(2)
 })
 
 it('labels cold start honestly and uses the existing player queue', async () => {

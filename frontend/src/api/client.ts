@@ -85,6 +85,12 @@ function sessionExpired(): ApiError {
     return new ApiError({ kind: 'unauthorized', status: 401, message: SESSION_EXPIRED_MESSAGE })
 }
 
+function assertCurrentSession(generation: number): void {
+    if (session.getGeneration() !== generation) {
+        throw new ApiError({ kind: 'unauthorized', status: 401, message: SESSION_EXPIRED_MESSAGE })
+    }
+}
+
 export function createHttpApi(baseUrl: string): ApiClient {
     async function send<T>(options: RequestOptions, token: string | null): Promise<T> {
         const headers: Record<string, string> = { Accept: 'application/json' }
@@ -127,10 +133,12 @@ export function createHttpApi(baseUrl: string): ApiClient {
     }
 
     async function refreshAccessToken(): Promise<TokenResponse> {
+        const generation = session.getGeneration()
         const tokens = await send<TokenResponse>(
             { method: 'POST', path: '/auth/refresh', auth: false, unauthorizedMessage: SESSION_EXPIRED_MESSAGE },
             null,
         )
+        assertCurrentSession(generation)
         session.setSession(tokens)
         return tokens
     }
@@ -144,29 +152,36 @@ export function createHttpApi(baseUrl: string): ApiClient {
         return refreshing
     }
 
-    async function request<T>(options: RequestOptions, retried = false): Promise<T> {
+    async function request<T>(options: RequestOptions, retried = false, generation = session.getGeneration()): Promise<T> {
         const useAuth = options.auth !== false
+        if (useAuth) assertCurrentSession(generation)
         if (useAuth && session.getToken() && session.msUntilExpiry() < REFRESH_BEFORE_EXPIRY_MS) {
             await refreshOnce().catch(() => undefined)
+            assertCurrentSession(generation)
         }
 
         const token = useAuth ? session.getToken(): null
         try {
-            return await send<T>(options, token)
+            const result = await send<T>(options, token)
+            if (useAuth) assertCurrentSession(generation)
+            return result
         } catch (error) {
+            if (useAuth) assertCurrentSession(generation)
             if(!(isApiError(error) && error.kind == 'unauthorized' && token)) throw error
             if (retried) throw sessionExpired()
             if (session.getToken() !== token) {
-                if (session.getToken()) return request<T>(options, true)
+                if (session.getToken()) return request<T>(options, true, generation)
                 throw sessionExpired()
             }
             try{
                 await refreshOnce()
             } catch (refreshError) {
+                assertCurrentSession(generation)
                 if (isApiError(refreshError) && refreshError.kind === 'unauthorized') throw sessionExpired()
                 throw refreshError
             }
-            return request<T>(options, true)
+            assertCurrentSession(generation)
+            return request<T>(options, true, generation)
         }
     }
 
@@ -174,15 +189,16 @@ export function createHttpApi(baseUrl: string): ApiClient {
         registerUser: (body) => request<User>({ method: 'POST', path: '/auth/register' , body, auth: false }),
         async loginUser(body) {
             const tokens = await request<TokenResponse>({ method: 'POST', path: '/auth/login', body, auth: false, unauthorizedMessage: INVALID_CREDENTIALS_MESSAGE})
-            session.setSession(tokens)
+            session.setSession(tokens, true)
             return tokens
         },
         refreshAccessToken: refreshOnce,
         async logoutUser() {
+            const generation = session.getGeneration()
             try {
                 await request<void>({ method: 'POST', path: '/auth/logout', auth: false })
             } finally {
-                session.clear()
+                if (session.getGeneration() === generation) session.clear()
             }
         },
         getCurrentUser: () => request<User>({ method: 'GET', path: '/users/me' }),

@@ -1,10 +1,15 @@
 """Internal text service behavior without downloading the model in CI."""
 
 from types import SimpleNamespace
+import asyncio
+from threading import Event
 
 import numpy as np
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+from music_discovery import text_service
 from music_discovery.text_service import app
 
 
@@ -36,3 +41,38 @@ def test_text_service_unavailable_without_model(monkeypatch):
     client = TestClient(app)
     assert client.get("/internal/health/ready").status_code == 503
     assert client.post("/internal/v1/embed/text", json={"query": "music"}).status_code == 503
+
+
+def test_timed_out_workers_keep_capacity_until_thread_finishes(monkeypatch):
+    started = Event()
+    release = Event()
+
+    class BlockingEncoder(FakeEncoder):
+        def text(self, texts):
+            started.set()
+            release.wait(timeout=5)
+            return super().text(texts)
+
+    monkeypatch.setattr(app.state, "encoder", BlockingEncoder())
+    monkeypatch.setattr(text_service, "_capacity", text_service.asyncio.Semaphore(2))
+    monkeypatch.setattr(text_service, "ADMISSION_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr(text_service, "INFERENCE_TIMEOUT_SECONDS", 0.15)
+    async def scenario():
+        first = asyncio.create_task(text_service.embed_text(text_service.TextRequest(query="one")))
+        second = asyncio.create_task(text_service.embed_text(text_service.TextRequest(query="two")))
+        try:
+            assert await asyncio.to_thread(started.wait, 2)
+            while text_service._capacity._value != 0:
+                await asyncio.sleep(0.005)
+            with pytest.raises(HTTPException, match="timed out"):
+                await first
+            with pytest.raises(HTTPException, match="timed out"):
+                await second
+            with pytest.raises(HTTPException, match="overloaded"):
+                await text_service.embed_text(text_service.TextRequest(query="three"))
+        finally:
+            release.set()
+            await asyncio.sleep(0.1)
+        assert text_service._capacity._value == 2
+
+    asyncio.run(scenario())

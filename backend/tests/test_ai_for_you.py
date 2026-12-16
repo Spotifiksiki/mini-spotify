@@ -133,3 +133,16 @@ def test_for_you_auth_validation_and_feature_flag(users_and_vectors, monkeypatch
     response = client.get(path)
     assert response.status_code == 503
     assert set(response.json()) == {"code", "message"}
+
+
+def test_for_you_reflects_successful_preference_change(users_and_vectors):
+    client, users, tracks, _ = users_and_vectors
+    client.headers["Authorization"] = f"Bearer {create_access_token(users[2].id)}"
+    path = "/api/v1/ai/recommendations/for-you"
+    assert client.get(path).json()["strategy"] == "cold_start"
+    saved = client.put(f"/api/v1/users/me/favorites/{tracks[0].id}")
+    assert saved.status_code == 204
+    refreshed = client.get(path)
+    assert refreshed.status_code == 200
+    assert refreshed.json()["strategy"] == "hybrid_mmr"
+    assert refreshed.json()["items"][0]["id"] == str(tracks[0].id)

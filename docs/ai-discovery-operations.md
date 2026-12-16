@@ -79,7 +79,11 @@ The optional `ml-text` Compose profile builds a separate CPU image from
 private Compose network. No host port is published. Its readiness endpoint
 responds only after model loading. The service bounds actual inference to two
 worker threads, rejects blank or oversized input, rejects text above the
-tokenizer limit, and times out requests. User prompts are not written to
+tokenizer limit, and times out requests. At most four inference jobs are admitted
+(two active and two queued); admission waits up to one second and returns 503 on
+overload. A timed-out request retains its slot until its worker thread actually
+finishes, since cancelling the HTTP coroutine cannot stop that thread. Backend
+releases its PostgreSQL connection before waiting for inference. User prompts are not written to
 access logs. Backend checks the returned model ID, revision, vector dimension,
 finiteness, and unit norm before searching pgvector; service failures return
 the shared 503 error envelope while other API routes remain available.
