@@ -70,4 +70,3 @@ def test_optional_real_baseline_snapshots_and_missing_labels(tmp_path):
     assert "popularity" in summary["methods"]
     assert "playlist_cooccurrence" in summary["methods"]
     assert summary["relevance_metrics"].startswith("NOT EVALUATED")
-
