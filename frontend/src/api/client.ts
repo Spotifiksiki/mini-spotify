@@ -254,15 +254,9 @@ export function createHttpApi(baseUrl: string): ApiClient {
         },
         refreshAccessToken: refreshOnce,
         async logoutUser() {
-            const generation = session.getGeneration()
-
-            try {
-                await request<void>({ method: 'POST', path: '/auth/logout', auth: false })
-            } finally {
-                if(session.getGeneration() === generation){
-                    session.clear()
-                }
-            }
+            // Invalidate pending account requests before waiting for the server.
+            session.clear()
+            await request<void>({ method: 'POST', path: '/auth/logout', auth: false })
         },
         getCurrentUser: () => request<User>({ method: 'GET', path: '/users/me' }),
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
