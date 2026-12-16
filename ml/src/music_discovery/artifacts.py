@@ -3,6 +3,7 @@
 import json
 import os
 import tempfile
+import zipfile
 from pathlib import Path
 from uuid import UUID
 
@@ -27,18 +28,32 @@ def read_artifact(path: Path) -> tuple[dict, np.ndarray]:
     return metadata, vector
 
 
-def write_manifest(output_dir: Path, *, catalog_count: int) -> Path:
-    """Publish a manifest only after every artifact has passed validation."""
-    if catalog_count < 0:
-        raise ValueError("catalog_count must be nonnegative")
+def is_current(path: Path, expected: dict) -> bool:
+    try:
+        metadata, _ = read_artifact(path)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError, zipfile.BadZipFile, EOFError):
+        return False
+    return (metadata.get("processing_status") == "success"
+            and all(metadata.get(key) == value for key, value in expected.items()))
+
+
+def write_manifest(output_dir: Path, *, expected_by_id: dict[str, dict | None],
+                   failed_ids: set[str] | None = None) -> Path:
+    """Count only valid artifacts for the current catalog and processing contract."""
+    failed_ids = failed_ids or set()
+    normalized = {str(UUID(track_id)): expected for track_id, expected in expected_by_id.items()}
+    if len(normalized) != len(expected_by_id):
+        raise ValueError("Duplicate catalog track IDs")
     records = []
     identity = None
-    for path in sorted(output_dir.glob("*.npz")):
+    for track_id in sorted(normalized):
+        expected = normalized[track_id]
+        if expected is not None and expected.get("track_id") != track_id:
+            raise ValueError(f"Expected metadata has a different track ID: {track_id}")
+        path = artifact_path(output_dir, track_id)
+        if track_id in failed_ids or expected is None or not is_current(path, expected):
+            continue
         metadata, _ = read_artifact(path)
-        if str(UUID(metadata["track_id"])) != path.stem:
-            raise ValueError(f"Artifact track ID mismatch: {path.name}")
-        if metadata.get("processing_status") != "success":
-            raise ValueError(f"Artifact is not successful: {path.name}")
         current_identity = tuple(metadata.get(key) for key in (
             "model_id", "model_revision", "embedding_version", "preprocessing_version",
             "sample_rate", "segment_duration", "number_of_segments",
@@ -48,12 +63,14 @@ def write_manifest(output_dir: Path, *, catalog_count: int) -> Path:
         elif current_identity != identity:
             raise ValueError("Artifact directory mixes incompatible embedding versions")
         records.append(metadata)
-    if len(records) > catalog_count:
-        raise ValueError("Artifact count exceeds catalog count")
+    catalog_count = len(normalized)
+    active_ids = {record["track_id"] for record in records}
     manifest = {
         "format_version": 1,
         "catalog_count": catalog_count,
         "artifact_count": len(records),
+        "stale_artifact_count": sum(1 for path in output_dir.glob("*.npz")
+                                    if path.stem not in active_ids),
         "coverage": len(records) / catalog_count if catalog_count else 0,
         "tracks": records,
     }

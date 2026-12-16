@@ -82,7 +82,7 @@ def decode_segment(path: Path, start: float, config: EncodeConfig) -> np.ndarray
         raise TimeoutError("FFmpeg decode timed out") from None
     if process.returncode != 0:
         raise ValueError(f"FFmpeg could not decode audio: {error.decode(errors='replace')[:200]}")
-    if not output or len(output) > max_bytes + 4096 or len(output) % 4:
+    if not output or len(output) > max_bytes or len(output) % 4:
         raise ValueError("Decoded audio has an invalid length")
     samples = np.frombuffer(output, dtype="<f4").copy()
     if not np.all(np.isfinite(samples)):
