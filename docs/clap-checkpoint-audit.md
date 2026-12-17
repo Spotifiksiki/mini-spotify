@@ -29,6 +29,13 @@ The tested Transformers version change does not explain the collapse.
 Its underlying cause in the current checkpoint remains unresolved.
 
 E4 demonstrates distinguishable pretrained features on the same inputs. This
+uses `laion/clap-htsat-unfused` revision
+`8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a`, with Apache-2.0 recorded in its
+model card. Its projected dimension is 512, with its own pinned processor and
+48 kHz mono input. Peak process RSS was 1519 MiB and the diagnostic run took
+45.40 seconds on CPU. E4's checkpoint differs from E1.
+
+This
 does not prove retrieval relevance. No independent human labels were available,
 so Precision and NDCG remain NOT EVALUATED. The production checkpoint is retained
 pending comparative relevance review. AI Search stays experimental and defaults
