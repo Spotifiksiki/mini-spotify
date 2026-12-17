@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.core.tokens import create_access_token
 from app.db.session import engine
 from app.main import app
+from app.models.listening_event import ListeningEvent
 from app.models.playlist import Playlist
 from app.models.playlist_track import PlaylistTrack
 from app.models.track import Track, TrackLicense
@@ -153,7 +154,58 @@ def test_recommendations_are_independent_of_authenticated_user(catalog):
     assert client.get(source).json() == expected
 
 
-def test_draft_popular_ranking_boundaries_and_ties():
+POPULAR = "/api/v1/recommendations/popular"
+
+
+def test_popular_page_from_other_users_completions(catalog, monkeypatch):
+    client, db, ids, _, other = catalog
+    now = datetime.now(UTC)
+
+    class FrozenTime(datetime):
+        @classmethod
+        def now(cls, tz):
+            return now.astimezone(tz)
+
+    monkeypatch.setattr("app.services.recommendations.datetime", FrozenTime)
+    start = now - timedelta(days=7)
+    tick = timedelta(microseconds=1)
+    for key, kind, timestamp in [
+        ("A", "completed", start), ("B", "completed", now),
+        ("C", "completed", now), ("C", "completed", now),
+        ("D", "completed", start - tick), ("D", "completed", now + tick),
+        ("E", "listened", now), ("F", "skipped", now),
+    ]:
+        db.add(ListeningEvent(
+            user_id=other.id, track_id=ids[key], event_type=kind, played_ms=1000,
+            position_ms=1000, listen_ratio=1, client_event_id=uuid4(),
+            request_hash="a" * 64, occurred_at=timestamp,
+        ))
+    db.flush()
+    for page, keys in [(1, "CA"), (2, "B"), (10**100, "")]:
+        response = client.get(POPULAR, params={"page": page, "page_size": 2})
+        assert response.status_code == 200
+        data = response.json()
+        assert (data["page"], data["page_size"], data["total"]) == (page, 2, 3)
+        assert [item["id"] for item in data["items"]] == [str(ids[key]) for key in keys]
+        assert all(item["attribution"]["creator"] == "Creator" for item in data["items"])
+
+
+def test_empty_popular_and_errors(catalog):
+    client = catalog[0]
+    response = client.get(POPULAR)
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "total": 0, "page": 1, "page_size": 20}
+    for params in ({"page": 0}, {"page_size": 0}, {"page_size": 101}):
+        response = client.get(POPULAR, params=params)
+        assert response.status_code == 422
+        assert ApiError.model_validate(response.json()).code == "validation_error"
+    del client.headers["Authorization"]
+    response = client.get(POPULAR)
+    assert response.status_code == 401
+    assert ApiError.model_validate(response.json()).code == "unauthorized"
+
+
+def test_popular_ranking_boundaries_and_ties():
     now = datetime(2026, 12, 9, 12, tzinfo=UTC)
     with engine.begin() as connection:
         events = Table(
