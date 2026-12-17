@@ -31,7 +31,9 @@ function DiscoverContent() {
     const [lastQuery, setLastQuery] = useState('')
     const [similarTrackId, setSimilarTrackId] = useState<string | null>(null)
     const requestId = useRef(0)
-    const forYou = useApiQuery(useCallback(() => api.getAiForYou(), []))
+    const searchEnabled = import.meta.env.VITE_AI_SEARCH_ENABLED === 'true'
+    const forYouEnabled = import.meta.env.VITE_AI_FOR_YOU_ENABLED !== 'false'
+    const forYou = useApiQuery(useCallback(() => forYouEnabled ? api.getAiForYou() : Promise.resolve(null), [forYouEnabled]))
     const loadSimilar = useCallback(
         (): Promise<AiSimilarResponse | null> => similarTrackId
             ? api.getAiSimilarTracks(similarTrackId)
@@ -101,7 +103,7 @@ function DiscoverContent() {
                 <p className="muted">Поиск по описанию и рекомендации по звучанию. Обычный поиск по названию остаётся в каталоге.</p>
             </header>
 
-            <section aria-labelledby="ai-search-heading">
+            {searchEnabled && <section aria-labelledby="ai-search-heading">
                 <h2 id="ai-search-heading">AI Search</h2>
                 <p className="muted">Опишите музыку на английском. Поиск запускается после нажатия кнопки.</p>
                 <form className="discover__search" onSubmit={submitSearch} role="search">
@@ -133,9 +135,9 @@ function DiscoverContent() {
                     <p role="status">По этому описанию треков не найдено.</p>
                 )}
                 {searchState.status === 'success' && renderTracks(searchState.data.items.map((item) => item.track))}
-            </section>
+            </section>}
 
-            <section aria-labelledby="for-you-heading">
+            {forYouEnabled && <section aria-labelledby="for-you-heading">
                 <div className="discover__heading">
                     <h2 id="for-you-heading">Для вас</h2>
                     <Button variant="ghost" onClick={forYou.reload}>Обновить</Button>
@@ -147,16 +149,16 @@ function DiscoverContent() {
                         <Button onClick={forYou.reload}>Повторить</Button>
                     </div>
                 )}
-                {forYou.status === 'success' && forYou.data.strategy === 'cold_start' && (
+                {forYou.status === 'success' && forYou.data && forYou.data.strategy === 'cold_start' && (
                     <p className="notice" role="status">
                         {forYou.data.fallback_reason === 'no_embeddings'
                             ? 'Подборка пока недоступна: для треков нет аудиоданных.'
                             : 'Пока мало ваших прослушиваний. Показываем общую подборку.'}
                     </p>
                 )}
-                {forYou.status === 'success' && forYou.data.items.length === 0 && <p role="status">Треков пока нет.</p>}
-                {forYou.status === 'success' && renderTracks(forYou.data.items)}
-            </section>
+                {forYou.status === 'success' && forYou.data && forYou.data.items.length === 0 && <p role="status">Треков пока нет.</p>}
+                {forYou.status === 'success' && forYou.data && renderTracks(forYou.data.items)}
+            </section>}
 
             <section aria-labelledby="similar-heading">
                 <h2 id="similar-heading">Похожие по звучанию</h2>

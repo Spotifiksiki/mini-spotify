@@ -23,6 +23,7 @@ let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>
 
 beforeEach(() => {
+    vi.stubEnv('VITE_AI_SEARCH_ENABLED', 'true')
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
     container = document.createElement('div')
     document.body.append(container)
@@ -36,6 +37,7 @@ beforeEach(() => {
 afterEach(async () => {
     await act(async () => root.unmount())
     container.remove()
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
 })
 

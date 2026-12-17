@@ -104,7 +104,7 @@ export function createHttpApi(baseUrl: string): ApiClient {
                 headers,
                 body: options.body === undefined ? undefined : JSON.stringify(options.body),
                 credentials: 'include',
-                signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+                signal: AbortSignal.timeout(options.path === '/ai/search' ? 45_000 : REQUEST_TIMEOUT_MS),
             })
         } catch (cause) {
             throw new ApiError({ kind: 'network', message: KIND_MESSAGES.network, cause })

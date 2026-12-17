@@ -24,7 +24,7 @@ def get_ai_for_you(
     db: Db,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> ForYouResponse:
-    if not settings.ai_discovery_enabled:
+    if not settings.ai_discovery_enabled or not settings.ai_for_you_enabled:
         raise ApiProblem(503, "ai_unavailable", "AI discovery is unavailable")
     try:
         return for_you(db, user.id, limit)
