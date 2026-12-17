@@ -17,7 +17,7 @@ router = APIRouter(tags=["AI Discovery"], responses={401: {"model": ApiError}, 4
     responses={503: {"model": ApiError}},
 )
 def search_ai_tracks(_user: CurrentUser, db: Db, request: AiSearchRequest) -> AiSearchResponse:
-    if not settings.ai_discovery_enabled or not settings.ai_text_inference_url:
+    if not settings.ai_discovery_enabled or not settings.ai_search_enabled or not settings.ai_text_inference_url:
         raise ApiProblem(503, "ai_unavailable", "AI search is unavailable")
     try:
         return ai_search(db, request.query, request.limit, settings.ai_text_inference_url)

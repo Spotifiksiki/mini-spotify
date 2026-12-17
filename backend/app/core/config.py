@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     frontend_origin: str | None = None
     backend_trusted_hosts: str = "localhost,127.0.0.1,backend"
     ai_discovery_enabled: bool = False
+    ai_search_enabled: bool = False
+    ai_for_you_enabled: bool = True
     ai_favorite_weight: float = Field(default=3.0, ge=0)
     ai_playlist_weight: float = Field(default=2.0, ge=0)
     ai_completed_weight: float = Field(default=1.5, ge=0)

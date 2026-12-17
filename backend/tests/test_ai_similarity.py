@@ -149,6 +149,7 @@ def test_deleting_track_cascades_to_embeddings(ai_catalog):
 
 def test_ai_search_uses_same_release_and_exact_ranking(ai_catalog, monkeypatch):
     client, _, tracks, active = ai_catalog
+    monkeypatch.setattr(settings, "ai_search_enabled", True)
     monkeypatch.setattr(settings, "ai_text_inference_url", "http://ml-text:8090")
 
     class FakeClient:
@@ -184,6 +185,7 @@ def test_ai_search_uses_same_release_and_exact_ranking(ai_catalog, monkeypatch):
 
 def test_ai_search_rejects_bad_query_and_model_mismatch(ai_catalog, monkeypatch):
     client, _, _, _ = ai_catalog
+    monkeypatch.setattr(settings, "ai_search_enabled", True)
     monkeypatch.setattr(settings, "ai_text_inference_url", "http://ml-text:8090")
     assert client.post("/api/v1/ai/search", json={"query": "   "}).status_code == 422
     assert client.post("/api/v1/ai/search", json={"query": "x" * 501}).status_code == 422

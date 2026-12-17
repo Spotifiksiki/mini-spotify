@@ -2,6 +2,8 @@
 
 import asyncio
 import os
+from copy import copy, deepcopy
+from threading import local
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
@@ -11,6 +13,24 @@ from pydantic import BaseModel, Field, field_validator
 
 from .config import EMBEDDING_DIMENSION, MODEL_ID, MODEL_REVISION, EncodeConfig
 from .encoder import ClapEncoder
+
+_worker = local()
+
+
+def _infer(encoder: ClapEncoder, query: str) -> np.ndarray:
+    # Fast tokenizers mutate padding and truncation settings. Isolate that state
+    # per worker while sharing the read-only model and its weights.
+    if getattr(_worker, "source", None) is not encoder:
+        instance = copy(encoder)
+        instance.processor = deepcopy(encoder.processor)
+        _worker.encoder = instance
+        _worker.source = encoder
+    instance = _worker.encoder
+    tokens = instance.processor.tokenizer(query, truncation=False)["input_ids"]
+    if len(tokens) > instance.model.config.text_config.max_position_embeddings:
+        raise HTTPException(422, "Text exceeds the CLAP tokenizer limit")
+    return instance.text([query])[0]
+
 
 _executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="clap-text")
 _capacity = asyncio.Semaphore(4)  # two running and at most two queued jobs
@@ -60,17 +80,13 @@ async def embed_text(request: TextRequest) -> TextEmbedding:
     encoder = app.state.encoder
     if encoder is None:
         raise HTTPException(503, "CLAP model is not loaded")
-    tokenizer = encoder.processor.tokenizer
-    token_count = len(tokenizer(request.query, truncation=False)["input_ids"])
-    if token_count > encoder.model.config.text_config.max_position_embeddings:
-        raise HTTPException(422, "Text exceeds the CLAP tokenizer limit")
     try:
         await asyncio.wait_for(_capacity.acquire(), timeout=ADMISSION_TIMEOUT_SECONDS)
     except TimeoutError as error:
         raise HTTPException(503, "CLAP inference is overloaded") from error
     loop = asyncio.get_running_loop()
     try:
-        job = _executor.submit(lambda: encoder.text([request.query])[0])
+        job = _executor.submit(_infer, encoder, request.query)
     except Exception:
         _capacity.release()
         raise
@@ -87,6 +103,8 @@ async def embed_text(request: TextRequest) -> TextEmbedding:
         vector = await asyncio.wait_for(asyncio.wrap_future(job), timeout=INFERENCE_TIMEOUT_SECONDS)
     except TimeoutError as error:
         raise HTTPException(503, "CLAP inference timed out") from error
+    except RuntimeError as error:
+        raise HTTPException(503, "CLAP inference unavailable") from error
     if (vector.shape != (EMBEDDING_DIMENSION,) or not np.all(np.isfinite(vector))
             or abs(float(np.linalg.norm(vector)) - 1) > 1e-4):
         raise HTTPException(503, "CLAP produced an invalid vector")
