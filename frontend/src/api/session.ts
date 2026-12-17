@@ -19,11 +19,14 @@ function notifyChange(): void {
 export const session = {
     getToken: (): string | null => token,
     getGeneration: (): number => generation,
-    
+
     msUntilExpiry: (): number => (token === null ? 0 : Math.max(0, expiresAt - Date.now())),
 
     setSession(tokens: SessionTokens, newSession = false): void {
-        if (newSession || token === null) generation += 1
+        if(newSession || token === null){
+            generation += 1
+        }
+
         token = tokens.access_token
         expiresAt= Date.now() + tokens.expires_in * 1000
         notifyChange()

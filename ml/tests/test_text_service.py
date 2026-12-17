@@ -76,3 +76,23 @@ def test_timed_out_workers_keep_capacity_until_thread_finishes(monkeypatch):
         assert text_service._capacity._value == 2
 
     asyncio.run(scenario())
+
+
+def test_tokenizer_instances_are_isolated_between_workers():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    barrier = Barrier(2)
+    identities = []
+
+    class Encoder(FakeEncoder):
+        def text(self, texts):
+            identities.append(id(self.processor))
+            barrier.wait(timeout=3)
+            return super().text(texts)
+
+    encoder = Encoder()
+    with ThreadPoolExecutor(2) as pool:
+        futures = [pool.submit(text_service._infer, encoder, "music") for _ in range(2)]
+        for future in futures:
+            assert future.result(timeout=5).shape == (512,)
+    assert len(set(identities)) == 2
