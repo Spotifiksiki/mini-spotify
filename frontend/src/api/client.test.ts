@@ -141,9 +141,12 @@ describe('HTTP API session handling', () => {
     }))
     const api = createHttpApi('/api/v1')
     const login = api.loginUser({ email: user.email, password: 'password' })
-    await api.logoutUser()
+    const logout = api.logoutUser()
+    expect(fetch).toHaveBeenCalledTimes(1)
     release()
     await expect(login).rejects.toMatchObject({ kind: 'unauthorized' })
+    await logout
+    expect(fetch).toHaveBeenCalledTimes(2)
     expect(session.getToken()).toBeNull()
  })
 
@@ -158,10 +161,12 @@ it.each(['login', 'logout'])('rejects a pending refresh after %s changes the acc
     session.setSession({ access_token: 'account-a', expires_in: 3600 }, true)
     const api = createHttpApi('/api/v1')
     const refresh = api.refreshAccessToken()
-    if (action === 'login') await api.loginUser({ email: user.email, password: 'password' })
-    else await api.logoutUser()
+    const mutation = action === 'login' ? api.loginUser({ email: user.email, password: 'password' }) : api.logoutUser()
+    expect(fetch).toHaveBeenCalledTimes(1)
     release()
     await expect(refresh).rejects.toMatchObject({ kind: 'unauthorized' })
+    await mutation
+    expect(fetch).toHaveBeenCalledTimes(2)
     expect(session.getToken()).toBe(action === 'login' ? 'account-b' : null)
 })
 
