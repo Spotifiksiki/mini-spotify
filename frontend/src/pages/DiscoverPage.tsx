@@ -5,6 +5,7 @@ import type { AiSearchResponse, AiSimilarResponse, Track } from '../api'
 import { Button, TextField } from '../components/ui'
 import { TrackCard } from '../features/catalog/TrackCard'
 import { usePlayer } from '../features/player'
+import { subscribeToListeningHistory } from '../features/player/analytics/listeningHistoryUpdates'
 import './discover.css'
 
 type SearchState =
@@ -34,6 +35,7 @@ function DiscoverContent() {
     const searchEnabled = import.meta.env.VITE_AI_SEARCH_ENABLED === 'true'
     const forYouEnabled = import.meta.env.VITE_AI_FOR_YOU_ENABLED !== 'false'
     const forYou = useApiQuery(useCallback(() => forYouEnabled ? api.getAiForYou() : Promise.resolve(null), [forYouEnabled]))
+    useEffect(() => subscribeToListeningHistory(forYou.reload), [forYou.reload])
     const loadSimilar = useCallback(
         (): Promise<AiSimilarResponse | null> => similarTrackId
             ? api.getAiSimilarTracks(similarTrackId)

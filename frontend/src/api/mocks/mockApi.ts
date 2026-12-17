@@ -1,7 +1,7 @@
 import type { ApiClient } from "../client";
 import { ApiError, CODE_MESSAGES, INVALID_CREDENTIALS_MESSAGE, SESSION_EXPIRED_MESSAGE } from "../errors";
 import { session } from "../session";
-import type { ListTrackQuery, TokenResponse, User } from "../types";
+import type { ListTrackQuery, TokenResponse, User, ListeningEvent } from "../types";
 import { MOCK_TRACKS, MOCK_USERS, type MockUser } from "./data";
 
 const TOKEN_PREFIX = 'mock.'
@@ -20,6 +20,7 @@ const toPublicUser = ({ id, email, login }: MockUser): User => ({ id, email, log
 
 export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClient {
     const users: MockUser[] = MOCK_USERS.map((user) => ({ ...user }))
+    const listeningEvents = new Map<string, ListeningEvent[]>()
 
     let memoryCookie: string | null = null
     const refreshCookie = {
@@ -41,13 +42,13 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
         },
     }
 
-    function issueTokens(user: MockUser): TokenResponse {
+    function issueTokens(user: MockUser, newSession = false): TokenResponse {
         const tokens: TokenResponse = {
             access_token: `${TOKEN_PREFIX}${user.id}`,
             token_type: 'bearer',
             expires_in: ACCESS_TOKEN_TTL_SECONDS,
         }
-        session.setSession(tokens)
+        session.setSession(tokens, newSession)
         return tokens
     }
 
@@ -62,6 +63,16 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
             throw new ApiError({ kind: 'unauthorized', status: 401, code: 'unauthorized', message: SESSION_EXPIRED_MESSAGE })
         }
         return user
+    }
+
+    function assertCurrentSession(generation: number): void {
+        if (session.getGeneration() !== generation) {
+            throw new ApiError({
+                kind: 'unauthorized',
+                status: 401,
+                message: SESSION_EXPIRED_MESSAGE,
+            })
+        }
     }
 
     return {
@@ -93,11 +104,13 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
                 throw new ApiError({ kind: 'unauthorized', status: 401, code: 'unauthorized', message: INVALID_CREDENTIALS_MESSAGE })
             }
             refreshCookie.set(user.id)
-            return issueTokens(user)
+            return issueTokens(user, true)
         },
 
         async refreshAccessToken() {
+            const generation = session.getGeneration()
             await sleep(latencyMs)
+            assertCurrentSession(generation)
             const user = users.find((candidate) => candidate.id === refreshCookie.get())
             if (!user) {
                 refreshCookie.set(null)
@@ -108,7 +121,11 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
         },
 
         async logoutUser() {
+            const generation = session.getGeneration()
             await sleep(latencyMs)
+            if (session.getGeneration() !== generation) {
+                return
+            }
             refreshCookie.set(null)
             session.clear()
         },
@@ -156,6 +173,159 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
                 url: `/api/v1/tracks/${trackId}/audio?token=mock`,
                 expires_at: new Date(Date.now() + AUDIO_URL_TTL_SECONDS * 1000).toISOString(),
                 expires_in: AUDIO_URL_TTL_SECONDS,
+            }
+        },
+        async recordListeningEvent(body) {
+            const generation = session.getGeneration()
+            const user = requireUser()
+            await sleep(latencyMs)
+
+            assertCurrentSession(generation)
+
+            if (requireUser().id !== user.id) {
+                throw new ApiError({
+                    kind: 'unauthorized',
+                    status: 401,
+                    code: 'unauthorized',
+                    message: SESSION_EXPIRED_MESSAGE,
+                })
+            }
+
+            const track = MOCK_TRACKS.find((item) => item.id === body.track_id)
+
+            if (!track) {
+                throw new ApiError({
+                    kind: 'http',
+                    status: 404,
+                    code: 'not_found',
+                    message: CODE_MESSAGES.not_found,
+                })
+            }
+
+            const events = listeningEvents.get(user.id) ?? []
+            const existing = events.find((event) => event.client_event_id === body.client_event_id)
+
+            if (existing) {
+                const identical =
+                    existing.track_id === body.track_id &&
+                    existing.event_type === body.event_type &&
+                    existing.position_ms === body.position_ms &&
+                    existing.played_ms === body.played_ms &&
+                    existing.listen_ratio === body.listen_ratio
+
+                if (identical) {
+                    return existing
+                }
+
+                throw new ApiError({
+                    kind: 'http',
+                    status: 409,
+                    code: 'conflict',
+                    message: CODE_MESSAGES.conflict,
+                })
+            }
+
+            const ratio =
+                body.played_ms / track.duration_ms
+
+            const expectedType =
+                ratio >= 0.7
+                    ? 'completed'
+                    : ratio >= 0.1 &&
+                    body.played_ms >= 10_000
+                        ? 'listened'
+                        : 'skipped'
+
+            if (
+                !Number.isInteger(body.played_ms) ||
+                body.played_ms <= 0 ||
+                body.played_ms > track.duration_ms ||
+                !Number.isInteger(body.position_ms) ||
+                body.position_ms < 0 ||
+                body.position_ms > track.duration_ms ||
+                !Number.isFinite(body.listen_ratio) ||
+                Math.abs(body.listen_ratio - ratio) > 0.000001 ||
+                body.event_type !== expectedType
+            ) {
+                throw new ApiError({
+                    kind: 'http',
+                    status: 422,
+                    code: 'validation_error',
+                    message: CODE_MESSAGES.validation_error,
+                })
+            }
+
+            const event: ListeningEvent = {
+                ...body,
+                id: crypto.randomUUID(),
+                occurred_at: new Date().toISOString(),
+            }
+
+            listeningEvents.set(
+                user.id,
+                [...events, event],
+            )
+
+            return event
+        },
+
+        async listListeningHistory(query = {}) {
+            const generation = session.getGeneration()
+            const user = requireUser()
+
+            await sleep(latencyMs)
+
+            assertCurrentSession(generation)
+
+            if (requireUser().id !== user.id) {
+                throw new ApiError({
+                    kind: 'unauthorized',
+                    status: 401,
+                    code: 'unauthorized',
+                    message: SESSION_EXPIRED_MESSAGE,
+                })
+            }
+
+            const page = query.page ?? 1
+
+            const pageSize =
+                query.page_size ?? DEFAULT_PAGE_SIZE
+
+            if (
+                !Number.isInteger(page) ||
+                page < 1 ||
+                !Number.isInteger(pageSize) ||
+                pageSize < 1 ||
+                pageSize > 100
+            ) {
+                throw new ApiError({
+                    kind: 'http',
+                    status: 422,
+                    code: 'validation_error',
+                    message: CODE_MESSAGES.validation_error,
+                })
+            }
+
+            const events = [
+                ...(listeningEvents.get(user.id) ?? []),
+            ].sort(
+                (first, second) =>
+                    second.occurred_at.localeCompare(
+                        first.occurred_at,
+                    ) ||
+                    first.id.localeCompare(second.id),
+            )
+
+            const start = (page - 1) * pageSize
+
+            return {
+                items: events.slice(
+                    start,
+                    start + pageSize,
+                ),
+                page,
+                page_size: pageSize,
+                total: events.length,
             }
         },
         async getAiSimilarTracks() {

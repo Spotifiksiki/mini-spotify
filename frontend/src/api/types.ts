@@ -12,7 +12,12 @@ export type AudioUrl = components['schemas']['AudioUrl']
 export type ApiErrorBody = components['schemas']['ApiError']
 export type ApiErrorCode = ApiErrorBody['code']
 export type ListTrackQuery = NonNullable<paths['/tracks']['get']['parameters']['query']>
-
+export type ListeningEventWrite = components['schemas']['ListeningEventWrite']
+export type ListeningEvent = components['schemas']['ListeningEvent']
+export type ListeningEventPage = components['schemas']['ListeningEventPage']
+export type ListeningEventType = ListeningEventWrite['event_type']
+export type ListeningHistoryQuery = NonNullable<paths['/users/me/listening-history']['get']['parameters']['query']
+>
 export type AiSimilarItem = { track: Track; score: number }
 export type AiSimilarResponse = {
     items: AiSimilarItem[]
