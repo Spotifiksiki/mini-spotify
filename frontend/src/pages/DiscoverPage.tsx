@@ -36,6 +36,10 @@ function DiscoverContent() {
     const forYouEnabled = import.meta.env.VITE_AI_FOR_YOU_ENABLED !== 'false'
     const forYou = useApiQuery(useCallback(() => forYouEnabled ? api.getAiForYou() : Promise.resolve(null), [forYouEnabled]))
     useEffect(() => subscribeToListeningHistory(forYou.reload), [forYou.reload])
+    useEffect(() => {
+        window.addEventListener('mini-spotify-preferences-updated', forYou.reload)
+        return () => window.removeEventListener('mini-spotify-preferences-updated', forYou.reload)
+    }, [forYou.reload])
     const loadSimilar = useCallback(
         (): Promise<AiSimilarResponse | null> => similarTrackId
             ? api.getAiSimilarTracks(similarTrackId)
