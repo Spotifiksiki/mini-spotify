@@ -16,7 +16,11 @@ import type {
     TokenResponse,
     Track,
     TrackPage,
-    User
+    User,
+    ListeningEvent,
+    ListeningEventWrite,
+    ListeningEventPage,
+    ListeningHistoryQuery,
 } from './types'
 
 export interface ApiClient {
@@ -30,6 +34,8 @@ export interface ApiClient {
     listTracks(query?: ListTrackQuery): Promise<TrackPage>
     getTrack(trackId: string): Promise<Track>
     createTrackAudioUrl(trackId: string): Promise<AudioUrl>
+    recordListeningEvent(body: ListeningEventWrite): Promise<ListeningEvent>
+    listListeningHistory(query?: ListeningHistoryQuery): Promise<ListeningEventPage>
 }
 
 const REQUEST_TIMEOUT_MS = 15_000
@@ -40,8 +46,8 @@ type QueryValue = string | number | boolean | undefined | null
 interface RequestOptions {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
     path: string
-    query?: object 
-    body?: unknown 
+    query?: object
+    body?: unknown
     auth?: boolean
     unauthorizedMessage?: string
 }
@@ -79,6 +85,45 @@ async function parseJson(response: Response): Promise<unknown> {
 function sessionExpired(): ApiError {
     session.expire()
     return new ApiError({ kind: 'unauthorized', status: 401, message: SESSION_EXPIRED_MESSAGE })
+}
+
+function assertCurrentSession(
+    generation: number,
+): void {
+    if (session.getGeneration() !== generation) {
+        throw new ApiError({
+            kind: 'unauthorized',
+            status: 401,
+            message: SESSION_EXPIRED_MESSAGE,
+        })
+    }
+}
+
+// A response can set an HttpOnly cookie even when its JS result is discarded.
+// Hold the origin-wide lock until the response body has been consumed.
+const cookieLock = 'mini-spotify-auth'
+let pendingMutation: Promise<void> | undefined
+function mutateCookie<T>(operation: () => Promise<T>): Promise<T> {
+    if (globalThis.navigator?.locks) return navigator.locks.request(cookieLock, operation)
+    const result = pendingMutation ? pendingMutation.then(operation) : operation()
+    const done = result.then(() => undefined, () => undefined)
+    pendingMutation = done
+    void done.then(() => {
+        if (pendingMutation === done) pendingMutation = undefined
+    })
+    return result
+}
+
+function notifyOtherTabs() {
+    if (typeof window !== 'undefined') {
+        window.localStorage.setItem(cookieLock, crypto.randomUUID())
+    }
+}
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('storage', event => {
+        if (event.key === cookieLock && session.getToken()) session.expire()
+    })
 }
 
 export function createHttpApi(baseUrl: string): ApiClient {
@@ -122,64 +167,135 @@ export function createHttpApi(baseUrl: string): ApiClient {
         throw new ApiError({ kind: 'http', status: response.status, code, serverMessage, message: code ? CODE_MESSAGES[code] : (serverMessage ?? KIND_MESSAGES.http) })
     }
 
-    async function refreshAccessToken(): Promise<TokenResponse> {
+    async function refreshAccessToken(generation: number): Promise<TokenResponse> {
+        assertCurrentSession(generation)
         const tokens = await send<TokenResponse>(
             { method: 'POST', path: '/auth/refresh', auth: false, unauthorizedMessage: SESSION_EXPIRED_MESSAGE },
             null,
         )
+        assertCurrentSession(generation)
         session.setSession(tokens)
         return tokens
     }
 
-    let refreshing: Promise<TokenResponse> | null = null
+    let refreshing: { generation: number, promise: Promise<TokenResponse> } | undefined
     function refreshOnce(): Promise<TokenResponse>{
-        refreshing ??= refreshAccessToken()
-            .finally (() => {
-                refreshing = null
-            })
-        return refreshing
+        const generation = session.getGeneration()
+        if (refreshing?.generation === generation) return refreshing.promise
+        const promise = mutateCookie(() => refreshAccessToken(generation)).finally(() => {
+            if (refreshing?.promise === promise) refreshing = undefined
+        })
+        refreshing = { generation, promise }
+        return promise
     }
 
-    async function request<T>(options: RequestOptions, retried = false): Promise<T> {
+    async function request<T>(options: RequestOptions, retried = false, generation = session.getGeneration()): Promise<T> {
         const useAuth = options.auth !== false
-        if (useAuth && session.getToken() && session.msUntilExpiry() < REFRESH_BEFORE_EXPIRY_MS) {
-            await refreshOnce().catch(() => undefined)
+
+        if (useAuth) {
+            assertCurrentSession(generation)
         }
 
-        const token = useAuth ? session.getToken(): null
+        if (
+            useAuth &&
+            session.getToken() &&
+            session.msUntilExpiry() < REFRESH_BEFORE_EXPIRY_MS
+        ) {
+            await refreshOnce().catch(() => undefined)
+
+            assertCurrentSession(generation)
+        }
+
+        const token = useAuth
+            ? session.getToken()
+            : null
+
         try {
-            return await send<T>(options, token)
+            const result = await send<T>(options, token)
+
+            if (useAuth) {
+                assertCurrentSession(generation)
+            }
+
+            return result
         } catch (error) {
-            if(!(isApiError(error) && error.kind == 'unauthorized' && token)) throw error
-            if (retried) throw sessionExpired()
-            if (session.getToken() !== token) {
-                if (session.getToken()) return request<T>(options, true)
+            if (useAuth) {
+                assertCurrentSession(generation)
+            }
+
+            if (
+                !(
+                    isApiError(error) &&
+                    error.kind === 'unauthorized' &&
+                    token
+                )
+            ) {
+                throw error
+            }
+
+            if (retried) {
                 throw sessionExpired()
             }
-            try{
+
+            if (session.getToken() !== token) {
+                if (session.getToken()) {
+                    return request<T>(
+                        options,
+                        true,
+                        generation,
+                    )
+                }
+
+                throw sessionExpired()
+            }
+
+            try {
                 await refreshOnce()
             } catch (refreshError) {
-                if (isApiError(refreshError) && refreshError.kind === 'unauthorized') throw sessionExpired()
+                assertCurrentSession(generation)
+
+                if (
+                    isApiError(refreshError) &&
+                    refreshError.kind === 'unauthorized'
+                ) {
+                    throw sessionExpired()
+                }
+
                 throw refreshError
             }
-            return request<T>(options, true)
+
+            assertCurrentSession(generation)
+
+            return request<T>(
+                options,
+                true,
+                generation,
+            )
         }
     }
 
     return {
         registerUser: (body) => request<User>({ method: 'POST', path: '/auth/register' , body, auth: false }),
         async loginUser(body) {
-            const tokens = await request<TokenResponse>({ method: 'POST', path: '/auth/login', body, auth: false, unauthorizedMessage: INVALID_CREDENTIALS_MESSAGE})
-            session.setSession(tokens)
-            return tokens
+            session.clear()
+            const generation = session.getGeneration()
+            return mutateCookie(async () => {
+                assertCurrentSession(generation)
+                const tokens = await request<TokenResponse>({ method: 'POST', path: '/auth/login', body, auth: false, unauthorizedMessage: INVALID_CREDENTIALS_MESSAGE})
+                notifyOtherTabs()
+                assertCurrentSession(generation)
+                session.setSession(tokens, true)
+                return tokens
+            })
         },
         refreshAccessToken: refreshOnce,
         async logoutUser() {
-            try {
+            // Invalidate pending account requests before waiting for the server.
+            session.clear()
+            await mutateCookie(async () => {
                 await request<void>({ method: 'POST', path: '/auth/logout', auth: false })
-            } finally {
-                session.clear()
-            }
+                notifyOtherTabs()
+            })
         },
         getPopular: (page = 1) => request<TrackPage>({ method: "GET", path: "/recommendations/popular", query: { page, page_size: 20 } }),
         getSimilar: (id, page = 1) => request<TrackPage>({ method: "GET", path: "/tracks/"+encodeURIComponent(id)+"/similar", query: { page, page_size: 20 } }),
@@ -187,5 +303,7 @@ export function createHttpApi(baseUrl: string): ApiClient {
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),
         createTrackAudioUrl: (trackId) => request<AudioUrl>({ method: 'POST', path: `/tracks/${encodeURIComponent(trackId)}/audio-url` }),
+        recordListeningEvent: (body) => request<ListeningEvent>({ method: 'POST', path: '/listening-events', body }),
+        listListeningHistory: (query) => request<ListeningEventPage>({ method: 'GET', path: '/users/me/listening-history', query }),
     }
 }
