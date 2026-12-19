@@ -80,6 +80,13 @@ it('drops Discover results and reloads For You after an account switch', async (
     expect(api.getAiForYou).toHaveBeenCalledTimes(2)
 })
 
+it('reloads For You after a saved collection preference', async () => {
+    await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
+    expect(api.getAiForYou).toHaveBeenCalledTimes(1)
+    await act(async () => window.dispatchEvent(new Event('mini-spotify-preferences-updated')))
+    expect(api.getAiForYou).toHaveBeenCalledTimes(2)
+})
+
 it('labels cold start honestly and uses the existing player queue', async () => {
     vi.mocked(api.getAiForYou).mockResolvedValue({
         items: [track], limit: 20, model_version: 'test', strategy: 'cold_start',
