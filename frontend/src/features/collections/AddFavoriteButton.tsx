@@ -25,5 +25,5 @@ function SaveFavorite({ track }: { track: Track }) {
 
 export function AddFavoriteButton({ track }: { track: Track }) {
     const { token } = useSession()
-    return token ? <SaveFavorite key={`${token}:${track.id}`} track={track} /> : null
+    return token ? <SaveFavorite key={track.id} track={track} /> : null
 }

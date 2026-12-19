@@ -41,7 +41,7 @@ it('does not replay a rejected favorite mutation under another account', async (
     const fetch = vi.fn(() => new Promise<Response>((resolve) => { respond = resolve }))
     vi.stubGlobal('fetch', fetch)
     const pending = createHttpApi('/api/v1').addFavorite('track')
-    session.setSession({ access_token: 'account-b', expires_in: 28800 })
+    session.setSession({ access_token: 'account-b', expires_in: 28800 }, true)
     respond(Response.json({ code: 'unauthorized' }, { status: 401 }))
 
     await expect(pending).rejects.toMatchObject({ status: 401 })

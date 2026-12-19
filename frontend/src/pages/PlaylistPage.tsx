@@ -124,5 +124,5 @@ function Playlist({ id }: { id: string }) {
 export default function PlaylistPage() {
     const { token } = useSession()
     const { playlistId } = useParams()
-    return token && playlistId ? <Playlist key={`${token}:${playlistId}`} id={playlistId} /> : null
+    return token && playlistId ? <Playlist key={playlistId} id={playlistId} /> : null
 }

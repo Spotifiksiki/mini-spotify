@@ -49,5 +49,5 @@ function Favorites() {
 
 export default function FavoritesPage() {
     const { token } = useSession()
-    return token ? <Favorites key={token} /> : null
+    return token ? <Favorites /> : null
 }

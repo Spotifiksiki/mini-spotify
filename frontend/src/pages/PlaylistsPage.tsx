@@ -57,5 +57,5 @@ function Playlists() {
 
 export default function PlaylistsPage() {
     const { token } = useSession()
-    return token ? <Playlists key={token} /> : null
+    return token ? <Playlists /> : null
 }
