@@ -95,7 +95,9 @@ function DiscoverContent() {
                         playbackActive={state.currentTrack?.id === track.id && playbackActive}
                         onTogglePlayback={() => togglePlayback(track, tracks)}
                         onAddToQueue={() => addToQueue(track)}
-                        onShowAiSimilar={() => setSimilarTrackId(track.id)}
+                        actions={<Button aria-label={`Похожие по звучанию: ${track.title}`} variant="ghost" onClick={() => setSimilarTrackId(track.id)}>
+                            Похожие по звучанию
+                        </Button>}
                     />
                 ))}
             </ul>
