@@ -100,7 +100,18 @@ def main():
             report.update(mel_difference=float((mel[0]-mel[-1]).abs().mean()),
                           pcm_difference=float(abs(first[:length]-waves[0][:length]).mean()), dtype=str(first.dtype))
         audio.append(batch[:2])
-    a = np.stack(audio)
+    summarize(report, ids, genres, np.stack(audio), text, start)
+    args.output.write_text(json.dumps(report, indent=2))
+
+
+def summarize(report, ids, genres, a, text, start):
+    """Evaluate the middle window. Use quarter windows only for within-track pairs."""
+    if len(ids) < 11 or a.shape != (len(ids), 2, 512) or text.shape != (len(PROMPTS), 512):
+        raise ValueError("Top-10 requires 11 tracks and aligned 512-dimensional features")
+    for matrix in (a, text):
+        if not np.allclose(np.linalg.norm(matrix, axis=-1), 1, atol=1e-4):
+            raise ValueError("Expected finite unit features")
+    report["sample_ids"] = ids
     x = a[:, 1]
     aa = x @ x.T
     report["neighbors"] = {key: [ids[j] for j in np.argsort(-aa[i], kind="stable") if j != i][:10]
@@ -120,7 +131,6 @@ def main():
                   retrieval={q: [ids[i] for i in r] for q, r in zip(PROMPTS, order, strict=True)},
                   rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,
                   elapsed_s=time.perf_counter()-start)
-    args.output.write_text(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
