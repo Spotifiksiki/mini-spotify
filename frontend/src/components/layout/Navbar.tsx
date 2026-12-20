@@ -25,6 +25,9 @@ export default function Navbar(){
             <nav className="navbar__links" aria-label="Main navigation">
                 {isAuthenticated ? (
                     <>
+                        <NavLink to="/profile" className={linkClass}>
+                            Профиль
+                        </NavLink>
                         <NavLink to="/catalog" className={linkClass}>
                             Каталог
                         </NavLink>
