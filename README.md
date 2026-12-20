@@ -35,6 +35,10 @@ Dependency remediation, container scan results and verification limits are
 recorded in the [release report](docs/release-readiness.md).
 Passing CI establishes functional integration, not production security approval.
 
+For an existing PostgreSQL volume, follow the backup and collation/REINDEX
+maintenance steps in [the release instructions](docs/release.md) before upgrading
+the DB base from Bookworm to Trixie. A fresh installation needs no such maintenance.
+
 ## Architecture
 
 The platform follows a **modular monolith** architecture, keeping the API and domain logic together while separating responsibilities into clearly defined modules.

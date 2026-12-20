@@ -1,0 +1,10 @@
+{
+  "ServerVersion": "29.7.2",
+  "OperatingSystem": "Docker Desktop",
+  "OSType": "linux",
+  "Architecture": "x86_64",
+  "NCPU": 12,
+  "MemTotal": 16688275456,
+  "KernelVersion": "5.15.153.1-microsoft-standard-WSL2",
+  "host": "Windows-11-10.0.26300-SP0"
+}

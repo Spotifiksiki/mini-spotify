@@ -5,12 +5,15 @@ History/profile and the AI integrations are on main at `1e49c3199ab0` through
 it does not merge, approve, close Issues or publish a production release.
 The image bundle records its exact source revision and image IDs in `manifest.json`.
 Build/run instructions are in [release.md](release.md).
+Review PR: [#105](https://github.com/Spotifiksiki/mini-spotify/pull/105).
+The first full [CI run](https://github.com/Spotifiksiki/mini-spotify/actions/runs/50655694340) passed all six jobs; final HEAD checks remain authoritative.
 
 ## Dependency remediation
 
 - PyTorch CPU 2.9.1 → 2.13.0; Transformers 4.57.6 → 5.10.4;
   Hugging Face Hub 0.36.0 → 1.33.0; root/ML pytest 8.4.2 → 9.0.3.
-- All locks were resolved by uv. The withdrawn Transformers 5.10.0 release is
+- All locks were resolved by uv. The isolated hatchling build environment and
+  its transitive requirements are pinned too; wheel timestamps use SOURCE_DATE_EPOCH. The withdrawn Transformers 5.10.0 release is
   excluded. CLAP callers now read the projected `pooler_output` returned by v5;
   two regression tests cover audio/text. The checkpoint audit handles v5 sets.
 - Python 3.12.16 and uv 0.14.0 are pinned by digest. pip and uv are removed from
@@ -69,7 +72,10 @@ The stable-stack load run used five concurrent user flows for 60.22 seconds:
 2,743 HTTP requests, 45.5 requests/s, zero failed requests or incomplete flows.
 p95: catalog 49.7 ms, signed audio URL 45.2 ms, real 64 KiB Range 44.1 ms;
 login 381.1 ms and registration 1,382.5 ms (only five samples each). This is a
-local functional load check, not a capacity/SLA claim. A first attempt during
+local functional load check, not a capacity/SLA claim. Docker Desktop 29.7.2
+on Windows/WSL2 provided 12 CPUs and 15.54 GiB RAM, without per-container limits;
+see [environment](release-evidence/environment.json) and
+[raw load samples](release-evidence/development-load.log). A first attempt during
 container recreation failed and was discarded as an invalid setup run.
 Final packaged-image/restart checks are recorded in the handoff evidence when
 complete; the archive itself, not an earlier mutable development tag, is the

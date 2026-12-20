@@ -8,6 +8,7 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv
 ENV UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock ./
 COPY src ./src
+ARG SOURCE_DATE_EPOCH=315532800
 RUN uv sync --locked --no-dev
 ENV PATH="/opt/venv/bin:${PATH}"
 
