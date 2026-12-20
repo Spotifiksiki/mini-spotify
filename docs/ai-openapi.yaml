@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info:
+  title: Mini-Spotify AI Discovery extension
+  version: 0.1.0-draft
+  description: >-
+    Optional AI endpoints. This extension does not alter the mandatory core
+    contract in openapi.yaml. AI_DISCOVERY_ENABLED controls availability.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+paths:
+  /ai/tracks/{trackId}/similar:
+    get:
+      tags: [AI Discovery]
+      operationId: getAiSimilarTracks
+      summary: Exact cosine similarity over the active CLAP release
+      description: >-
+        Score is 1 minus pgvector cosine distance. It can be negative and is
+        not a probability. When the source track has no embedding, items is
+        empty. The classic /tracks/{trackId}/similar route is unchanged.
+      parameters:
+        - name: trackId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Ranked tracks; may contain an empty items array.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiSimilarResponse' }
+        '401': { $ref: '#/components/responses/ApiError' }
+        '404': { $ref: '#/components/responses/ApiError' }
+        '422': { $ref: '#/components/responses/ApiError' }
+        '503': { $ref: '#/components/responses/ApiError' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    ApiError:
+      description: Shared API error envelope.
+      content:
+        application/json:
+          schema: { $ref: './openapi.yaml#/components/schemas/ApiError' }
+  schemas:
+    AiSimilarItem:
+      type: object
+      additionalProperties: false
+      required: [track, score]
+      properties:
+        track: { $ref: './openapi.yaml#/components/schemas/Track' }
+        score: { type: number, format: float, minimum: -1, maximum: 1 }
+    AiSimilarResponse:
+      type: object
+      additionalProperties: false
+      required: [items, limit, model_version, strategy]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AiSimilarItem' }
+        limit: { type: integer, minimum: 1, maximum: 100 }
+        model_version: { type: string }
+        strategy: { type: string, const: audio_similarity }

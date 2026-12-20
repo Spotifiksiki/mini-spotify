@@ -2,7 +2,7 @@ name: mini-spotify
 
 services:
   db:
-    image: postgres:17.11-bookworm
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
@@ -45,6 +45,7 @@ services:
       AUDIO_ROOT: /catalog/audio
       COVERS_ROOT: /catalog/covers
       BACKEND_TRUSTED_HOSTS: ${BACKEND_TRUSTED_HOSTS:-localhost,127.0.0.1,backend}
+      AI_DISCOVERY_ENABLED: ${AI_DISCOVERY_ENABLED:-false}
     depends_on:
       db:
         condition: service_healthy

@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr | None = None
     frontend_origin: str | None = None
     backend_trusted_hosts: str = "localhost,127.0.0.1,backend"
+    ai_discovery_enabled: bool = False
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
