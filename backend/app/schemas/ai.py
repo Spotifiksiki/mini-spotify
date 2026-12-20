@@ -19,3 +19,13 @@ class AiSimilarResponse(BaseModel):
     limit: int
     model_version: str
     strategy: str = "audio_similarity"
+
+
+class ForYouResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[TrackResponse]
+    limit: int
+    model_version: str
+    strategy: str
+    fallback_reason: str | None = None

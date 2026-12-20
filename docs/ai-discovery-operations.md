@@ -70,3 +70,22 @@ or IVFFlat index is required until measured growth justifies one.
 
 The extension contract is in `docs/ai-openapi.yaml`. The mandatory
 `docs/openapi.yaml` remains unchanged.
+
+## For You signals and mandatory Popular
+
+For You uses hand-set heuristic weights, not trained parameters. A completed or
+listened event is scaled by its stored `listen_ratio` within its event type; a
+skip is scaled by `1 - listen_ratio`. Each event decays with age, per-track
+contributions are capped, and signal sums use a stable track-ID order with
+`math.fsum`. The negative direction is weighted by its magnitude relative to
+the positive profile before the final L2 normalization. Thus one old skip
+cannot have the same directional effect as several recent skips merely because
+both negative vectors were normalized. Direct per-track skip penalties remain
+capped at one.
+
+The popularity component calls the existing `popular_ranking_query` helper:
+distinct completed events in the inclusive rolling 168-hour UTC window,
+sorted by count and track UUID. This shared query does **not** register the
+mandatory `GET /recommendations/popular` endpoint. Issue #49 still requires
+the full Popular API, pagination, tests and acceptance review; this ML feature
+does not replace or close it.
