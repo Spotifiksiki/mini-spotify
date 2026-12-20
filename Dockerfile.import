@@ -11,7 +11,7 @@ COPY backend/app/models/track.py backend/app/models/track.py
 COPY backend/app/schemas/track.py backend/app/schemas/track.py
 
 FROM base AS runtime
-RUN uv sync --locked --no-dev && rm /bin/uv /bin/uvx
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev && rm /bin/uv /bin/uvx
 ENTRYPOINT ["/app/.venv/bin/python", "-m", "scripts.import_tracks"]
 
 FROM base AS tests

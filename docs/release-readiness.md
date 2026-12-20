@@ -75,7 +75,7 @@ login 381.1 ms and registration 1,382.5 ms (only five samples each). This is a
 local functional load check, not a capacity/SLA claim. Docker Desktop 29.7.2
 on Windows/WSL2 provided 12 CPUs and 15.54 GiB RAM, without per-container limits;
 see [environment](release-evidence/environment.json) and
-[raw load samples](release-evidence/development-load.log). A first attempt during
+[raw load samples](release-evidence/development-load.txt). A first attempt during
 container recreation failed and was discarded as an invalid setup run.
 Final packaged-image/restart checks are recorded in the handoff evidence when
 complete; the archive itself, not an earlier mutable development tag, is the
@@ -130,7 +130,7 @@ are not marked complete on behalf of people who have not supplied them.
 
 Base digests, lockfiles, model revision, catalog checksums, image IDs and the
 source revision are fixed. `scripts/release.py` requires a clean commit, builds
-Linux/amd64 runtime images, exports `images.tar`, copies the real licensed
+Linux/amd64 runtime images, exports `images.tar.gz`, copies the real licensed
 catalog/vectors and writes a SHA-256 manifest. It also supplies an optional AI
 UI image with Search disabled. Integrity/tampering/path traversal are tested.
 No byte-identical independent rebuild or publisher signature is claimed.

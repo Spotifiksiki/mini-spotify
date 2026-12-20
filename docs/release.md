@@ -30,7 +30,7 @@ bundle directory, copy `.env.example` to `.env`, set a unique PostgreSQL passwor
 and at least 32 random bytes for `JWT_SECRET_KEY`. Keep the AI flags false.
 
 ```sh
-docker load -i images.tar
+docker load -i images.tar.gz
 docker compose -p mini-spotify-release -f compose.json --env-file .env up -d --wait
 docker compose -p mini-spotify-release -f compose.json --env-file .env --profile import run --rm import-tracks
 ```

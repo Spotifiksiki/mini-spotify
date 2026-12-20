@@ -1,6 +1,7 @@
 """Build a clean, revision-tagged Linux release bundle; verify it without Docker."""
 
 import argparse
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -94,7 +95,12 @@ def build(output, catalog, embeddings):
     }}, indent=2) + "\n")
     db = config["services"]["db"]["image"]
     tags = sorted(set(images.values()) | {db})
-    subprocess.run(["docker", "save", "-o", str(output / "images.tar"), *tags], check=True)
+    with subprocess.Popen(["docker", "save", *tags], stdout=subprocess.PIPE) as process:
+        with (output / "images.tar.gz").open("wb") as destination:
+            with gzip.GzipFile(fileobj=destination, mode="wb", filename="", mtime=int(epoch)) as archive:
+                shutil.copyfileobj(process.stdout, archive)
+        if process.wait():
+            raise RuntimeError("Docker image export failed")
     shutil.copytree(catalog, output / "data")
     shutil.copytree(embeddings, output / "data/embeddings")
     shutil.copy(ROOT / ".env.example", output / ".env.example")

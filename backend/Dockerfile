@@ -8,7 +8,7 @@ ENV UV_PYTHON_DOWNLOADS=never
 ENV PATH="/app/.venv/bin:$PATH"
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./

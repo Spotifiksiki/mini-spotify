@@ -1,0 +1,46 @@
+2026-12-20T19:51:38+03:00 release-final-backend-1 403.12% 90.07MiB / 15.54GiB
+release-final-db-1 5.00% 62.3MiB / 15.54GiB
+release-final-frontend-1 1.52% 10.85MiB / 15.54GiB
+2026-12-20T19:51:43+03:00 release-final-backend-1 38.05% 102.8MiB / 15.54GiB
+release-final-db-1 6.14% 64.08MiB / 15.54GiB
+release-final-frontend-1 2.14% 11.18MiB / 15.54GiB
+2026-12-20T19:51:49+03:00 release-final-backend-1 32.03% 103.1MiB / 15.54GiB
+release-final-db-1 4.56% 64.09MiB / 15.54GiB
+release-final-frontend-1 2.14% 11.22MiB / 15.54GiB
+2026-12-20T19:51:53+03:00 release-final-backend-1 35.06% 103.8MiB / 15.54GiB
+release-final-db-1 4.20% 63.27MiB / 15.54GiB
+release-final-frontend-1 1.85% 11.16MiB / 15.54GiB
+2026-12-20T19:51:57+03:00 release-final-backend-1 36.29% 103.4MiB / 15.54GiB
+release-final-db-1 9.67% 62.58MiB / 15.54GiB
+release-final-frontend-1 2.36% 11.21MiB / 15.54GiB
+2026-12-20T19:52:01+03:00 release-final-backend-1 33.99% 103MiB / 15.54GiB
+release-final-db-1 4.50% 62.57MiB / 15.54GiB
+release-final-frontend-1 2.04% 11.01MiB / 15.54GiB
+2026-12-20T19:52:06+03:00 release-final-backend-1 36.88% 102.9MiB / 15.54GiB
+release-final-db-1 5.18% 62.57MiB / 15.54GiB
+release-final-frontend-1 2.26% 11.23MiB / 15.54GiB
+2026-12-20T19:52:10+03:00 release-final-backend-1 62.78% 103.1MiB / 15.54GiB
+release-final-db-1 5.24% 62.48MiB / 15.54GiB
+release-final-frontend-1 4.10% 11.32MiB / 15.54GiB
+2026-12-20T19:52:16+03:00 release-final-backend-1 58.49% 103.2MiB / 15.54GiB
+release-final-db-1 6.47% 61.36MiB / 15.54GiB
+release-final-frontend-1 3.40% 11.2MiB / 15.54GiB
+2026-12-20T19:52:20+03:00 release-final-backend-1 34.71% 106.9MiB / 15.54GiB
+release-final-db-1 5.34% 61.46MiB / 15.54GiB
+release-final-frontend-1 3.69% 11.19MiB / 15.54GiB
+2026-12-20T19:52:26+03:00 release-final-backend-1 31.19% 103.4MiB / 15.54GiB
+release-final-db-1 4.85% 61.36MiB / 15.54GiB
+release-final-frontend-1 1.74% 11.48MiB / 15.54GiB
+2026-12-20T19:52:30+03:00 release-final-backend-1 32.15% 103.8MiB / 15.54GiB
+release-final-db-1 6.10% 61.35MiB / 15.54GiB
+release-final-frontend-1 3.85% 11.19MiB / 15.54GiB
+2026-12-20T19:52:36+03:00 release-final-backend-1 39.48% 104.2MiB / 15.54GiB
+release-final-db-1 5.80% 61.65MiB / 15.54GiB
+release-final-frontend-1 4.42% 11.45MiB / 15.54GiB
+2026-12-20T19:52:36+03:00 workers=5 seconds=60.22 requests/s=45.5
+audio-range requests=911 p95_ms=44.1 errors= []
+audio-url requests=911 p95_ms=45.2 errors= []
+catalog requests=911 p95_ms=49.7 errors= []
+login requests=5 p95_ms=381.1 errors= []
+register requests=5 p95_ms=1382.5 errors= []
+incomplete_scenarios= 0
