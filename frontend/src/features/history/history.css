@@ -1,0 +1,143 @@
+.history-page {
+    padding-bottom: 24px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.history-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    background: #252525;
+}
+
+.history-item__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.history-item__cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #383838;
+    color: #a0a0a0;
+    font-size: 24px;
+}
+
+.history-item__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.history-item__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.history-item__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.history-item__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    font-size: 13px;
+    text-align: right;
+}
+
+.history-item__status {
+    font-weight: 500;
+}
+
+.history-item__status--completed {
+    color: #1db954;
+}
+
+.history-item__status--listened {
+    color: #d0d0d0;
+}
+
+.history-item__status--skipped {
+    color: #999999;
+}
+
+.history-item__progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: #b3b3b3;
+}
+
+.history-item__progress progress {
+    flex: 1;
+    min-width: 0;
+    height: 5px;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #444444;
+    accent-color: #1db954;
+}
+
+.history-item__progress progress::-webkit-progress-bar {
+    background: #444444;
+}
+
+.history-item__progress progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: #1db954;
+}
+
+.history-item__progress progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: #1db954;
+}
+
+.history-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+    .history-item__header {
+        flex-wrap: wrap;
+    }
+
+    .history-item__details {
+        width: 100%;
+        align-items: flex-start;
+        text-align: left;
+    }
+}
