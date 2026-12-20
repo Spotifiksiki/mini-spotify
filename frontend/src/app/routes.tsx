@@ -1,6 +1,7 @@
 import { createBrowserRouter, redirect } from "react-router";
 import Layout from "../components/layout/Layout";
 import CatalogPage from "../pages/CatalogPage";
+import HistoryPage from "../pages/HistoryPage";
 import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import RegisterPage from "../pages/RegisterPage";
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
             { path: 'login', loader: redirectIfAuthenticated, element: <LoginPage/> },
             { path: 'register', loader: redirectIfAuthenticated, element: <RegisterPage/> },
             { path: 'catalog', loader: requireAuth, element: <CatalogPage/> },
+            { path: 'history', loader: requireAuth, element: <HistoryPage/> },
             { path: '*', element: <NotFoundPage/> },
         ]
     }
