@@ -31,6 +31,10 @@
 Dependency versions are recorded in `uv.lock`, `backend/uv.lock`, `ml/uv.lock`
 and `frontend/package-lock.json`. Use `uv sync --locked` and `npm ci`.
 
+Known advisories in the pinned ML/test dependencies and the limits of the
+verification are recorded in the [readiness report](docs/integration-readiness.md).
+Passing CI establishes functional integration, not production security approval.
+
 ## Architecture
 
 The platform follows a **modular monolith** architecture, keeping the API and domain logic together while separating responsibilities into clearly defined modules.
