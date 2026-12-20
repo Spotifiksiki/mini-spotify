@@ -1,0 +1,253 @@
+{
+  "source_revision": "2cd40a6bac8f9c0d42aca6d6a5d508a9f11c2b0b",
+  "ci": "https://github.com/Spotifiksiki/mini-spotify/actions/runs/50656674778",
+  "manifest_verified_files": 557,
+  "archive_load_and_fresh_image_only_start": {
+    "source_revision": "2cd40a6bac8f9c0d42aca6d6a5d508a9f11c2b0b",
+    "archive_verified": true,
+    "docker_load_gzip": true,
+    "image_only_fresh_start": true,
+    "imports": {
+      "import-tracks": [
+        {
+          "read": 250,
+          "imported": 250,
+          "skipped": 0,
+          "errors": []
+        },
+        {
+          "read": 250,
+          "imported": 0,
+          "skipped": 250,
+          "errors": []
+        }
+      ],
+      "import-embeddings": [
+        {
+          "validated": 250,
+          "inserted": 250,
+          "release_id": "clap-normalized-mean-v1-9d41ac7eecc00357",
+          "activated": true
+        },
+        {
+          "validated": 250,
+          "inserted": 0,
+          "release_id": "clap-normalized-mean-v1-9d41ac7eecc00357",
+          "activated": true
+        }
+      ]
+    }
+  },
+  "browser_core": {
+    "navigation": true,
+    "history_20_plus_1": true,
+    "profile_F5": true,
+    "popular": true,
+    "real_MP3_and_listening_event": true,
+    "responsive": true,
+    "favorites_route": true
+  },
+  "browser_collections": {
+    "real_api_CRUD_privacy_permissions_401_403_404_409_422_favorites_similar": true,
+    "Similar_UI_real_public_playlist": true,
+    "UI_create_add_reorder_edit_visibility_favorite_switch_user_readonly_private_delete": true
+  },
+  "browser_optional_ai": {
+    "registration": "passed",
+    "login": "passed",
+    "for_you_cards": 20,
+    "for_you_text": "the way out\nairnino\nFuturists part Two · Other · 4:08\nairnino · CC-BY-4.0\nВоспроизвести\nВ очередь\nПохожие по звучанию",
+    "similar_cards": 20,
+    "experimental_search_hidden": true,
+    "links": 2,
+    "cover": 1,
+    "queue_clicked": true,
+    "audio": {
+      "currentTime": 2.719474,
+      "duration": 133.902585,
+      "error": null,
+      "hasSource": true,
+      "paused": false,
+      "readyState": 4
+    },
+    "width_320": {
+      "innerWidth": 320,
+      "scrollWidth": 320
+    },
+    "width_768": {
+      "innerWidth": 768,
+      "scrollWidth": 753
+    },
+    "width_1440": {
+      "innerWidth": 1440,
+      "scrollWidth": 1425
+    }
+  },
+  "http_e2e_passed": true,
+  "isolated_load": {
+    "workers": 5,
+    "duration_s": 60.18,
+    "requests": 2650,
+    "requests_per_s": 44.0,
+    "incomplete_flows": 0,
+    "failed_requests": 0,
+    "p95_ms": {
+      "catalog": 52.8,
+      "audio_url": 49.4,
+      "audio_range": 56.4,
+      "login": 475.7,
+      "register": 1224.2
+    },
+    "requests_per_operation": {
+      "catalog": 880,
+      "audio_url": 880,
+      "audio_range": 880,
+      "login": 5,
+      "register": 5
+    },
+    "resources": {
+      "backend": {
+        "cpu_percent_peak": 67.64,
+        "memory_mib_peak": 89.89,
+        "samples": 12
+      },
+      "db": {
+        "cpu_percent_peak": 14.52,
+        "memory_mib_peak": 49.97,
+        "samples": 12
+      },
+      "frontend": {
+        "cpu_percent_peak": 6.72,
+        "memory_mib_peak": 11.62,
+        "samples": 12
+      }
+    }
+  },
+  "restart": {
+    "source_revision": "2cd40a6bac8f9c0d42aca6d6a5d508a9f11c2b0b",
+    "all_rows_unchanged": true,
+    "tables": {
+      "alembic_version": {
+        "rows": 1,
+        "sha256": "f0323e60b204f13a166ff35b6c5f8d37b8fbd31b7a14490faf72fe28692c3e41"
+      },
+      "auth_sessions": {
+        "rows": 24,
+        "sha256": "66f2a27b9dcab2575ea70b9f384f77df2b170ef1f28042b1d32ab562ee04534a"
+      },
+      "embedding_releases": {
+        "rows": 1,
+        "sha256": "953e0346bc40ddc15730b9861f688dd50b4fbd15a3dc10449d52e8bbcdae39af"
+      },
+      "favorites": {
+        "rows": 2,
+        "sha256": "97de427a8421aef15834a091634467767e10025a0de98a40834bb682a6a09496"
+      },
+      "listening_events": {
+        "rows": 24,
+        "sha256": "7535c624cd53235ef55e4151a4cf48783ad715b7323132a56533cda8c6d0d2d8"
+      },
+      "playlist_tracks": {
+        "rows": 1,
+        "sha256": "60fc98d1db452f1372a0325dbd0c5a54dd20937f482182544a9cf5c212f33671"
+      },
+      "playlists": {
+        "rows": 1,
+        "sha256": "4658ef17ec28881f0dd96f27fcc815425c04607cd9be55d06b10a12f81617c45"
+      },
+      "track_embeddings": {
+        "rows": 250,
+        "sha256": "360d674f3b5c0f0b8921fbf896e8fa3fb00fab1ab1b7c5b61e6767be45cdb38b"
+      },
+      "track_licenses": {
+        "rows": 250,
+        "sha256": "2a81eb80613fbaadc643b6f7063d18f8d1188dfdee2b53cda467657b10f103a9"
+      },
+      "tracks": {
+        "rows": 250,
+        "sha256": "a7abfc3181ede903851318f96af2d5d452a0e8b6c8d5e01c88a5afad88a65f32"
+      },
+      "users": {
+        "rows": 20,
+        "sha256": "09ca67324394388bb28690f77b6b0339db5ffdfb24dbaf4229e8114b711cdec5"
+      }
+    },
+    "same_access_token_private_playlist_favorites_history_preserved": true,
+    "core_defaults_restored": true
+  },
+  "runtime_scans": {
+    "backend": {
+      "tag": "mini-spotify/backend:2cd40a6bac8f",
+      "image_id": "sha256:5689d45e2eb6fdca2bbb45f858fdef2d14fffefa190045fb60cea86c3cb02cd6",
+      "counts": {
+        "LOW": 68,
+        "HIGH": 51,
+        "MEDIUM": 72,
+        "UNKNOWN": 11
+      },
+      "fixable": 0
+    },
+    "db": {
+      "tag": "mini-spotify/db:2cd40a6bac8f",
+      "image_id": "sha256:0dfb92cee6197945ca4da9c5587a3ef5e3e6567ac512c8dcaf768575083b3dcc",
+      "counts": {
+        "LOW": 150,
+        "HIGH": 73,
+        "MEDIUM": 167,
+        "UNKNOWN": 14,
+        "CRITICAL": 1
+      },
+      "fixable": 0
+    },
+    "frontend-ai": {
+      "tag": "mini-spotify/frontend-ai:2cd40a6bac8f",
+      "image_id": "sha256:57633b38ba0788d060f735ecb983d23195c60678ae0b271d25f19a37a7960944",
+      "counts": {},
+      "fixable": 0
+    },
+    "frontend": {
+      "tag": "mini-spotify/frontend:2cd40a6bac8f",
+      "image_id": "sha256:d73160d90edf7c2290fd0678f44a531af85def61a24a5cab89bf28f69f921604",
+      "counts": {},
+      "fixable": 0
+    },
+    "import-tracks": {
+      "tag": "mini-spotify/import-tracks:2cd40a6bac8f",
+      "image_id": "sha256:b46c36e45f025da759e8d59b71d95a729f737f264528bcf2870f53bd2a58f459",
+      "counts": {
+        "LOW": 68,
+        "HIGH": 51,
+        "MEDIUM": 72,
+        "UNKNOWN": 11
+      },
+      "fixable": 0
+    },
+    "ml-text": {
+      "tag": "mini-spotify/ml-text:2cd40a6bac8f",
+      "image_id": "sha256:4e0faf2497774fe854998efd4457f10a5b81fae9ab82fdb270d2c2c78d0f47e4",
+      "counts": {
+        "LOW": 68,
+        "HIGH": 51,
+        "MEDIUM": 72,
+        "UNKNOWN": 11
+      },
+      "fixable": 0
+    }
+  },
+  "assets": {
+    "images.tar.gz": {
+      "bytes": 554010410,
+      "sha256": "878b377b4bd861df64554ed4c7ff3c550b8af9e0e3ea79a50f630214671d7a1c"
+    },
+    "mini-spotify-release-bundle.zip": {
+      "bytes": 1689429422,
+      "sha256": "331ee54ae78a177439acc80eb5d121539d6ea92f6ab2d0f498742fe7883fda60"
+    },
+    "manifest.json": {
+      "bytes": 72078,
+      "sha256": "79fbb172bd2a6d3f84e18d8b3a64c2b844d75911554701b0b72903ff6dab290a"
+    }
+  },
+  "asset_upload": "BLOCKED_PENDING_EXPLICIT_PERMISSION",
+  "draft_release": "https://github.com/Spotifiksiki/mini-spotify/releases/tag/untagged-c420aabe5df65393f23a"
+}

@@ -77,9 +77,39 @@ on Windows/WSL2 provided 12 CPUs and 15.54 GiB RAM, without per-container limits
 see [environment](release-evidence/environment.json) and
 [raw load samples](release-evidence/development-load.txt). A first attempt during
 container recreation failed and was discarded as an invalid setup run.
-Final packaged-image/restart checks are recorded in the handoff evidence when
-complete; the archive itself, not an earlier mutable development tag, is the
-candidate handed to another participant.
+### Final packaged candidate
+
+The candidate was built from clean commit `2cd40a6bac8f9c0d42aca6d6a5d508a9f11c2b0b`;
+subsequent commits only record the final verification. Its full six-job
+[CI run](https://github.com/Spotifiksiki/mini-spotify/actions/runs/50656674778) passed.
+The 554,010,410-byte `images.tar.gz` and 1,689,429,422-byte support ZIP were
+verified; the manifest covers 557 files. The gzip archive was loaded, and a new
+Compose project started with `--no-build`. Track and vector imports each
+inserted 250, then 0 on repetition.
+
+Fresh Chromium core/collections checks and full HTTP E2E passed on these exact
+images. The separately packaged audio AI UI returned 20 For You and 20 Similar
+cards; experimental Search was hidden. Core defaults were restored afterwards.
+An isolated five-user 60.18-second run completed 2,650 HTTP requests at 44.0/s
+with zero failed requests or incomplete flows. p95: catalog 52.8 ms, signed audio
+URL 49.4 ms, real Range 56.4 ms, login 475.7 ms and registration 1,224.2 ms.
+The last two have only five samples each. A preceding packaged run concurrent
+with browser checks also passed; the isolated run is the reported final measure.
+
+After restarting DB/backend/frontend, all rows in all 11 public tables matched.
+The same access token still read its private playlist, favorite and history.
+The six exact candidate images were rescanned with `--network none`, cached CVE
+data and Docker-only image lookup: no fixable findings remained; the unresolved
+OS findings listed above remain. Evidence, exact image IDs, all asset SHA-256
+values, runtime/CPU/RAM samples and browser results are in
+[handoff.json](release-evidence/handoff.json) and
+[packaged-load.txt](release-evidence/packaged-load.txt).
+
+A [draft prerelease](https://github.com/Spotifiksiki/mini-spotify/releases/tag/untagged-c420aabe5df65393f23a)
+is prepared, with no assets uploaded. Automatic approval review rejected the
+external transfer of image/media/embedding payloads because preparation did not
+constitute explicit upload permission. The verified packages remain in the
+preparation workspace pending that permission. The draft is not published.
 
 ## ML evidence and limits
 
