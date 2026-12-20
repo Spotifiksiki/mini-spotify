@@ -1,0 +1,99 @@
+{
+  "catalog_sha256": "455a631759af712961a737b3c1b5d56c0332d6196ffa1e3455afcc792511bc6a",
+  "model_id": "laion/larger_clap_music",
+  "model_revision": "a0b4534a14f58e20944452dff00a22a06ce629d1",
+  "catalog_tracks": 250,
+  "valid_embeddings": 250,
+  "embedding_coverage": 1.0,
+  "source_ids": [
+    "0a64e5b6-28f5-53cd-80a7-01f21959654d",
+    "08672173-8eff-567e-ae0d-aef3d8ae1d40",
+    "d1e6dfbe-244e-58e9-9923-28f4faa95cea",
+    "3de8a067-e487-5f44-a2c3-c8d6dbccc569",
+    "00f53e7f-cdfc-5390-8f9f-43d9ff29a9c5",
+    "08371c79-9620-57b2-bd2b-e0e14776786c",
+    "3ca451fa-242c-5355-ae75-d40a53c6c5c9",
+    "539900a1-3258-5a39-9d42-18e0c592d8b1",
+    "0d1d05b1-0083-59e9-8f62-38ed73426417",
+    "0c3ddaa3-8176-5008-b118-56ae0a878e82",
+    "6f228685-149f-5524-ad0b-6add504a2c4e",
+    "0506bd24-7e5b-5594-94d2-14047a47a037",
+    "15310da6-264d-585b-bbed-54522650b426",
+    "8ed59a04-e04e-5028-be28-a63fcb4fd51e",
+    "131a8d5e-e253-5f33-8672-e0af71d33c39",
+    "1d3156e0-a1d0-5188-9105-2e9ab16ed159",
+    "a17fe2e2-cc8a-5375-971e-a9159cb82fc7",
+    "0528c08e-4486-5e72-bf0f-0eb47beb5fed",
+    "22e62892-83a4-5296-9465-e48eee35b661",
+    "a0b67cd2-6619-552e-b491-8ba6d0f230c6",
+    "1dab114e-ccc3-58e5-aa50-9805de780a0f",
+    "3671268a-71dd-5f39-9c40-8589fd64ec35",
+    "b3bbf409-c2b1-50ff-8b84-831166ede7f5",
+    "054e71c0-1940-5fd7-afaf-77066bf31368",
+    "288bb917-20a0-5892-bed3-824025a38722",
+    "a1d1a689-7dea-590d-b8e2-128c6e6c9785",
+    "2b998268-1ab5-574c-b374-071b0cf105fa",
+    "39cac8cc-2e47-59fd-865f-04e6e3f09e1c",
+    "05a80300-6bf1-5a2f-9c29-6c29dfbf80f9",
+    "2f499290-34f1-598a-941a-65c3a9920793"
+  ],
+  "source_genres": {
+    "Ambient": 5,
+    "Electronic": 5,
+    "Hip-Hop": 1,
+    "Noise": 4,
+    "Other": 5,
+    "Pop": 5,
+    "Rock": 4,
+    "Techno": 1
+  },
+  "annotation_template_pairs": 324,
+  "methods": {
+    "clap_audio": {
+      "catalog_coverage": 0.592,
+      "intra_list_diversity": 0.007718697772361338,
+      "artist_coverage_per_list": 0.6666666666666667,
+      "genre_coverage_per_list": 0.34666666666666673
+    },
+    "clap_audio_mmr": {
+      "catalog_coverage": 0.616,
+      "intra_list_diversity": 0.008032596957248946,
+      "artist_coverage_per_list": 0.6666666666666667,
+      "genre_coverage_per_list": 0.34666666666666673
+    },
+    "genre": {
+      "catalog_coverage": 0.224,
+      "intra_list_diversity": 0.03993667600055536,
+      "artist_coverage_per_list": 0.45,
+      "genre_coverage_per_list": 0.14666666666666664
+    },
+    "metadata": {
+      "catalog_coverage": 0.556,
+      "intra_list_diversity": 0.03887856040770809,
+      "artist_coverage_per_list": 0.2833333333333333,
+      "genre_coverage_per_list": 0.1733333333333333
+    },
+    "random": {
+      "catalog_coverage": 0.716,
+      "intra_list_diversity": 0.04052220449472467,
+      "artist_coverage_per_list": 0.7533333333333333,
+      "genre_coverage_per_list": 0.3633333333333334
+    }
+  },
+  "relevance_metrics": "NOT EVALUATED: no complete independent human labels",
+  "personalization_quality": "NOT EVALUATED: no real held-out listening histories",
+  "unavailable_baselines": [
+    "popularity: no real event snapshot",
+    "playlist co-occurrence: no public playlist snapshot"
+  ],
+  "pca_explained_variance_ratio": [
+    0.49039244651794434,
+    0.12136774510145187
+  ],
+  "pairwise_cosine": {
+    "min": 0.5498104095458984,
+    "p50": 0.9760696887969971,
+    "p95": 0.9945515990257263,
+    "max": 0.9991371631622314
+  }
+}

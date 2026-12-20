@@ -45,6 +45,7 @@ def main():
     np.random.seed(42)
     processor = ClapProcessor.from_pretrained(args.snapshot, local_files_only=True)
     model, info = ClapModel.from_pretrained(args.snapshot, output_loading_info=True, local_files_only=True)
+    info = {key: sorted(value) if isinstance(value, set) else value for key, value in info.items()}
     model.eval()
     report = dict(runtime=transformers.__version__, torch=torch.__version__, loading=info,
                   cold_s=time.perf_counter()-start)
@@ -68,7 +69,7 @@ def main():
     tokens = processor(text=PROMPTS, padding=True, return_tensors="pt")
     report["tokens"] = {k: v.tolist() for k, v in tokens.items()}
     encoded = model.text_model(**tokens, output_hidden_states=True)
-    text = normalized(model.get_text_features(**tokens))
+    text = normalized(model.get_text_features(**tokens).pooler_output)
     stages = {"hidden_cls": encoded.last_hidden_state[:, 0], "pool": encoded.pooler_output,
               "projection": model.text_projection(encoded.pooler_output)}
     report["cls_by_layer"] = [stats(pairs(normalized(h[:, 0]) @ normalized(h[:, 0]).T))[1]
@@ -86,12 +87,12 @@ def main():
                                              truncation="rand_trunc", return_tensors="pt")
         mel = inputs["input_features"]
         assert torch.isfinite(mel).all()
-        batch = normalized(model.get_audio_features(**inputs))
+        batch = normalized(model.get_audio_features(**inputs).pooler_output)
         if not audio:
             first = waves[0]
             one = {k: v[:1] for k, v in inputs.items()}
             full = model(**tokens, **one)
-            report.update(audio_single_delta=float(abs(normalized(model.get_audio_features(**one))[0]-batch[0]).max()),
+            report.update(audio_single_delta=float(abs(normalized(model.get_audio_features(**one).pooler_output)[0]-batch[0]).max()),
                           text_forward_delta=float(abs(normalized(full.text_embeds)-text).max()),
                           audio_forward_delta=float(abs(normalized(full.audio_embeds)[0]-batch[0]).max()),
                           first_vector_sha=hashlib.sha256(batch[0].tobytes()).hexdigest())

@@ -160,3 +160,29 @@ def test_checkpoint_rejects_longer_than_ten_seconds():
     encoder.processor = SimpleNamespace(feature_extractor=SimpleNamespace(nb_max_samples=480_000))
     with pytest.raises(ValueError, match="480000 samples"):
         encoder.audio([np.zeros(480_001, dtype=np.float32)])
+
+
+@pytest.mark.parametrize("modality", ["audio", "text"])
+def test_encoder_reads_transformers_five_projected_pooler_output(modality):
+    import torch
+
+    encoder = ClapEncoder.__new__(ClapEncoder)
+    encoder.config = EncodeConfig()
+    encoder.torch = torch
+
+    class Processor:
+        feature_extractor = SimpleNamespace(nb_max_samples=480_000)
+
+        def __call__(self, **kwargs):
+            return {"input_features": torch.zeros((1, 1))}
+
+    encoder.processor = Processor()
+    output = SimpleNamespace(pooler_output=torch.ones((1, EMBEDDING_DIMENSION)))
+    encoder.model = SimpleNamespace(
+        get_audio_features=lambda **kwargs: output,
+        get_text_features=lambda **kwargs: output,
+    )
+    value = [np.zeros(48_000, dtype=np.float32)] if modality == "audio" else ["piano"]
+    actual = getattr(encoder, modality)(value)
+    assert actual.shape == (1, EMBEDDING_DIMENSION)
+    assert np.allclose(actual, 1 / np.sqrt(EMBEDDING_DIMENSION))

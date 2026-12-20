@@ -1,7 +1,10 @@
 # Integration readiness, 20 December 2026
 
-The integrations are prepared for independent review; they have not been merged
-into main. Both PRs target **main**, rather than an intermediate feature branch.
+Both integrations were merged into **main** by the repository owner on
+20 December 2026. Main `1e49c3199ab044cf01b4d3865138bc464eed643a` includes
+history/profile and the complete optional AI stack. The checks below describe
+the original integration runs; current release results and remediation are in
+[release-readiness.md](release-readiness.md).
 
 | Order | PR and published branch | Original source | Included work |
 | --- | --- | --- | --- |
@@ -13,9 +16,7 @@ the original source refs. All six original PR HEADs are ancestors of their
 integration branches. The AI integration also includes the history/profile
 integration, resolving their shared navigation before review.
 
-Merge #103 first, then refresh #104 against main and recheck its CI if the base
-changes. A previous PR being marked merged into a feature branch did not mean
-its functionality was available on main. No PR merge, approve, issue closure or
+#103 and #104 were merged in that order. No PR merge, approve, issue closure or
 push to main was performed by the preparation agent.
 
 ## Preserved behavior and fixes
@@ -109,13 +110,12 @@ held-out histories were added: Precision/NDCG and personalization quality remain
 audit's text-collapse finding is not declared solved; model weights and
 published artifact vectors were not changed.
 
-GitHub reports 18 open Dependabot alerts across manifests: 9 unique advisories
-(10 high, 4 medium, 4 low alert entries). They concern pinned torch,
-transformers and pytest dependencies inherited from main, not new integration
-dependencies. Counts include duplicate manifest/lockfile entries. Frontend npm
-audit being clean does not establish that the repository is vulnerability-free.
-Production AI enablement requires applicability/security review and a compatible
-patch strategy that is validated against the pinned model.
+The original integration snapshot had 18 Dependabot alert entries (9 unique
+advisories). The release candidate upgrades torch, transformers and pytest,
+adapts the CLAP API and audits all lockfiles. The current security evidence and
+remaining upstream OS findings are recorded in [the release report](release-readiness.md).
+GitHub alerts on main can remain open until the remediation PR is merged and
+Dependabot rescans; they were not manually dismissed.
 
 Relevant advisories:
 [torch loading](https://github.com/advisories/GHSA-63cw-57p8-fm3p),

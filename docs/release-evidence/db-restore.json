@@ -1,0 +1,49 @@
+{
+  "all_rows_match_backup": true,
+  "tables": {
+    "alembic_version": {
+      "rows": 1,
+      "sha256": "f0323e60b204f13a166ff35b6c5f8d37b8fbd31b7a14490faf72fe28692c3e41"
+    },
+    "auth_sessions": {
+      "rows": 14,
+      "sha256": "122b4dffc2e5fc12fdf2f9804d589fe5e7ea533b9f97629549b6e3c99969922d"
+    },
+    "embedding_releases": {
+      "rows": 1,
+      "sha256": "d1ae57da5503e1a62deaa04f8a37a3e075c3958cb70d46113d620bd522ca937f"
+    },
+    "favorites": {
+      "rows": 3,
+      "sha256": "31293806ac02958edd5decabf501f36eb03c346535f0854babf618d0124ade79"
+    },
+    "listening_events": {
+      "rows": 2,
+      "sha256": "3fbd0048e00682f59d75def01fcd1343ff0e91602aca1e79a147f18b31f4220a"
+    },
+    "playlist_tracks": {
+      "rows": 2,
+      "sha256": "98f24643072c191d239652b24372cc17d99065c1f3b3367fc91fa6c8fee0eaa1"
+    },
+    "playlists": {
+      "rows": 2,
+      "sha256": "b7deeca0df04bc7733bfe676e7a0a93582d0579559784b15fcc574d9e503eac9"
+    },
+    "track_embeddings": {
+      "rows": 250,
+      "sha256": "99527693ef8721b280916b2d7562dc15ab0307db77cd1afab0528ad467145592"
+    },
+    "track_licenses": {
+      "rows": 250,
+      "sha256": "4e93b3772d04064afcf1117dea7bbb3d636a921a2cfe9297762a9046c25e8a59"
+    },
+    "tracks": {
+      "rows": 250,
+      "sha256": "cce81f72a564890290a7d6675aac603fd77e680e5db2e7d27c5840011849fb53"
+    },
+    "users": {
+      "rows": 11,
+      "sha256": "78ce023e8ebc1f93f182782a520b4281e6b63282024a9f32ff546512d8e1b6ec"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 **Mini-Spotify** is a music streaming web application developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
 
-> **Status:** The core application is implemented. Two integration PRs restore history/profile and the optional AI stack from intermediate branches. Both target `main`; the history/profile PR goes first. See the [integration readiness report](docs/integration-readiness.md). AI Search remains experimental and disabled by default; recommendation relevance has not been independently validated.
+> **Status:** History/profile and the optional AI stack are integrated into `main` through #103 and #104. The final release candidate, reproducible image bundle and remaining external acceptance steps are described in the [release readiness report](docs/release-readiness.md) and [handoff instructions](docs/release.md). AI Search remains experimental and disabled by default; recommendation relevance has not been independently validated.
 
 ## Product capabilities
 
@@ -31,8 +31,8 @@
 Dependency versions are recorded in `uv.lock`, `backend/uv.lock`, `ml/uv.lock`
 and `frontend/package-lock.json`. Use `uv sync --locked` and `npm ci`.
 
-Known advisories in the pinned ML/test dependencies and the limits of the
-verification are recorded in the [readiness report](docs/integration-readiness.md).
+Dependency remediation, container scan results and verification limits are
+recorded in the [release report](docs/release-readiness.md).
 Passing CI establishes functional integration, not production security approval.
 
 ## Architecture
@@ -90,8 +90,8 @@ Local development outside Docker additionally requires:
 
 | Tool | Version |
 | --- | --- |
-| Python | 3.12.15 |
-| uv | 0.13.5 |
+| Python | 3.12.16 |
+| uv | 0.14.0 |
 | Node.js | 24.22.1 |
 | npm | 11.19.1 |
 

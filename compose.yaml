@@ -2,7 +2,7 @@ name: mini-spotify
 
 services:
   db:
-    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    build: ./infra/postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
