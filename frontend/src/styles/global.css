@@ -97,7 +97,18 @@ a {
 .navbar__links {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .navbar__links {
+    width: 100%;
+  }
 }
 
 .nav-link {

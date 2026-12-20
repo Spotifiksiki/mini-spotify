@@ -18,3 +18,22 @@ export type ListeningEventPage = components['schemas']['ListeningEventPage']
 export type ListeningEventType = ListeningEventWrite['event_type']
 export type ListeningHistoryQuery = NonNullable<paths['/users/me/listening-history']['get']['parameters']['query']
 >
+export type AiSimilarItem = { track: Track; score: number }
+export type AiSimilarResponse = {
+    items: AiSimilarItem[]
+    limit: number
+    model_version: string
+    strategy: 'audio_similarity'
+}
+export type AiSearchResponse = {
+    items: AiSimilarItem[]
+    model_version: string
+    strategy: 'text_audio_similarity'
+}
+export type ForYouResponse = {
+    items: Track[]
+    limit: number
+    model_version: string
+    strategy: 'hybrid_mmr' | 'cold_start'
+    fallback_reason: 'no_positive_signals' | 'no_embeddings' | null
+}

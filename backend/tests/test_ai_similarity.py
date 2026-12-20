@@ -3,6 +3,7 @@
 from uuid import uuid4
 
 import numpy as np
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
@@ -77,6 +78,7 @@ def ai_catalog(monkeypatch):
                     audio_sha256="a" * 64, preprocessing_version="test",
                 ))
             db.flush()
+            db.commit()  # keep fixtures in the outer transaction across read-only route rollbacks
 
             def override_db():
                 yield db
@@ -143,3 +145,67 @@ def test_deleting_track_cascades_to_embeddings(ai_catalog):
     db.flush()
     db.expire_all()
     assert db.get(TrackEmbedding, (target_id, active.version)) is None
+
+
+def test_ai_search_uses_same_release_and_exact_ranking(ai_catalog, monkeypatch):
+    client, _, tracks, active = ai_catalog
+    monkeypatch.setattr(settings, "ai_search_enabled", True)
+    monkeypatch.setattr(settings, "ai_text_inference_url", "http://ml-text:8090")
+
+    class FakeClient:
+        def __init__(self, timeout):
+            assert timeout == 35
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def post(self, url, json):
+            assert url == "http://ml-text:8090/internal/v1/embed/text"
+            assert json == {"query": "calm music"}
+            assert not ai_catalog[1].in_transaction()
+            return httpx.Response(200, json={
+                "model_id": active.model_id, "model_revision": active.model_revision,
+                "embedding": unit_vector(1),
+            })
+
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    response = client.post("/api/v1/ai/search", json={"query": "  calm music  ", "limit": 2})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["strategy"] == "text_audio_similarity"
+    assert body["model_version"] == active.version
+    assert len(body["items"]) == 2
+    assert set(item["track"]["id"] for item in body["items"]) <= {
+        str(tracks[0].id), str(tracks[1].id), str(tracks[5].id)
+    }
+
+
+def test_ai_search_rejects_bad_query_and_model_mismatch(ai_catalog, monkeypatch):
+    client, _, _, _ = ai_catalog
+    monkeypatch.setattr(settings, "ai_search_enabled", True)
+    monkeypatch.setattr(settings, "ai_text_inference_url", "http://ml-text:8090")
+    assert client.post("/api/v1/ai/search", json={"query": "   "}).status_code == 422
+    assert client.post("/api/v1/ai/search", json={"query": "x" * 501}).status_code == 422
+
+    class WrongModelClient:
+        def __init__(self, timeout):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def post(self, *_args, **_kwargs):
+            return httpx.Response(200, json={
+                "model_id": "wrong", "model_revision": "wrong", "embedding": unit_vector(1),
+            })
+
+    monkeypatch.setattr(httpx, "Client", WrongModelClient)
+    response = client.post("/api/v1/ai/search", json={"query": "calm music"})
+    assert response.status_code == 503
+    assert response.json()["code"] == "ai_unavailable"
