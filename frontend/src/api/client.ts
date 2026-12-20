@@ -88,6 +88,7 @@ function sessionExpired(): ApiError {
 function assertCurrentSession(
     generation: number,
 ): void {
+    syncCookieVersion()
     if (session.getGeneration() !== generation) {
         throw new ApiError({
             kind: 'unauthorized',
@@ -100,6 +101,24 @@ function assertCurrentSession(
 // A response can set an HttpOnly cookie even when its JS result is discarded.
 // Hold the origin-wide lock until the response body has been consumed.
 const cookieLock = 'mini-spotify-auth'
+function readCookieVersion(): string | null | undefined {
+    try {
+        return typeof window === 'undefined' ? undefined : window.localStorage.getItem(cookieLock)
+    } catch {
+        return undefined
+    }
+}
+
+let cookieVersion = readCookieVersion()
+function syncCookieVersion(): void {
+    const current = readCookieVersion()
+    if (current === undefined || current === cookieVersion) return
+    cookieVersion = current
+    // Also invalidate a restore that has not installed an access token yet.
+    if (session.getToken()) session.expire()
+    else session.clear()
+}
+
 let pendingMutation: Promise<void> | undefined
 function mutateCookie<T>(operation: () => Promise<T>): Promise<T> {
     if (globalThis.navigator?.locks) return navigator.locks.request(cookieLock, operation)
@@ -113,14 +132,20 @@ function mutateCookie<T>(operation: () => Promise<T>): Promise<T> {
 }
 
 function notifyOtherTabs() {
-    if (typeof window !== 'undefined') {
-        window.localStorage.setItem(cookieLock, crypto.randomUUID())
+    try {
+        if (typeof window !== 'undefined') {
+            const version = crypto.randomUUID()
+            window.localStorage.setItem(cookieLock, version)
+            cookieVersion = version
+        }
+    } catch {
+        // Storage can be disabled or full; the completed cookie mutation still succeeded.
     }
 }
 
 if (typeof window !== 'undefined') {
     window.addEventListener('storage', event => {
-        if (event.key === cookieLock && session.getToken()) session.expire()
+        if (event.key === cookieLock || event.key === null) syncCookieVersion()
     })
 }
 
@@ -167,6 +192,10 @@ export function createHttpApi(baseUrl: string): ApiClient {
 
     async function refreshAccessToken(generation: number): Promise<TokenResponse> {
         assertCurrentSession(generation)
+        // Without an origin stamp, an existing account cannot safely adopt a shared cookie.
+        if (typeof window !== 'undefined' && readCookieVersion() === undefined && session.getToken()) {
+            throw sessionExpired()
+        }
         const tokens = await send<TokenResponse>(
             { method: 'POST', path: '/auth/refresh', auth: false, unauthorizedMessage: SESSION_EXPIRED_MESSAGE },
             null,
@@ -275,6 +304,7 @@ export function createHttpApi(baseUrl: string): ApiClient {
     return {
         registerUser: (body) => request<User>({ method: 'POST', path: '/auth/register' , body, auth: false }),
         async loginUser(body) {
+            syncCookieVersion()
             session.clear()
             const generation = session.getGeneration()
             return mutateCookie(async () => {
