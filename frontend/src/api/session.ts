@@ -8,6 +8,7 @@ interface SessionTokens {
 
 let token: string | null = null
 let expiresAt = 0
+let generation = 0
 const changeListeners = new Set<Listener>()
 const expiredListeners = new Set<Listener>()
 
@@ -17,16 +18,22 @@ function notifyChange(): void {
 
 export const session = {
     getToken: (): string | null => token,
-    
+    getGeneration: (): number => generation,
+
     msUntilExpiry: (): number => (token === null ? 0 : Math.max(0, expiresAt - Date.now())),
 
-    setSession(tokens: SessionTokens): void {
+    setSession(tokens: SessionTokens, newSession = false): void {
+        if(newSession || token === null){
+            generation += 1
+        }
+
         token = tokens.access_token
         expiresAt= Date.now() + tokens.expires_in * 1000
         notifyChange()
     },
 
     clear(): void {
+        generation += 1
         token = null
         expiresAt = 0
         notifyChange()
