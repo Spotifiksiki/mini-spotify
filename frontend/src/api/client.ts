@@ -29,6 +29,8 @@ export interface ApiClient extends CollectionApi {
     loginUser(body: LoginRequest): Promise<TokenResponse>
     refreshAccessToken(): Promise<TokenResponse>
     logoutUser(): Promise<void>
+    getPopular(page?: number): Promise<TrackPage>
+    getSimilar(id: string, page?: number): Promise<TrackPage>
     getCurrentUser(): Promise<User>
     listTracks(query?: ListTrackQuery): Promise<TrackPage>
     getTrack(trackId: string): Promise<Track>
@@ -349,6 +351,8 @@ export function createHttpApi(baseUrl: string): ApiClient {
         listFavorites: (query) => request({ method: 'GET', path: '/users/me/favorites', query }),
         addFavorite: (trackId) => collectionMutation({ method: 'PUT', path: favoritePath(trackId) }),
         removeFavorite: (trackId) => collectionMutation({ method: 'DELETE', path: favoritePath(trackId) }),
+        getPopular: (page = 1) => request<TrackPage>({ method: 'GET', path: '/recommendations/popular', query: { page, page_size: 20 } }),
+        getSimilar: (id, page = 1) => request<TrackPage>({ method: 'GET', path: `/tracks/${encodeURIComponent(id)}/similar`, query: { page, page_size: 20 } }),
         getCurrentUser: () => request<User>({ method: 'GET', path: '/users/me' }),
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),

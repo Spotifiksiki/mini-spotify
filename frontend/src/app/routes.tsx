@@ -1,3 +1,4 @@
+import RecommendationsPage from '../pages/RecommendationsPage'
 import { createBrowserRouter, redirect } from "react-router";
 import Layout from "../components/layout/Layout";
 import CatalogPage from "../pages/CatalogPage";
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
             { path: 'login', loader: redirectIfAuthenticated, element: <LoginPage/> },
             { path: 'register', loader: redirectIfAuthenticated, element: <RegisterPage/> },
             { path: 'catalog', loader: requireAuth, element: <CatalogPage/> },
+            { path: 'recommendations', loader: requireAuth, element: <RecommendationsPage/> },
             { path: '*', element: <NotFoundPage/> },
         ]
     }
