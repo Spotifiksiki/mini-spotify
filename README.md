@@ -206,6 +206,10 @@ configuration, migrations, database persistence, authentication and repeated cat
 imports using fixture files. It also checks the React entry point at `/login` and
 the proxied JSON response at `/health` before and after recreating the backend.
 
+The AI integration also runs the ML importer tests against a dedicated
+pgvector database after applying the real backend migrations. This covers
+concurrent imports, release activation and immutable published vectors.
+
 Run Python lint locally from the repository root with Python 3.12 and uv:
 
 ```bash
