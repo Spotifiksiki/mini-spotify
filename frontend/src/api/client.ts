@@ -1,3 +1,4 @@
+import type { CollectionApi } from './collectionApi'
 import {
     ApiError,
     CODE_MESSAGES,
@@ -23,11 +24,13 @@ import type {
     ListeningHistoryQuery,
 } from './types'
 
-export interface ApiClient {
+export interface ApiClient extends CollectionApi {
     registerUser(body: RegisterRequest): Promise<User>
     loginUser(body: LoginRequest): Promise<TokenResponse>
     refreshAccessToken(): Promise<TokenResponse>
     logoutUser(): Promise<void>
+    getPopular(page?: number): Promise<TrackPage>
+    getSimilar(id: string, page?: number): Promise<TrackPage>
     getCurrentUser(): Promise<User>
     listTracks(query?: ListTrackQuery): Promise<TrackPage>
     getTrack(trackId: string): Promise<Track>
@@ -301,6 +304,16 @@ export function createHttpApi(baseUrl: string): ApiClient {
         }
     }
 
+    async function collectionMutation<T>(options: RequestOptions): Promise<T> {
+        const generation = session.getGeneration()
+        const result = await request<T>(options)
+        assertCurrentSession(generation)
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(new Event('mini-spotify-preferences-updated'))
+        }
+        return result
+    }
+
     return {
         registerUser: (body) => request<User>({ method: 'POST', path: '/auth/register' , body, auth: false }),
         async loginUser(body) {
@@ -325,6 +338,21 @@ export function createHttpApi(baseUrl: string): ApiClient {
                 notifyOtherTabs()
             })
         },
+        listPlaylists: (query) => request({ method: 'GET', path: '/playlists', query }),
+        createPlaylist: (body) => collectionMutation({ method: 'POST', path: '/playlists', body }),
+        getPlaylist: (id) => request({ method: 'GET', path: playlistPath(id) }),
+        updatePlaylist: (id, body) => collectionMutation({ method: 'PATCH', path: playlistPath(id), body }),
+        deletePlaylist: (id) => collectionMutation({ method: 'DELETE', path: playlistPath(id) }),
+        addPlaylistTrack: (id, body) => collectionMutation({ method: 'POST', path: `${playlistPath(id)}/tracks`, body }),
+        reorderPlaylistTracks: (id, body) => collectionMutation({ method: 'PUT', path: `${playlistPath(id)}/tracks`, body }),
+        removePlaylistTrack: (id, trackId) => collectionMutation({
+            method: 'DELETE', path: `${playlistPath(id)}/tracks/${encodeURIComponent(trackId)}`,
+        }),
+        listFavorites: (query) => request({ method: 'GET', path: '/users/me/favorites', query }),
+        addFavorite: (trackId) => collectionMutation({ method: 'PUT', path: favoritePath(trackId) }),
+        removeFavorite: (trackId) => collectionMutation({ method: 'DELETE', path: favoritePath(trackId) }),
+        getPopular: (page = 1) => request<TrackPage>({ method: 'GET', path: '/recommendations/popular', query: { page, page_size: 20 } }),
+        getSimilar: (id, page = 1) => request<TrackPage>({ method: 'GET', path: `/tracks/${encodeURIComponent(id)}/similar`, query: { page, page_size: 20 } }),
         getCurrentUser: () => request<User>({ method: 'GET', path: '/users/me' }),
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),
@@ -333,3 +361,6 @@ export function createHttpApi(baseUrl: string): ApiClient {
         listListeningHistory: (query) => request<ListeningEventPage>({ method: 'GET', path: '/users/me/listening-history', query }),
     }
 }
+
+const playlistPath = (id: string) => `/playlists/${encodeURIComponent(id)}`
+const favoritePath = (id: string) => `/users/me/favorites/${encodeURIComponent(id)}`

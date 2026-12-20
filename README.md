@@ -2,7 +2,7 @@
 
 **Mini-Spotify** is a music streaming web application developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
 
-> **Status:** Active development. This repository is currently being initialized; the capabilities below describe the product scope, not completed functionality.
+> **Status:** The core application is implemented. This integration restores the history and profile screens that were merged into an intermediate branch. Changes reach `main` only after review and merge of the integration PRs; see the [integration readiness report](docs/integration-readiness.md).
 
 ## Product capabilities
 
@@ -21,13 +21,14 @@
 | Backend | Python 3.12, FastAPI, Pydantic |
 | Database | PostgreSQL 17, SQLAlchemy 2.x, Alembic |
 | Frontend | React, TypeScript, Vite |
-| Audio storage | Local volume or S3-compatible storage (decision pending) |
-| Testing | pytest, httpx; frontend testing tools to be selected |
+| Audio storage | Local read-only media volumes |
+| Testing | pytest, httpx, Vitest; Chromium E2E with a real API and PostgreSQL |
 | Infrastructure | Docker, Docker Compose |
 | CI | GitHub Actions |
 | API contract | OpenAPI 3.1 |
 
-Dependency versions will be pinned in lockfiles as the applications are initialized.
+Dependency versions are recorded in `uv.lock`, `backend/uv.lock`, `ml/uv.lock`
+and `frontend/package-lock.json`. Use `uv sync --locked` and `npm ci`.
 
 ## Architecture
 
@@ -53,7 +54,7 @@ The platform follows a **modular monolith** architecture, keeping the API and do
 
 ## Repository layout
 
-The planned monorepo layout is:
+The monorepo layout is:
 
 ```text
 mini-spotify/
@@ -61,6 +62,7 @@ mini-spotify/
 ├── data/                     # Dataset metadata and documentation
 ├── backend/                  # API, domain logic, migrations, tests
 ├── frontend/                 # Web application
+├── ml/                       # Isolated offline CLAP pipeline and evaluation
 ├── docs/                     # API specification and technical decisions
 ├── .github/                  # Workflows and contribution templates
 ├── compose.yaml              # Local service orchestration
@@ -133,6 +135,30 @@ The backend container connects to PostgreSQL at `db:5432`. A backend running dir
 
 The [playlists and favorites API guide](docs/playlists-api.md) documents access rules, request examples and the two-user HTTP smoke test.
 
+## Using the application
+
+Register at `/register`, then sign in at `/login`. Protected screens are:
+
+| Route | Function |
+| --- | --- |
+| `/catalog` | Search, genre filtering, pagination, playback and queue |
+| `/recommendations` | Seven-day Popular and Similar from public playlist co-occurrence |
+| `/playlists` | Create playlists, edit visibility and ordered tracks, delete owned playlists |
+| `/favorites` | Personal favorite tracks |
+| `/history` | Personal listening history with pagination and playback updates |
+| `/profile` | Current account's public profile fields |
+
+Private playlists, favorites and listening history are user-isolated. Public
+playlists can be read by other authenticated users but changed only by their
+owner. Account changes invalidate outstanding requests and clear account data;
+routine token refresh preserves the session generation. Cross-tab cookie
+serialization requires Web Locks in a secure context; the fallback coordinates
+one tab. See [authentication concurrency](frontend/auth-concurrency.md).
+
+Audio files and model weights are not included in Git. Download the licensed
+catalog before testing playback. The [offline CLAP guide](ml/README.md) describes
+embedding generation and resume; it does not establish recommendation quality.
+
 Stop the services with `docker compose down`. This preserves database data. `docker compose down -v` also deletes the database volume and its contents.
 
 ## Continuous integration
@@ -172,11 +198,11 @@ More detailed guidelines will be maintained in `CONTRIBUTING.md`.
 
 ## Roadmap
 
-- [ ] Initialize backend, frontend, database, and local development environment.
-- [ ] Implement account management and the searchable music catalog.
-- [ ] Deliver authenticated audio streaming and a persistent web player.
-- [ ] Add playlists, favorites, and listening history.
-- [ ] Implement popular and similar-track recommendations.
+- [x] Initialize backend, frontend, database, and local development environment.
+- [x] Implement account management and the searchable music catalog.
+- [x] Deliver authenticated audio streaming and a persistent web player.
+- [x] Add playlists, favorites, and listening history.
+- [x] Implement popular and similar-track recommendations.
 - [ ] Expand automated testing, observability, performance, and deployment documentation.
 
 Development tasks and progress are managed through [GitHub Issues](https://github.com/Spotifiksiki/mini-spotify/issues) and [GitHub Projects](https://github.com/orgs/Spotifiksiki/projects/1/views/1).

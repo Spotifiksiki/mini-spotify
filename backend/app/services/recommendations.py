@@ -7,6 +7,7 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, aliased, selectinload
 from sqlalchemy.sql.selectable import FromClause
 
+from app.models.listening_event import ListeningEvent
 from app.models.playlist import Playlist
 from app.models.playlist_track import PlaylistTrack
 from app.models.track import Track
@@ -14,7 +15,7 @@ from app.schemas.track import TrackPage, TrackResponse
 
 
 def popular_ranking_query(events: FromClause, now: datetime) -> Select[tuple[UUID, int]]:
-    """Prepare the draft ranking without binding it to an unfinished #47 model."""
+    """Rank distinct completions in the inclusive seven-day window."""
     if now.tzinfo is None:
         raise ValueError("now must be timezone-aware")
     now = now.astimezone(UTC)
@@ -30,6 +31,26 @@ def popular_ranking_query(events: FromClause, now: datetime) -> Select[tuple[UUI
         )
         .group_by(events.c.track_id)
         .order_by(func.count(func.distinct(events.c.id)).desc(), events.c.track_id.asc())
+    )
+
+
+def popular_tracks(db: Session, page: int, page_size: int) -> TrackPage:
+    ranked = popular_ranking_query(ListeningEvent.__table__, datetime.now(UTC)).order_by(None).subquery()
+    total = db.scalar(select(func.count()).select_from(ranked)) or 0
+    offset = (page - 1) * page_size
+    if offset >= total:
+        return TrackPage(items=[], page=page, page_size=page_size, total=total)
+    tracks = db.scalars(
+        select(Track)
+        .join(ranked, Track.id == ranked.c.track_id)
+        .options(selectinload(Track.attribution))
+        .order_by(ranked.c.score.desc(), Track.id.asc())
+        .offset(offset)
+        .limit(page_size)
+    )
+    return TrackPage(
+        items=[TrackResponse.model_validate(track) for track in tracks],
+        page=page, page_size=page_size, total=total,
     )
 
 
