@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query
 from app.api.deps import CurrentUser, Db
 from app.api.errors import ApiProblem
 from app.core.config import settings
-from app.schemas.ai import ForYouResponse
+from app.schemas.ai import AiUnavailableError, ForYouResponse
 from app.schemas.auth import ApiError
 from app.services.ai_for_you import for_you
 
@@ -17,7 +17,7 @@ router = APIRouter(tags=["AI Discovery"], responses={401: {"model": ApiError}, 4
     "/ai/recommendations/for-you",
     response_model=ForYouResponse,
     operation_id="getAiForYou",
-    responses={503: {"model": ApiError}},
+    responses={503: {"model": AiUnavailableError}},
 )
 def get_ai_for_you(
     user: CurrentUser,

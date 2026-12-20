@@ -209,3 +209,23 @@ def test_ai_search_rejects_bad_query_and_model_mismatch(ai_catalog, monkeypatch)
     response = client.post("/api/v1/ai/search", json={"query": "calm music"})
     assert response.status_code == 503
     assert response.json()["code"] == "ai_unavailable"
+
+
+@pytest.mark.parametrize("method,path,body", [
+    ("get", "/ai/tracks/{trackId}/similar", None),
+    ("get", "/ai/recommendations/for-you", None),
+    ("post", "/ai/search", {"query": "calm music"}),
+])
+def test_disabled_ai_response_matches_published_error_schema(ai_catalog, monkeypatch, method, path, body):
+    client, _, tracks, _ = ai_catalog
+    monkeypatch.setattr(settings, "ai_discovery_enabled", False)
+    response = client.request(method, "/api/v1" + path.replace("{trackId}", str(tracks[0].id)), json=body)
+    assert response.status_code == 503
+    specification = app.openapi()
+    reference = specification["paths"]["/api/v1" + path][method]["responses"]["503"]["content"]["application/json"]["schema"]["$ref"]
+    schema = specification["components"]["schemas"][reference.rsplit("/", 1)[1]]
+    payload = response.json()
+    assert set(payload) == set(schema["required"]) == {"code", "message"}
+    code = schema["properties"]["code"]
+    assert payload["code"] in code.get("enum", [code.get("const")])
+    assert payload["message"]

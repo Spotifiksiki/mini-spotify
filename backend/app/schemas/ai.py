@@ -1,8 +1,17 @@
 """Response schema for the optional AI discovery extension."""
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.track import TrackResponse
+
+
+class AiUnavailableError(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: Literal["ai_unavailable"]
+    message: str = Field(min_length=1)
 
 
 class AiSimilarItem(BaseModel):

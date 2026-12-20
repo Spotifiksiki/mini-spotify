@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_db
 from app.api.errors import ApiProblem
 from app.core.config import settings
-from app.schemas.ai import AiSimilarResponse
+from app.schemas.ai import AiSimilarResponse, AiUnavailableError
 from app.schemas.auth import ApiError
 from app.services.ai_similarity import ai_similar_tracks
 
@@ -24,7 +24,7 @@ router = APIRouter(
     "/ai/tracks/{trackId}/similar",
     response_model=AiSimilarResponse,
     operation_id="getAiSimilarTracks",
-    responses={404: {"model": ApiError}, 503: {"model": ApiError}},
+    responses={404: {"model": ApiError}, 503: {"model": AiUnavailableError}},
 )
 def get_ai_similar_tracks(
     trackId: UUID,
