@@ -10,13 +10,22 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_db
 from app.schemas.auth import ApiError
 from app.schemas.track import TrackPage
-from app.services.recommendations import similar_tracks
+from app.services.recommendations import popular_tracks, similar_tracks
 
 router = APIRouter(
     tags=["Recommendations"],
     dependencies=[Depends(get_current_user)],
     responses={401: {"model": ApiError}, 422: {"model": ApiError}},
 )
+
+
+@router.get("/recommendations/popular", operation_id="getPopularTracks")
+def get_popular_tracks(
+    db: Annotated[Session, Depends(get_db)],
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> TrackPage:
+    return popular_tracks(db, page, page_size)
 
 
 @router.get(
