@@ -249,5 +249,6 @@
     }
   },
   "asset_upload": "BLOCKED_PENDING_EXPLICIT_PERMISSION",
-  "draft_release": "https://github.com/Spotifiksiki/mini-spotify/releases/tag/untagged-c420aabe5df65393f23a"
+  "draft_release": "https://github.com/Spotifiksiki/mini-spotify/releases",
+  "draft_release_tag": "v0.1.0-rc.1"
 }

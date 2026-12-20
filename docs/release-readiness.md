@@ -105,7 +105,7 @@ values, runtime/CPU/RAM samples and browser results are in
 [handoff.json](release-evidence/handoff.json) and
 [packaged-load.txt](release-evidence/packaged-load.txt).
 
-A [draft prerelease](https://github.com/Spotifiksiki/mini-spotify/releases/tag/untagged-c420aabe5df65393f23a)
+A [draft prerelease](https://github.com/Spotifiksiki/mini-spotify/releases)
 is prepared, with no assets uploaded. Automatic approval review rejected the
 external transfer of image/media/embedding payloads because preparation did not
 constitute explicit upload permission. The verified packages remain in the
