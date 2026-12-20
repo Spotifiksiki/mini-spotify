@@ -28,6 +28,8 @@ export interface ApiClient {
     loginUser(body: LoginRequest): Promise<TokenResponse>
     refreshAccessToken(): Promise<TokenResponse>
     logoutUser(): Promise<void>
+    getPopular(page?: number): Promise<TrackPage>
+    getSimilar(id: string, page?: number): Promise<TrackPage>
     getCurrentUser(): Promise<User>
     listTracks(query?: ListTrackQuery): Promise<TrackPage>
     getTrack(trackId: string): Promise<Track>
@@ -325,6 +327,8 @@ export function createHttpApi(baseUrl: string): ApiClient {
                 notifyOtherTabs()
             })
         },
+        getPopular: (page = 1) => request<TrackPage>({ method: "GET", path: "/recommendations/popular", query: { page, page_size: 20 } }),
+        getSimilar: (id, page = 1) => request<TrackPage>({ method: "GET", path: "/tracks/"+encodeURIComponent(id)+"/similar", query: { page, page_size: 20 } }),
         getCurrentUser: () => request<User>({ method: 'GET', path: '/users/me' }),
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),

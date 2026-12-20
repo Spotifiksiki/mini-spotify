@@ -130,6 +130,8 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
             session.clear()
         },
 
+        async getPopular(page = 1) { return { items: [], total: 0, page, page_size: 20 } },
+        async getSimilar(_id, page = 1) { return { items: [], total: 0, page, page_size: 20 } },
         async getCurrentUser() {
             await sleep(latencyMs)
             return toPublicUser(requireUser())
