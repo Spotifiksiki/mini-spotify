@@ -79,6 +79,7 @@ a {
 
 .navbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--gap);
@@ -96,6 +97,7 @@ a {
 
 .navbar__links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;

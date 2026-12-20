@@ -2,7 +2,7 @@
 
 **Mini-Spotify** is a music streaming web application developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
 
-> **Status:** Active development. This repository is currently being initialized; the capabilities below describe the product scope, not completed functionality.
+> **Status:** The core application is implemented. Two integration PRs restore history/profile and the optional AI stack from intermediate branches. Both target `main`; the history/profile PR goes first. See the [integration readiness report](docs/integration-readiness.md). AI Search remains experimental and disabled by default; recommendation relevance has not been independently validated.
 
 ## Product capabilities
 
@@ -20,14 +20,16 @@
 | --- | --- |
 | Backend | Python 3.12, FastAPI, Pydantic |
 | Database | PostgreSQL 17, SQLAlchemy 2.x, Alembic |
+| Optional AI | CLAP, PyTorch, pgvector; isolated CPU text service |
 | Frontend | React, TypeScript, Vite |
-| Audio storage | Local volume or S3-compatible storage (decision pending) |
-| Testing | pytest, httpx; frontend testing tools to be selected |
+| Audio storage | Local read-only media volumes |
+| Testing | pytest, httpx, Vitest; Chromium E2E with a real API and PostgreSQL |
 | Infrastructure | Docker, Docker Compose |
 | CI | GitHub Actions |
 | API contract | OpenAPI 3.1 |
 
-Dependency versions will be pinned in lockfiles as the applications are initialized.
+Dependency versions are recorded in `uv.lock`, `backend/uv.lock`, `ml/uv.lock`
+and `frontend/package-lock.json`. Use `uv sync --locked` and `npm ci`.
 
 ## Architecture
 
@@ -53,7 +55,7 @@ The platform follows a **modular monolith** architecture, keeping the API and do
 
 ## Repository layout
 
-The planned monorepo layout is:
+The monorepo layout is:
 
 ```text
 mini-spotify/
@@ -61,6 +63,7 @@ mini-spotify/
 ├── data/                     # Dataset metadata and documentation
 ├── backend/                  # API, domain logic, migrations, tests
 ├── frontend/                 # Web application
+├── ml/                       # Isolated offline CLAP pipeline and evaluation
 ├── docs/                     # API specification and technical decisions
 ├── .github/                  # Workflows and contribution templates
 ├── compose.yaml              # Local service orchestration
@@ -88,7 +91,7 @@ Local development outside Docker additionally requires:
 | Node.js | 24.22.1 |
 | npm | 11.19.1 |
 
-PostgreSQL 17.11 runs in Docker and does not need to be installed locally.
+PostgreSQL 17 with pgvector runs in Docker and does not need to be installed locally.
 
 ## Getting started
 
@@ -133,6 +136,66 @@ The backend container connects to PostgreSQL at `db:5432`. A backend running dir
 
 The [playlists and favorites API guide](docs/playlists-api.md) documents access rules, request examples and the two-user HTTP smoke test.
 
+## Using the application
+
+Register at `/register`, then sign in at `/login`. Protected screens are:
+
+| Route | Function |
+| --- | --- |
+| `/catalog` | Search, genre filtering, pagination, playback and queue |
+| `/recommendations` | Seven-day Popular and Similar from public playlist co-occurrence |
+| `/playlists` | Create playlists, edit visibility and ordered tracks, delete owned playlists |
+| `/favorites` | Personal favorite tracks |
+| `/history` | Personal listening history with pagination and playback updates |
+| `/profile` | Current account's public profile fields |
+
+Private playlists, favorites and listening history are user-isolated. Public
+playlists can be read by other authenticated users but changed only by their
+owner. Account changes invalidate outstanding requests and clear account data;
+routine token refresh preserves the session generation. Cross-tab cookie
+serialization requires Web Locks in a secure context; the fallback coordinates
+one tab. See [authentication concurrency](frontend/auth-concurrency.md).
+
+Audio files and model weights are not included in Git. Download the licensed
+catalog before testing playback. The [offline CLAP guide](ml/README.md) describes
+embedding generation and resume; it does not establish recommendation quality.
+
+## Optional AI discovery
+
+The AI integration adds pgvector storage, AI Similar, personalized For You and
+the `/discover` screen. The mandatory Popular and Similar endpoints keep their
+existing ranking rules. The backend does not load PyTorch or download a model.
+The [AI contract](docs/ai-openapi.yaml) extends the
+[mandatory OpenAPI contract](docs/openapi.yaml), which remains unchanged.
+
+Core services start with `AI_DISCOVERY_ENABLED=false` and
+`VITE_AI_DISCOVERY_ENABLED=false`. Before enabling AI, generate and validate
+embeddings using [ml/README.md](ml/README.md), then import and activate an
+immutable release using the [operations guide](docs/ai-discovery-operations.md).
+Set `AI_DISCOVERY_ENABLED=true` and `VITE_AI_DISCOVERY_ENABLED=true` in the local
+environment and rebuild backend/frontend to enable AI Similar and For You.
+Keep `AI_SEARCH_ENABLED=false` for normal use.
+
+Text search additionally requires the private `ml-text` service:
+
+```bash
+docker compose --profile ai up --build -d --wait ml-text
+```
+
+Only for an explicit experiment, set `AI_SEARCH_ENABLED=true` and
+`AI_TEXT_INFERENCE_URL=http://ml-text:8090`, then rebuild backend/frontend.
+The model service has no published host port. Keep `ML_OFFLINE=false` for the
+first model download; reuse the model cache before enabling offline mode.
+See the operations guide before upgrading an existing database; retain its
+volume and verify a backup rather than reinitializing data.
+
+For You uses heuristic weights. Model scores, coverage and diversity are not
+proof of relevance. Precision/NDCG and personalization quality remain
+**NOT EVALUATED** without independent labels and real held-out histories.
+See the [evaluation report](docs/ml-evaluation.md) and
+[checkpoint audit](docs/clap-checkpoint-audit.md); AI Search must stay
+experimental until its quality is confirmed.
+
 Stop the services with `docker compose down`. This preserves database data. `docker compose down -v` also deletes the database volume and its contents.
 
 ## Continuous integration
@@ -172,11 +235,11 @@ More detailed guidelines will be maintained in `CONTRIBUTING.md`.
 
 ## Roadmap
 
-- [ ] Initialize backend, frontend, database, and local development environment.
-- [ ] Implement account management and the searchable music catalog.
-- [ ] Deliver authenticated audio streaming and a persistent web player.
-- [ ] Add playlists, favorites, and listening history.
-- [ ] Implement popular and similar-track recommendations.
+- [x] Initialize backend, frontend, database, and local development environment.
+- [x] Implement account management and the searchable music catalog.
+- [x] Deliver authenticated audio streaming and a persistent web player.
+- [x] Add playlists, favorites, and listening history.
+- [x] Implement popular and similar-track recommendations.
 - [ ] Expand automated testing, observability, performance, and deployment documentation.
 
 Development tasks and progress are managed through [GitHub Issues](https://github.com/Spotifiksiki/mini-spotify/issues) and [GitHub Projects](https://github.com/orgs/Spotifiksiki/projects/1/views/1).

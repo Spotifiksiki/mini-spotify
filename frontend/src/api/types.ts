@@ -37,3 +37,11 @@ export type ForYouResponse = {
     strategy: 'hybrid_mmr' | 'cold_start'
     fallback_reason: 'no_positive_signals' | 'no_embeddings' | null
 }
+export type Playlist = components['schemas']['Playlist']
+export type PlaylistPage = components['schemas']['PlaylistPage']
+export type PlaylistWrite = components['schemas']['PlaylistWrite']
+export type PlaylistPatch = components['schemas']['PlaylistPatch']
+export type PlaylistTrackWrite = components['schemas']['PlaylistTrackWrite']
+export type PlaylistOrderWrite = components['schemas']['PlaylistOrderWrite']
+export type ListPlaylistsQuery = NonNullable<paths['/playlists']['get']['parameters']['query']>
+export type ListFavoritesQuery = NonNullable<paths['/users/me/favorites']['get']['parameters']['query']>

@@ -74,7 +74,7 @@ The extension contract is in `docs/ai-openapi.yaml`. The mandatory
 ## Private text inference service and UI
 
 AI Search uses the same pinned CLAP checkpoint as audio embedding generation.
-The optional `ml-text` Compose profile builds a separate CPU image from
+The optional `ai` Compose profile runs `ml-text`, a separate CPU image built from
 `ml/uv.lock`, loads the checkpoint once, and exposes port 8090 only to the
 private Compose network. No host port is published. Its readiness endpoint
 responds only after model loading. The service bounds actual inference to two
@@ -116,7 +116,8 @@ capped at one.
 
 The popularity component calls the existing `popular_ranking_query` helper:
 distinct completed events in the inclusive rolling 168-hour UTC window,
-sorted by count and track UUID. This shared query does **not** register the
-mandatory `GET /recommendations/popular` endpoint. Issue #49 still requires
-the full Popular API, pagination, tests and acceptance review; this ML feature
-does not replace or close it.
+sorted by count and track UUID. The mandatory
+`GET /recommendations/popular` endpoint, pagination and tests are preserved
+from `main`; they do not depend on AI flags. Classic
+`GET /tracks/{trackId}/similar` continues to use public playlist co-occurrence.
+The AI integration adds separate endpoints and does not change those rules.

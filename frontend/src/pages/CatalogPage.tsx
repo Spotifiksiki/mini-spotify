@@ -4,6 +4,7 @@ import { api, useApiQuery } from '../api'
 import type { Track } from '../api'
 import { Button, TextField } from '../components/ui'
 import { TrackCard } from '../features/catalog/TrackCard'
+import { AddFavoriteButton } from '../features/collections/AddFavoriteButton'
 import { usePlayer } from '../features/player'
 
 const pageSize = 20
@@ -86,6 +87,7 @@ export default function CatalogPage() {
                             playbackActive={state.currentTrack?.id === track.id && playbackActive}
                             onTogglePlayback={() => togglePlayback(track, query.data.items)}
                             onAddToQueue={() => addToQueue(track)}
+                            actions={<AddFavoriteButton track={track} />}
                         />
                     ))}
                 </ul>
