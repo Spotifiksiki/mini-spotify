@@ -37,6 +37,7 @@ dev = [
     "httpx==0.28.1",
     "pytest==8.4.2",
     "ruff==0.17.6",
+    "scikit-learn==1.10.0",
 ]
 
 [tool.ruff]
