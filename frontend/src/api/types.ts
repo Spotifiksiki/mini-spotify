@@ -18,3 +18,11 @@ export type ListeningEventPage = components['schemas']['ListeningEventPage']
 export type ListeningEventType = ListeningEventWrite['event_type']
 export type ListeningHistoryQuery = NonNullable<paths['/users/me/listening-history']['get']['parameters']['query']
 >
+export type Playlist = components['schemas']['Playlist']
+export type PlaylistPage = components['schemas']['PlaylistPage']
+export type PlaylistWrite = components['schemas']['PlaylistWrite']
+export type PlaylistPatch = components['schemas']['PlaylistPatch']
+export type PlaylistTrackWrite = components['schemas']['PlaylistTrackWrite']
+export type PlaylistOrderWrite = components['schemas']['PlaylistOrderWrite']
+export type ListPlaylistsQuery = NonNullable<paths['/playlists']['get']['parameters']['query']>
+export type ListFavoritesQuery = NonNullable<paths['/users/me/favorites']['get']['parameters']['query']>

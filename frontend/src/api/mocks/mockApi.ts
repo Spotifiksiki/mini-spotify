@@ -1,3 +1,4 @@
+import { createMockCollections } from './mockCollections'
 import type { ApiClient } from "../client";
 import { ApiError, CODE_MESSAGES, INVALID_CREDENTIALS_MESSAGE, SESSION_EXPIRED_MESSAGE } from "../errors";
 import { session } from "../session";
@@ -76,6 +77,15 @@ export function createMockApi({ latencyMs = 300 }: MockApiOptions = {}): ApiClie
     }
 
     return {
+        ...createMockCollections(async () => {
+            const generation = session.getGeneration()
+            const user = requireUser()
+            await sleep(latencyMs)
+            if (session.getGeneration() !== generation) {
+                throw new ApiError({ kind: 'unauthorized', status: 401, message: SESSION_EXPIRED_MESSAGE })
+            }
+            return user
+        }),
         async registerUser(body){
             await sleep(latencyMs)
             if (!EMAIL_PATTERN.test(body.email) || !body.login.trim() || [...body.login].length > 50 || [...body.password].length < 8) {
