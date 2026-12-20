@@ -1,3 +1,4 @@
+import type { AiSearchResponse, AiSimilarResponse, ForYouResponse } from './types'
 import type { CollectionApi } from './collectionApi'
 import {
     ApiError,
@@ -35,6 +36,9 @@ export interface ApiClient extends CollectionApi {
     listTracks(query?: ListTrackQuery): Promise<TrackPage>
     getTrack(trackId: string): Promise<Track>
     createTrackAudioUrl(trackId: string): Promise<AudioUrl>
+    getAiSimilarTracks(trackId: string, limit?: number): Promise<AiSimilarResponse>
+    getAiForYou(limit?: number): Promise<ForYouResponse>
+    searchAiTracks(query: string, limit?: number): Promise<AiSearchResponse>
     recordListeningEvent(body: ListeningEventWrite): Promise<ListeningEvent>
     listListeningHistory(query?: ListeningHistoryQuery): Promise<ListeningEventPage>
 }
@@ -165,7 +169,7 @@ export function createHttpApi(baseUrl: string): ApiClient {
                 headers,
                 body: options.body === undefined ? undefined : JSON.stringify(options.body),
                 credentials: 'include',
-                signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+                signal: AbortSignal.timeout(options.path === '/ai/search' ? 45_000 : REQUEST_TIMEOUT_MS),
             })
         } catch (cause) {
             throw new ApiError({ kind: 'network', message: KIND_MESSAGES.network, cause })
@@ -357,6 +361,15 @@ export function createHttpApi(baseUrl: string): ApiClient {
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),
         createTrackAudioUrl: (trackId) => request<AudioUrl>({ method: 'POST', path: `/tracks/${encodeURIComponent(trackId)}/audio-url` }),
+        getAiSimilarTracks: (trackId, limit = 20) => request<AiSimilarResponse>({
+            method: 'GET', path: `/ai/tracks/${encodeURIComponent(trackId)}/similar`, query: { limit },
+        }),
+        getAiForYou: (limit = 20) => request<ForYouResponse>({
+            method: 'GET', path: '/ai/recommendations/for-you', query: { limit },
+        }),
+        searchAiTracks: (query, limit = 20) => request<AiSearchResponse>({
+            method: 'POST', path: '/ai/search', body: { query, limit },
+        }),
         recordListeningEvent: (body) => request<ListeningEvent>({ method: 'POST', path: '/listening-events', body }),
         listListeningHistory: (query) => request<ListeningEventPage>({ method: 'GET', path: '/users/me/listening-history', query }),
     }

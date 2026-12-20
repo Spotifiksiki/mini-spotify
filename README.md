@@ -2,7 +2,7 @@
 
 **Mini-Spotify** is a music streaming web application developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
 
-> **Status:** The core application is implemented. This integration restores the history and profile screens that were merged into an intermediate branch. Changes reach `main` only after review and merge of the integration PRs; see the [integration readiness report](docs/integration-readiness.md).
+> **Status:** The core application is implemented. Two integration PRs restore history/profile and the optional AI stack from intermediate branches. Both target `main`; the history/profile PR goes first. See the [integration readiness report](docs/integration-readiness.md). AI Search remains experimental and disabled by default; recommendation relevance has not been independently validated.
 
 ## Product capabilities
 
@@ -20,6 +20,7 @@
 | --- | --- |
 | Backend | Python 3.12, FastAPI, Pydantic |
 | Database | PostgreSQL 17, SQLAlchemy 2.x, Alembic |
+| Optional AI | CLAP, PyTorch, pgvector; isolated CPU text service |
 | Frontend | React, TypeScript, Vite |
 | Audio storage | Local read-only media volumes |
 | Testing | pytest, httpx, Vitest; Chromium E2E with a real API and PostgreSQL |
@@ -94,7 +95,7 @@ Local development outside Docker additionally requires:
 | Node.js | 24.22.1 |
 | npm | 11.19.1 |
 
-PostgreSQL 17.11 runs in Docker and does not need to be installed locally.
+PostgreSQL 17 with pgvector runs in Docker and does not need to be installed locally.
 
 ## Getting started
 
@@ -163,6 +164,42 @@ Audio files and model weights are not included in Git. Download the licensed
 catalog before testing playback. The [offline CLAP guide](ml/README.md) describes
 embedding generation and resume; it does not establish recommendation quality.
 
+## Optional AI discovery
+
+The AI integration adds pgvector storage, AI Similar, personalized For You and
+the `/discover` screen. The mandatory Popular and Similar endpoints keep their
+existing ranking rules. The backend does not load PyTorch or download a model.
+The [AI contract](docs/ai-openapi.yaml) extends the
+[mandatory OpenAPI contract](docs/openapi.yaml), which remains unchanged.
+
+Core services start with `AI_DISCOVERY_ENABLED=false` and
+`VITE_AI_DISCOVERY_ENABLED=false`. Before enabling AI, generate and validate
+embeddings using [ml/README.md](ml/README.md), then import and activate an
+immutable release using the [operations guide](docs/ai-discovery-operations.md).
+Set `AI_DISCOVERY_ENABLED=true` and `VITE_AI_DISCOVERY_ENABLED=true` in the local
+environment and rebuild backend/frontend to enable AI Similar and For You.
+Keep `AI_SEARCH_ENABLED=false` for normal use.
+
+Text search additionally requires the private `ml-text` service:
+
+```bash
+docker compose --profile ai up --build -d --wait ml-text
+```
+
+Only for an explicit experiment, set `AI_SEARCH_ENABLED=true` and
+`AI_TEXT_INFERENCE_URL=http://ml-text:8090`, then rebuild backend/frontend.
+The model service has no published host port. Keep `ML_OFFLINE=false` for the
+first model download; reuse the model cache before enabling offline mode.
+See the operations guide before upgrading an existing database; retain its
+volume and verify a backup rather than reinitializing data.
+
+For You uses heuristic weights. Model scores, coverage and diversity are not
+proof of relevance. Precision/NDCG and personalization quality remain
+**NOT EVALUATED** without independent labels and real held-out histories.
+See the [evaluation report](docs/ml-evaluation.md) and
+[checkpoint audit](docs/clap-checkpoint-audit.md); AI Search must stay
+experimental until its quality is confirmed.
+
 Stop the services with `docker compose down`. This preserves database data. `docker compose down -v` also deletes the database volume and its contents.
 
 ## Continuous integration
@@ -172,6 +209,10 @@ types, tests and build, runs Ruff and pytest with PostgreSQL, and verifies Compo
 configuration, migrations, database persistence, authentication and repeated catalog
 imports using fixture files. It also checks the React entry point at `/login` and
 the proxied JSON response at `/health` before and after recreating the backend.
+
+The AI integration also runs the ML importer tests against a dedicated
+pgvector database after applying the real backend migrations. This covers
+concurrent imports, release activation and immutable published vectors.
 
 Run Python lint locally from the repository root with Python 3.12 and uv:
 

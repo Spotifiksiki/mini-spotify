@@ -1,0 +1,46 @@
+.discover {
+    display: grid;
+    gap: 32px;
+    min-width: 0;
+}
+
+.discover section {
+    min-width: 0;
+}
+
+.discover h2 {
+    margin: 0 0 12px;
+}
+
+.discover__search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+}
+
+.discover__examples,
+.discover__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.discover__heading {
+    justify-content: space-between;
+}
+
+.discover__examples .ui-button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+@media (max-width: 640px) {
+    .discover__search {
+        grid-template-columns: 1fr;
+    }
+}

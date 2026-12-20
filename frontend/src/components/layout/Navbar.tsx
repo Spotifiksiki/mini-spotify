@@ -31,6 +31,9 @@ export default function Navbar(){
                         <NavLink to="/catalog" className={linkClass}>
                             Каталог
                         </NavLink>
+                        {import.meta.env.VITE_AI_DISCOVERY_ENABLED === 'true' && (
+                            <NavLink to="/discover" className={linkClass}>AI Discovery</NavLink>
+                        )}
                         <NavLink to="/history" className={linkClass}>
                             История
                         </NavLink>
