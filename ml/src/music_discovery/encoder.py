@@ -65,7 +65,7 @@ class ClapEncoder:
             )
             inputs = {key: value.to(self.config.device) for key, value in encoded.items()}
             with self.torch.inference_mode():
-                vectors = self.model.get_audio_features(**inputs)
+                vectors = self.model.get_audio_features(**inputs).pooler_output
             results.extend(normalize(row) for row in vectors.cpu().numpy())
         return np.stack(results)
 
@@ -80,6 +80,6 @@ class ClapEncoder:
             )
             inputs = {key: value.to(self.config.device) for key, value in encoded.items()}
             with self.torch.inference_mode():
-                vectors = self.model.get_text_features(**inputs)
+                vectors = self.model.get_text_features(**inputs).pooler_output
             results.extend(normalize(row) for row in vectors.cpu().numpy())
         return np.stack(results)

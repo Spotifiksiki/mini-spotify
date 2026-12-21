@@ -1,0 +1,10 @@
+{
+  "tracks": 250,
+  "max_component_delta": 3.725290298461914e-08,
+  "min_cosine": 0.9999998807907104,
+  "finite_unit_vectors": true,
+  "top10_order_identical": false,
+  "top10_mean_set_overlap": 1.0,
+  "top10_min_set_overlap": 1.0,
+  "top10_changed_order_rows": 2
+}
