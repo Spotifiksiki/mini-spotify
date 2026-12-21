@@ -101,24 +101,39 @@ PostgreSQL 17 with pgvector runs in Docker and does not need to be installed loc
 
 Docker Compose starts PostgreSQL, applies backend and catalog migrations, starts FastAPI and serves the built React application with nginx. The optional `import-tracks` service imports the pinned catalog into the same database.
 
-For the first launch, create a local environment file:
+For a fresh clone, choose the instructions for your shell. Keep any existing `.env` and skip the file creation step. Create `data/audio` before starting Compose.
 
-```bash
-cp .env.example .env
+**Windows Command Prompt (CMD) with uv**
+
+Run these commands from the repository root. The first command creates `.env` with a random database password and JWT key. It requires no OpenSSL and refuses to overwrite an existing file.
+
+```cmd
+uv run --no-project --python 3.12 python -c "from pathlib import Path; import secrets; s=Path('.env.example').read_text(encoding='utf-8'); s=s.replace('POSTGRES_PASSWORD=change-me','POSTGRES_PASSWORD='+secrets.token_hex(16)).replace('JWT_SECRET_KEY=','JWT_SECRET_KEY='+secrets.token_hex(32)); Path('.env').open('x',encoding='utf-8').write(s)"
+if not exist data\audio mkdir data\audio
 ```
 
-On Windows Command Prompt, use `copy .env.example .env`.
-
-Keep an existing `.env`; do not overwrite it. Set `POSTGRES_PASSWORD` to your local password before the first database initialization. Changing it later in `.env` does not update the password stored in an existing database volume. Generate `JWT_SECRET_KEY` with `openssl rand -hex 32` and put the result in `.env`; Backend refuses to start with a missing or short key. Set `FRONTEND_ORIGIN` and `BACKEND_TRUSTED_HOSTS` to the public origin and allowed hostnames when deploying behind a reverse proxy. Use an `https://` frontend origin when TLS terminates before Backend so refresh cookies are marked Secure.
+**Bash**
 
 ```bash
+cp -n .env.example .env
 mkdir -p data/audio
+```
+
+If you created `.env` with Bash, replace the example `POSTGRES_PASSWORD` in `.env` and set `JWT_SECRET_KEY` to the output of `openssl rand -hex 32`.
+
+**Start the services in either shell**
+
+Changing `POSTGRES_PASSWORD` in `.env` does not update the password stored in an existing database volume. Backend refuses to start with a missing or short JWT key.
+
+When deploying behind a reverse proxy, set `FRONTEND_ORIGIN` and `BACKEND_TRUSTED_HOSTS` to the public origin and allowed hostnames. Use an `https://` frontend origin when TLS terminates before Backend so refresh cookies are marked Secure.
+
+```sh
 docker compose config --quiet
 docker compose up --build -d --wait
 docker compose ps -a
 ```
 
-Create `data/audio` before starting Compose so downloaded files remain writable by your account on Linux. Backend mounts this directory read-only; download the catalog and run the importer using the instructions below.
+Creating `data/audio` before startup keeps it writable by your account on Linux. Backend mounts this directory read-only. Follow the [catalog importer instructions](#catalog-importer) to populate the empty database. See the [Windows verification report](docs/readme-verification.md) for a complete example.
 
 The `db`, `backend` and `frontend` services should be healthy. The one-shot `migrate` service should exit with code 0 before backend starts.
 
