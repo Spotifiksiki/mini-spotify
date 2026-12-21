@@ -248,7 +248,23 @@
       "sha256": "79fbb172bd2a6d3f84e18d8b3a64c2b844d75911554701b0b72903ff6dab290a"
     }
   },
-  "asset_upload": "BLOCKED_PENDING_EXPLICIT_PERMISSION",
+  "asset_upload": "PARTIAL_NETWORK_FAILURE",
   "draft_release": "https://github.com/Spotifiksiki/mini-spotify/releases",
-  "draft_release_tag": "v0.1.0-rc.1"
+  "draft_release_tag": "v0.1.0-rc.1",
+  "asset_upload_permission": "EXPLICITLY_GRANTED",
+  "github_assets": [
+    {
+      "id": 911850469,
+      "name": "manifest.json",
+      "size": 72078,
+      "state": "uploaded",
+      "digest": "sha256:79fbb172bd2a6d3f84e18d8b3a64c2b844d75911554701b0b72903ff6dab290a"
+    }
+  ],
+  "missing_assets": [
+    "images.tar.gz",
+    "mini-spotify-release-bundle.zip"
+  ],
+  "upload_update_date": "2026-12-21",
+  "upload_failure": "gh returned EOF; curl canonical POST was reset after 61 seconds and about 39.6 MiB sent; no full image or support ZIP accepted"
 }

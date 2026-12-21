@@ -105,11 +105,25 @@ values, runtime/CPU/RAM samples and browser results are in
 [handoff.json](release-evidence/handoff.json) and
 [packaged-load.txt](release-evidence/packaged-load.txt).
 
-A [draft prerelease](https://github.com/Spotifiksiki/mini-spotify/releases)
-is prepared, with no assets uploaded. Automatic approval review rejected the
-external transfer of image/media/embedding payloads because preparation did not
-constitute explicit upload permission. The verified packages remain in the
-preparation workspace pending that permission. The draft is not published.
+### Asset delivery update ? 21 December 2026
+
+The [draft prerelease](https://github.com/Spotifiksiki/mini-spotify/releases)
+`v0.1.0-rc.1` targets the verified candidate commit and remains unpublished.
+The user explicitly authorized all three prepared payloads. `manifest.json`
+was uploaded and its server SHA-256 matched. The 554 MB image archive and
+1.69 GB support ZIP remain local: repeated gh uploads returned EOF; a canonical
+curl POST was reset after 61 seconds and about 39.6 MiB sent. No complete large
+asset was accepted. This is a delivery blocker, not pending permission or a
+failed application test. Its underlying network cause is not established.
+
+The exact immutable files and checksums remain available in the preparation
+workspace, with a verify-only/resume helper at
+`.audit/release-final/upload-approved-assets.ps1`. Finish attaching the two
+missing assets using a connection that completes the transfer, then compare
+server sizes/digests with [handoff.json](release-evidence/handoff.json). The
+helper checks local hashes, requires the existing draft and exact target commit,
+skips matching uploaded assets and never overwrites a different asset. It does
+not publish the draft, merge PRs or close Issues.
 
 ## ML evidence and limits
 
