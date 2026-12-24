@@ -1,135 +1,91 @@
-# Mini-Spotify
+<div align="center">
 
-**Mini-Spotify** is a music streaming web application developed by **[Spotifiksiki](https://github.com/Spotifiksiki)**. The project brings music discovery, streaming, personal collections, and listening insights together in a single web application.
+<h1>Mini-Spotify</h1>
 
-> **Status:** History/profile and the optional AI stack are integrated into `main` through #103 and #104. The final release candidate, reproducible image bundle and remaining external acceptance steps are described in the [release readiness report](docs/release-readiness.md) and [handoff instructions](docs/release.md). AI Search remains experimental and disabled by default; recommendation relevance has not been independently validated.
+<strong>Music discovery, reimagined around the sound.</strong>
 
-## Product capabilities
+A self-hosted music streaming application with a vinyl-inspired player, personal collections<br />and optional AI-powered discovery. Built by <a href="https://github.com/Spotifiksiki">Spotifiksiki</a>.
 
-- **Accounts and security** - registration, authentication, user profiles, and authorization.
-- **Music catalog** - browse tracks, search by title or artist, filter by genre, and explore track metadata.
-- **Audio playback** - streaming with HTTP Range support, seeking, volume control, and a persistent playback queue.
-- **Playlists** - create and manage ordered collections, with public and private visibility.
-- **Favorites** - save tracks to a personal library.
-- **Listening history** - track playback events and revisit recently played music.
-- **Recommendations** - discover popular and related tracks using reproducible ranking rules.
+[![CI](https://github.com/Spotifiksiki/mini-spotify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Spotifiksiki/mini-spotify/actions/workflows/ci.yml)
+![Backend](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
+![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-149eca?style=flat&logo=react&logoColor=white)
+![Database](https://img.shields.io/badge/Database-PostgreSQL%20%2B%20pgvector-4169E1?style=flat&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Deployment-Docker%20Compose-2496ED?style=flat&logo=docker&logoColor=white)
 
-## Technology stack
+[Product tour](#product-tour) · [Quick start](#getting-started) · [Architecture](#architecture) · [AI discovery](#optional-ai-discovery) · [Development](#development-and-testing)
 
-| Layer | Technologies |
-| --- | --- |
-| Backend | Python 3.12, FastAPI, Pydantic |
-| Database | PostgreSQL 17, SQLAlchemy 2.x, Alembic |
-| Optional AI | CLAP, PyTorch, pgvector; isolated CPU text service |
-| Frontend | React, TypeScript, Vite |
-| Audio storage | Local read-only media volumes |
-| Testing | pytest, httpx, Vitest; Chromium E2E with a real API and PostgreSQL |
-| Infrastructure | Docker, Docker Compose |
-| CI | GitHub Actions |
-| API contract | OpenAPI 3.1 |
+<img src="docs/screenshots/vinyl-ambient.png" alt="Mini-Spotify ambient vinyl player with a rotating album label and adaptive playback controls" width="100%" />
 
-Dependency versions are recorded in `uv.lock`, `backend/uv.lock`, `ml/uv.lock`
-and `frontend/package-lock.json`. Use `uv sync --locked` and `npm ci`.
+</div>
 
-Dependency remediation, container scan results and verification limits are
-recorded in the [release report](docs/release-readiness.md).
-Passing CI establishes functional integration, not production security approval.
+## Product tour
 
-For an existing PostgreSQL volume, follow the backup and collation/REINDEX
-maintenance steps in [the release instructions](docs/release.md) before upgrading
-the DB base from Bookworm to Trixie. A fresh installation needs no such maintenance.
+Mini-Spotify takes a music library beyond a conventional track list. Discover something new by title, genre or sound, start playback from the artwork, and keep the experience personal with playlists, favorites and listening history.
 
-## Architecture
+| **250** | **512D** | **6** |
+| :---: | :---: | :---: |
+| Licensed catalog tracks | CLAP audio embeddings | GitHub Actions CI jobs |
 
-The platform follows a **modular monolith** architecture, keeping the API and domain logic together while separating responsibilities into clearly defined modules.
+### Browse and discover
 
-```text
-┌────────────────────────────────┐
-│       Web client (React)       │
-└───────────────┬────────────────┘
-                │ HTTP / REST
-                ▼
-┌────────────────────────────────┐
-│           FastAPI              │
-│  Auth · Catalog · Playback     │
-│  Playlists · History · Discover│
-└──────────┬───────────┬─────────┘
-           │           │
-           ▼           ▼
-   ┌─────────────┐  ┌─────────────────┐
-   │ PostgreSQL  │  │  Audio storage  │
-   └─────────────┘  └─────────────────┘
-```
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/catalog.png" alt="Searchable music catalog with original artwork, icon actions, and the compact player" width="100%" /><br /><strong>Music catalog</strong><br />Search by title or artist, filter by genre, and play directly from a track cover.</td>
+    <td width="50%"><img src="docs/screenshots/discovery.png" alt="AI Discovery showing a natural-language music query and returned tracks" width="100%" /><br /><strong>Sound-based discovery</strong><br />Explore using an English description, find acoustically similar tracks and discover personalized suggestions.</td>
+  </tr>
+</table>
 
-## Repository layout
+### Make it yours
 
-The monorepo layout is:
+<img src="docs/screenshots/playlists.png" alt="A private After Hours playlist with ordered tracks and playlist management controls" width="100%" />
 
-```text
-mini-spotify/
-├── scripts/                  # Data import and maintenance scripts
-├── data/                     # Dataset metadata and documentation
-├── backend/                  # API, domain logic, migrations, tests
-├── frontend/                 # Web application
-├── ml/                       # Isolated offline CLAP pipeline and evaluation
-├── docs/                     # API specification and technical decisions
-├── .github/                  # Workflows and contribution templates
-├── compose.yaml              # Local service orchestration
-├── .env.example              # Example configuration without secrets
-├── CONTRIBUTING.md           # Development and review conventions
-└── README.md
-```
+- **Vinyl player:** album artwork rotates with playback, realistic grooves catch independent reflections, and both freeze on pause. Expand, resize with the grip or slider, or enter ambient fullscreen mode.
+- **Playback:** authenticated, seekable audio streaming, volume and mute, next/previous, queue management, and continuous playback across app navigation.
+- **Collections:** create playlists, reorder tracks and control public/private visibility; save favorites in a personal library.
+- **Listening insights:** record skipped, listened and completed events; revisit your history and use it as a personalization signal.
+- **Recommendations:** seven-day Popular, public-playlist co-occurrence Similar, and optional AI-based sound similarity, semantic search and For You.
+- **Accounts:** registration, login, refresh sessions, protected routes, and user-isolated collections and history.
 
-## Requirements
-
-| Tool | Version |
-| --- | --- |
-| Git | 2.40 or newer |
-| Docker Engine | 29.9.2 |
-| Docker Compose | 5.6.1 |
-
-On Windows and macOS, Docker Desktop 4.96.2 or newer provides both Docker Engine and Docker Compose.
-
-Local development outside Docker additionally requires:
-
-| Tool | Version |
-| --- | --- |
-| Python | 3.12.16 |
-| uv | 0.14.0 |
-| Node.js | 24.22.1 |
-| npm | 11.19.1 |
-
-PostgreSQL 17 with pgvector runs in Docker and does not need to be installed locally.
+<sub>Actual interface screenshots from a local demonstration account; the application UI is in Russian. AI Discovery is explicitly enabled in the demonstration. Catalog artwork credits and source-declared licenses are recorded in <a href="data/covers/manifest.json">the artwork manifest</a> and <a href="data/tracks.json">track metadata</a>.</sub>
 
 ## Getting started
 
-Docker Compose starts PostgreSQL, applies backend and catalog migrations, starts FastAPI and serves the built React application with nginx. The optional `import-tracks` service imports the pinned catalog into the same database.
+### 1. Clone the repository
 
-For a fresh clone, choose the instructions for your shell. Keep any existing `.env` and skip the file creation step. Create `data/audio` before starting Compose.
+```sh
+git clone https://github.com/Spotifiksiki/mini-spotify.git
+cd mini-spotify
+```
 
-**Windows Command Prompt (CMD) with uv**
+Install Git and Docker with the Compose plugin (Docker Desktop is supported on Windows/macOS). For local development outside Docker, use the versions in [Technology stack](#technology-stack).
 
-Run these commands from the repository root. The first command creates `.env` with a random database password and JWT key. It requires no OpenSSL and refuses to overwrite an existing file.
+### 2. Configure the environment
 
-```cmd
+Create `.env` from `.env.example` **only for a fresh installation**. Use a unique PostgreSQL password and a random JWT secret of at least 32 characters. Never commit `.env` or rotate the password of an existing volume merely by editing this file.
+
+<details>
+<summary>Generate a fresh configuration using uv (Windows, macOS or Linux)</summary>
+
+```sh
 uv run --no-project --python 3.12 python -c "from pathlib import Path; import secrets; s=Path('.env.example').read_text(encoding='utf-8'); s=s.replace('POSTGRES_PASSWORD=change-me','POSTGRES_PASSWORD='+secrets.token_hex(16)).replace('JWT_SECRET_KEY=','JWT_SECRET_KEY='+secrets.token_hex(32)); Path('.env').open('x',encoding='utf-8').write(s)"
-if not exist data\audio mkdir data\audio
 ```
 
-**Bash**
+The command deliberately refuses to overwrite an existing configuration.
+</details>
 
-```bash
-cp -n .env.example .env
-mkdir -p data/audio
-```
+<details>
+<summary>Manual configuration</summary>
 
-If you created `.env` with Bash, replace the example `POSTGRES_PASSWORD` in `.env` and set `JWT_SECRET_KEY` to the output of `openssl rand -hex 32`.
+On Bash: `cp -n .env.example .env`.
 
-**Start the services in either shell**
+On PowerShell: `if (-not (Test-Path .env)) { Copy-Item .env.example .env }`.
 
-Changing `POSTGRES_PASSWORD` in `.env` does not update the password stored in an existing database volume. Backend refuses to start with a missing or short JWT key.
+Edit `.env` to replace the example database password and set `JWT_SECRET_KEY` to a cryptographically random value. See [the verified setup guide](docs/readme-verification.md) for a complete Windows example.
+</details>
 
-When deploying behind a reverse proxy, set `FRONTEND_ORIGIN` and `BACKEND_TRUSTED_HOSTS` to the public origin and allowed hostnames. Use an `https://` frontend origin when TLS terminates before Backend so refresh cookies are marked Secure.
+Ensure the `data/audio` directory exists before starting Compose (`mkdir -p data/audio` in Bash or `New-Item -ItemType Directory -Force data/audio` in PowerShell).
+
+### 3. Start the application
 
 ```sh
 docker compose config --quiet
@@ -137,158 +93,144 @@ docker compose up --build -d --wait
 docker compose ps -a
 ```
 
-Creating `data/audio` before startup keeps it writable by your account on Linux. Backend mounts this directory read-only. Follow the [catalog importer instructions](#catalog-importer) to populate the empty database. See the [Windows verification report](docs/readme-verification.md) for a complete example.
+Compose starts PostgreSQL, runs migrations, launches FastAPI, and serves the React application through nginx. `db`, `backend` and `frontend` should be healthy; `migrate` should exit successfully.
 
-The `db`, `backend` and `frontend` services should be healthy. The one-shot `migrate` service should exit with code 0 before backend starts.
-
-- Open http://127.0.0.1:8080 in a browser. Opening or refreshing http://127.0.0.1:8080/login should load the React app.
-- nginx forwards `/api/` requests to FastAPI with the original path. Check the proxy at http://127.0.0.1:8080/health and expect `{"status":"ok"}`.
-- API documentation: http://127.0.0.1:8000/docs
-
-To verify the proxy and recovery after the backend container is recreated:
-
-```bash
-curl -i http://127.0.0.1:8080/health
-docker compose up -d --force-recreate --no-deps backend
-curl -i http://127.0.0.1:8080/health
-```
-
-The health endpoint checks HTTP availability. Check the database connection and applied migration with `docker compose exec backend alembic current`, and view migration output with `docker compose logs migrate`.
-
-The backend container connects to PostgreSQL at `db:5432`. A backend running directly in Python connects to the same database at `127.0.0.1:5433`. See the [local backend setup](docs/backend_local_development.md) for instructions.
-
-The [playlists and favorites API guide](docs/playlists-api.md) documents access rules, request examples and the two-user HTTP smoke test.
-
-## Using the application
-
-Register at `/register`, then sign in at `/login`. Protected screens are:
-
-| Route | Function |
+| Service | Local address |
 | --- | --- |
-| `/catalog` | Search, genre filtering, pagination, playback and queue |
-| `/recommendations` | Seven-day Popular and Similar from public playlist co-occurrence |
-| `/playlists` | Create playlists, edit visibility and ordered tracks, delete owned playlists |
-| `/favorites` | Personal favorite tracks |
-| `/history` | Personal listening history with pagination and playback updates |
-| `/profile` | Current account's public profile fields |
+| Web application | [127.0.0.1:8080](http://127.0.0.1:8080) |
+| REST API documentation (Swagger) | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
+| Proxied health check | [127.0.0.1:8080/health](http://127.0.0.1:8080/health) |
 
-Private playlists, favorites and listening history are user-isolated. Public
-playlists can be read by other authenticated users but changed only by their
-owner. Account changes invalidate outstanding requests and clear account data;
-routine token refresh preserves the session generation. Cross-tab cookie
-serialization requires Web Locks in a secure context; the fallback coordinates
-one tab. See [authentication concurrency](frontend/auth-concurrency.md).
+### 4. Catalog importer
 
-Audio files and model weights are not included in Git. Download the licensed
-catalog before testing playback. The [offline CLAP guide](ml/README.md) describes
-embedding generation and resume; it does not establish recommendation quality.
-
-## Optional AI discovery
-
-The AI integration adds pgvector storage, AI Similar, personalized For You and
-the `/discover` screen. The mandatory Popular and Similar endpoints keep their
-existing ranking rules. The backend does not load PyTorch or download a model.
-The [AI contract](docs/ai-openapi.yaml) extends the
-[mandatory OpenAPI contract](docs/openapi.yaml), which remains unchanged.
-
-Core services start with `AI_DISCOVERY_ENABLED=false` and
-`VITE_AI_DISCOVERY_ENABLED=false`. Before enabling AI, generate and validate
-embeddings using [ml/README.md](ml/README.md), then import and activate an
-immutable release using the [operations guide](docs/ai-discovery-operations.md).
-Set `AI_DISCOVERY_ENABLED=true` and `VITE_AI_DISCOVERY_ENABLED=true` in the local
-environment and rebuild backend/frontend to enable AI Similar and For You.
-Keep `AI_SEARCH_ENABLED=false` for normal use.
-
-Text search additionally requires the private `ml-text` service:
-
-```bash
-docker compose --profile ai up --build -d --wait ml-text
-```
-
-Only for an explicit experiment, set `AI_SEARCH_ENABLED=true` and
-`AI_TEXT_INFERENCE_URL=http://ml-text:8090`, then rebuild backend/frontend.
-The model service has no published host port. Keep `ML_OFFLINE=false` for the
-first model download; reuse the model cache before enabling offline mode.
-See the operations guide before upgrading an existing database; retain its
-volume and verify a backup rather than reinitializing data.
-
-For You uses heuristic weights. Model scores, coverage and diversity are not
-proof of relevance. Precision/NDCG and personalization quality remain
-**NOT EVALUATED** without independent labels and real held-out histories.
-See the [evaluation report](docs/ml-evaluation.md) and
-[checkpoint audit](docs/clap-checkpoint-audit.md); AI Search must stay
-experimental until its quality is confirmed.
-
-Stop the services with `docker compose down`. This preserves database data. `docker compose down -v` also deletes the database volume and its contents.
-
-## Continuous integration
-
-GitHub Actions runs on pull requests and pushes to `main`. It checks frontend lint,
-types, tests and build, runs Ruff and pytest with PostgreSQL, and verifies Compose
-configuration, migrations, database persistence, authentication and repeated catalog
-imports using fixture files. It also checks the React entry point at `/login` and
-the proxied JSON response at `/health` before and after recreating the backend.
-
-The AI integration also runs the ML importer tests against a dedicated
-pgvector database after applying the real backend migrations. This covers
-concurrent imports, release activation and immutable published vectors.
-
-Run Python lint locally from the repository root with Python 3.12 and uv:
-
-```bash
-uv run --locked ruff check backend scripts tests
-```
-
-## Development workflow
-
-Development takes place in short-lived branches and is reviewed through Pull Requests:
-
-1. Create or select a GitHub Issue with clear acceptance criteria.
-2. Create a branch from `main`, for example `feature/24-track-search`.
-3. Implement the change with appropriate tests and documentation.
-4. Open a Pull Request referencing the Issue.
-5. Obtain a peer review and pass CI checks before merging.
-6. Squash-merge the change and delete the completed branch.
-
-Commit messages follow a consistent, descriptive format:
-
-```text
-feat(catalog): add track search
-fix(player): handle invalid audio ranges
-test(api): cover playlist permissions
-```
-
-More detailed guidelines will be maintained in `CONTRIBUTING.md`.
-
-## Roadmap
-
-- [x] Initialize backend, frontend, database, and local development environment.
-- [x] Implement account management and the searchable music catalog.
-- [x] Deliver authenticated audio streaming and a persistent web player.
-- [x] Add playlists, favorites, and listening history.
-- [x] Implement popular and similar-track recommendations.
-- [ ] Expand automated testing, observability, performance, and deployment documentation.
-
-Development tasks and progress are managed through [GitHub Issues](https://github.com/Spotifiksiki/mini-spotify/issues) and [GitHub Projects](https://github.com/orgs/Spotifiksiki/projects/1/views/1).
-
-## Media and licensing
-
-Music and artwork must only be used according to their respective licenses. Attribution and license information are retained alongside media metadata. The source-code license will be defined separately in a `LICENSE` file; until then, do not assume the code is licensed for reuse.
-
-## Maintainers
-
-Built and maintained by **[Spotifiksiki](https://github.com/Spotifiksiki)**.
-
-Contributions and technical discussions are managed through GitHub Issues and Pull Requests.
-
-## Catalog importer
-
-Download the pinned audio files as described in [the catalog guide](docs/import_tracks.md#download-the-pinned-set).
-From the repository root, import the manifest into the same PostgreSQL database as the backend:
+Audio files and model weights are deliberately not committed to Git. Prepare the locally licensed catalog using [the catalog guide](docs/import_tracks.md#download-the-pinned-set), then import the manifest into PostgreSQL:
 
 ```sh
 docker compose --profile import run --build --rm import-tracks
 ```
 
-The importer waits for the backend migrations. Its JSON report lists imported tracks, skipped IDs and errors.
-The pinned catalog contains 250 CC BY 4.0 tracks; audio files can be downloaded with the documented collector.
+The pinned catalog contains 250 CC BY 4.0 tracks. The importer reports imported and skipped IDs, errors, and (when requested) cover updates. Import is idempotent. Register at `/register`, sign in, and start exploring.
+
+> For an existing installation, retain the database volume. See [release and upgrade instructions](docs/release.md) for backups and the PostgreSQL Bookworm-to-Trixie collation maintenance. Do not use `docker compose down -v` unless you intend to delete the database. Configure `FRONTEND_ORIGIN` and `BACKEND_TRUSTED_HOSTS` for a reverse proxy; set an HTTPS frontend origin when TLS terminates before the backend.
+
+## Architecture
+
+The project uses a modular monolith for the core API, with an isolated optional inference service and an offline embedding pipeline. The frontend and backend communicate through a versioned REST API.
+
+```mermaid
+flowchart LR
+    U[Listener] --> W["React + TypeScript"]
+    W --> N[nginx]
+    N --> A[FastAPI]
+    A --> D[("PostgreSQL 17 + pgvector")]
+    A --> M["Read-only audio & artwork"]
+    A -. optional text inference .-> T[Private CLAP service]
+    M --> E[Offline encoder / importer]
+    E --> D
+```
+
+### Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, nginx |
+| Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy 2.x, Alembic |
+| Data | PostgreSQL 17, pgvector; local read-only media volumes |
+| AI | CLAP, PyTorch; separate CPU inference service and offline encoder |
+| Authentication | JWT access tokens, rotating HttpOnly refresh cookies, Argon2 |
+| Testing | pytest, httpx, Vitest, Chromium end-to-end checks |
+| Infrastructure | Docker, Docker Compose, GitHub Actions |
+| API contract | OpenAPI 3.1 |
+
+Local development versions are pinned: Python 3.12.16, uv 0.14.0, Node.js 24.22.1 and npm 11.19.1. Use the committed `uv.lock`, `backend/uv.lock`, `ml/uv.lock` and `frontend/package-lock.json` with `uv sync --locked` and `npm ci`.
+
+### Repository layout
+
+```text
+mini-spotify/
+├── backend/       # API, business logic, database migrations, tests
+├── frontend/      # React application and player
+├── ml/            # CLAP embeddings, importer and evaluation
+├── scripts/       # Catalog import and maintenance
+├── data/          # Track metadata, artwork and local audio directory
+├── docs/          # OpenAPI contracts, architecture, verification and screenshots
+├── .github/       # CI workflows and contribution templates
+├── compose.yaml   # Local service orchestration
+└── .env.example   # Configuration template without secrets
+```
+
+## Optional AI discovery
+
+Classic recommendations remain available without any model runtime: Popular ranks listening completions over the last seven days; Similar uses public playlist co-occurrence. AI Discovery is a separate, optional extension.
+
+| Capability | How it works |
+| --- | --- |
+| Similar by sound | Cosine similarity over versioned 512-dimensional CLAP audio embeddings stored in pgvector |
+| For You | Heuristic personalization from favorites, playlists and listening history, with popularity fallback and diversity selection |
+| Search by description | A private text inference service encodes an English query into the same embedding space and retrieves nearby tracks |
+
+AI is **disabled by default**. Follow [the ML guide](ml/README.md) to encode the catalog and [the operations guide](docs/ai-discovery-operations.md) to validate, import and activate an immutable embedding release before enabling it.
+
+For AI Similar and For You, set `AI_DISCOVERY_ENABLED=true` in `.env` and recreate the backend. The frontend's `/discover` route uses the backend capabilities endpoint; no frontend AI build flags are required.
+
+For experimental text search only, prepare the pinned model cache and start the private service:
+
+```sh
+docker compose --profile ai run --rm ml-text music-discovery download-model
+docker compose --profile ai up --build -d --wait ml-text
+```
+
+Then set `AI_SEARCH_ENABLED=true` and `AI_TEXT_INFERENCE_URL=http://ml-text:8090` and recreate the backend. The ML service has no published host port; after the model cache is prepared it can run with `ML_OFFLINE=true`.
+
+> **Evaluation status:** Functional AI integration has been verified, but retrieval relevance and personalization quality have not been independently evaluated with held-out histories and labels. Text search is experimental and remains off by default. See [ML evaluation](docs/ml-evaluation.md), [checkpoint audit](docs/clap-checkpoint-audit.md), and the [AI OpenAPI contract](docs/ai-openapi.yaml).
+
+## Development and testing
+
+GitHub Actions runs six jobs covering the frontend, backend, catalog importer, ML, and Compose service/database integration. CI includes linting, types, unit and PostgreSQL integration tests, migrations, authenticated streaming, and database persistence checks. The application also has browser-based functional checks with a real API and database.
+
+```sh
+# Frontend (run from frontend/)
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+
+# Backend (run from backend/, with a dedicated test database)
+uv sync --locked
+uv run --locked pytest
+
+# Catalog tooling (run from repository root)
+uv sync --locked
+uv run --locked ruff check backend scripts tests
+```
+
+Use a dedicated test database, not an existing personal or production volume. See [backend local development](docs/backend_local_development.md), [frontend architecture](docs/frontend-architecture.md), and [end-to-end verification](docs/e2e-verification.md) for setup and test context.
+
+### Documentation and contracts
+
+| Area | Reference |
+| --- | --- |
+| REST API | [Core OpenAPI](docs/openapi.yaml) · [AI extension](docs/ai-openapi.yaml) |
+| Playback and history | [Audio storage](docs/audio-storage.md) · [Listening events](docs/listening-events.md) |
+| Collections and auth | [Playlists & favorites API](docs/playlists-api.md) · [Session concurrency](frontend/auth-concurrency.md) |
+| Recommendations | [Ranking rules](docs/recommendations.md) · [AI operations](docs/ai-discovery-operations.md) |
+| Release | [Readiness report](docs/release-readiness.md) · [Deployment and handoff](docs/release.md) |
+
+The current release candidate includes the core application and optional AI stack. Passing CI establishes functional integration; remaining external acceptance, independent model evaluation and production security approval are separate milestones.
+
+## Contributing
+
+Development is organized through short-lived branches, GitHub Issues, peer review and Pull Requests. Follow [CONTRIBUTING.md](CONTRIBUTING.md), pass CI, and use squash-merge after approval. Track work in [Issues](https://github.com/Spotifiksiki/mini-spotify/issues) and the [team project board](https://github.com/orgs/Spotifiksiki/projects/1/views/1).
+
+## Media and licensing
+
+The project retains track and artwork attribution. Use media only under the respective source-declared licenses; consult [the catalog guide](docs/import_tracks.md), [track manifest](data/tracks.json), and [artwork manifest](data/covers/manifest.json). The source-code license will be defined separately in a `LICENSE` file; do not assume the code is licensed for reuse until then.
+
+Mini-Spotify is an independent project and is not affiliated with Spotify.
+
+<div align="center">
+
+Built and maintained by <a href="https://github.com/Spotifiksiki"><strong>Spotifiksiki</strong></a>.
+
+</div>
