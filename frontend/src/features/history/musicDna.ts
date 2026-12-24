@@ -37,18 +37,18 @@ export function dnaRibbons(profile: MusicDna) {
     const signature = profile.genres.map(genre => genre.name + Math.round(genre.share * 100)).join('|') + (profile.artist ?? '')
     const seed = [...signature].reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 0)
     const phase = (seed % 360) * Math.PI / 180
-    const petals = 4 + Math.min(3, profile.genres.length)
+    const petals = 3 + Math.min(3, profile.genres.length)
     const bias = profile.genres[0]?.share ?? 0.4
     return Array.from({ length: 3 }, (_, layer) =>
-        Array.from({ length: 36 }, (_, line) => {
-            const offset = (line - 17.5) / 35
+        Array.from({ length: 24 }, (_, line) => {
+            const offset = (line - 11.5) / 23
             const points = Array.from({ length: 361 }, (_, step) => {
                 const t = step * 2 * Math.PI / 360
-                const fold = Math.sin(petals * t / 2 + phase + layer * 1.07 + offset * 0.48)
-                const radius = (5 + 255 * Math.pow(Math.abs(fold), 1.12)) *
+                const fold = (1 + Math.cos(petals * t + phase + layer * 1.3 + offset * 1.02)) / 2
+                const radius = (21 + 234 * Math.pow(fold, .78)) *
                     (0.87 + 0.13 * Math.cos(3 * t + phase + layer)) * (0.91 + 0.09 * layer)
-                const angle = t + 0.28 * Math.sin(2 * t + layer + phase) +
-                    offset * (0.28 + bias * 0.38) * Math.sin(3 * t + layer)
+                const angle = t + 0.22 * Math.sin(2 * t + layer + phase) +
+                    offset * (0.18 + bias * 0.22) * Math.sin(3 * t + layer)
                 return `${(300 + radius * Math.cos(angle)).toFixed(1)},${(300 + radius * Math.sin(angle)).toFixed(1)}`
             })
             return 'M' + points.join('L') + 'Z'

@@ -7,7 +7,7 @@ import { session } from '../api/session'
 import type { AiSearchResponse, Track } from '../api'
 import { PlayerProvider, usePlayer } from '../features/player'
 import type { PlayerContextValue } from '../features/player/types'
-import DiscoverPage from './DiscoverPage'
+import DiscoverPage from './MusicDnaPage'
 
 const track: Track = {
     id: '00000000-0000-4000-8000-000000000001',
@@ -23,6 +23,9 @@ let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>
 
 beforeEach(() => {
+    session.clear()
+    vi.spyOn(api, 'getPopular').mockResolvedValue({items:[], page:1, page_size:20, total:0})
+    vi.spyOn(api, 'listListeningHistory').mockResolvedValue({items:[], page:1, page_size:50, total:0})
     vi.spyOn(api, 'getAiCapabilities').mockResolvedValue({similarity:true, search:true, for_you:true})
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
     container = document.createElement('div')
@@ -48,6 +51,7 @@ it('runs search only on action and ignores an older response', async () => {
     )
     await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
     expect(search).not.toHaveBeenCalled()
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-dna-panel="search"]')!.click())
     const examples = [...container.querySelectorAll<HTMLButtonElement>('.discover__examples button')]
     await act(async () => { examples[0].click(); examples[1].click() })
     expect(search).toHaveBeenCalledTimes(2)
@@ -125,6 +129,7 @@ it('selects a similar-search source without starting playback', async () => {
     vi.spyOn(api, 'listTracks').mockResolvedValue({items:[track],page:1,page_size:10,total:1})
     const similar = vi.spyOn(api, 'getAiSimilarTracks').mockResolvedValue({items:[],limit:20,model_version:'test',strategy:'audio_similarity'})
     await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-dna-panel="similar"]')!.click())
     const choose = [...container.querySelectorAll('button')].find(button => button.textContent === 'Выбрать трек из каталога')!
     await act(async () => choose.click())
     await act(async () => container.querySelector<HTMLButtonElement>('.track-picker li button')!.click())
@@ -139,11 +144,26 @@ it('opens and focuses similar results from a track card and can repeat the same 
     })
     const similar = vi.spyOn(api, 'getAiSimilarTracks').mockResolvedValue({items:[],limit:20,model_version:'test',strategy:'audio_similarity'})
     await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-dna-panel="for-you"]')!.click())
     const button = container.querySelector<HTMLButtonElement>('[aria-label="Похожие по звучанию: Гитарный трек"]')!
     expect(button.disabled).toBe(false)
     await act(async () => button.click())
+    expect(container.querySelector('[data-dna-panel="similar"]')?.getAttribute('aria-pressed')).toBe('true')
     expect(document.activeElement?.id).toBe('similar-heading')
     expect(container.textContent).toContain('Похожих треков пока нет.')
     await act(async () => button.click())
     expect(similar).toHaveBeenCalledTimes(2)
+})
+
+it('keeps the classic list available when AI is offline and switches the visible panels', async () => {
+    vi.mocked(api.getAiCapabilities).mockRejectedValue(new Error('offline'))
+    await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
+    const alert = container.querySelector('[role="alert"]')!
+    expect(alert.closest('section')?.hidden).toBe(true)
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-dna-panel="search"]')!.click())
+    expect(alert.closest('section')?.hidden).toBe(false)
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-dna-panel="catalog"]')!.click())
+    expect(alert.closest('section')?.hidden).toBe(true)
+    expect(container.querySelector<HTMLDivElement>('.dna-panel')?.hidden).toBe(false)
+    expect(container.querySelector('.dna-panel')?.textContent).toContain('Рекомендаций пока нет.')
 })
