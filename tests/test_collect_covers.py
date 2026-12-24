@@ -55,7 +55,7 @@ def test_waveform_thumbnail_is_not_used_as_album_art(tmp_path, monkeypatch):
 
 def test_original_gif_artwork_is_not_skipped(tmp_path, monkeypatch):
     import hashlib
-    metadata = json.loads((ROOT / 'data/sources/rfa004.json').read_text())
+    metadata = json.loads((ROOT / 'tests/fixtures/rfa004-cover.json').read_text())
     image = (ROOT / 'data/covers/rfa004.gif').read_bytes()
     source = tmp_path / 'data/sources/rfa004.json'
     source.parent.mkdir(parents=True)
