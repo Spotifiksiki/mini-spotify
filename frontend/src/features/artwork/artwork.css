@@ -7,20 +7,41 @@
     color: #81b69b;
 }
 .cover-artwork__fallback svg { width: 80%; height: 80%; stroke: currentColor; stroke-width: 1; }
-.vinyl-record { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; }
+.vinyl-record { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; isolation: isolate; }
 .vinyl-record__platter {
     position: absolute;
     inset: 0;
     border: 1px solid #454545;
     border-radius: inherit;
     background:
-        conic-gradient(from 25deg, transparent 0deg, #ffffff08 35deg, #ffffff32 49deg, #ffffff05 65deg, transparent 90deg 175deg, #ffffff25 219deg, transparent 260deg),
-        repeating-radial-gradient(circle at center, #101010 0 1px, #242424 1.5px, #0d0d0d 2px 3px);
+        radial-gradient(circle closest-side, #090909 0 34%, transparent 36% 94%, #05050599 100%),
+        repeating-radial-gradient(circle at center, #141414 0 1px, #1d1d1d 1.5px, #101010 2px 3px);
     box-shadow: inset 0 0 0 3px #090909, inset 0 0 0 5px #ffffff10, 0 12px 25px #0006;
     animation: vinyl-turn 8s linear infinite;
     animation-play-state: paused;
 }
-.vinyl-record[data-playing='true'] .vinyl-record__platter { animation-play-state: running; }
+/* Light belongs to the scene, not the spinning surface. A separate masked
+   reflection preserves the artwork and gives the grooves a satin sheen. */
+.vinyl-record::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        conic-gradient(from 6deg,
+            transparent 0deg 22deg, #ffffff08 35deg, #ffffff25 52deg,
+            #ffffffb0 79deg, #ffffff58 85deg, #ffffff20 98deg, transparent 115deg 195deg,
+            #ffffff15 225deg, #ffffff52 250deg, #ffffffc0 263deg,
+            #ffffff35 272deg, transparent 295deg 360deg);
+    mask-image: radial-gradient(circle closest-side, transparent 0 36%, #000 39% 98%, transparent 100%);
+    mix-blend-mode: screen;
+    opacity: .76;
+    animation: vinyl-light 5s ease-in-out infinite alternate;
+    animation-play-state: paused;
+}
+.vinyl-record[data-playing='true'] .vinyl-record__platter,
+.vinyl-record[data-playing='true']::after { animation-play-state: running; }
 .vinyl-record__label {
     position: absolute;
     inset: 33%;
@@ -43,7 +64,14 @@
 .vinyl-sleeve__front::after { content: ''; position: absolute; inset: 0; border: 1px solid #ffffff20; border-radius: inherit; background: linear-gradient(90deg, #0003, transparent 8%, #ffffff08 95%, #0005); pointer-events: none; }
 .vinyl-sleeve__front > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @keyframes vinyl-turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .vinyl-record__platter { animation: none; } }
+@keyframes vinyl-light {
+    from { transform: rotate(-7deg); opacity: .76; }
+    to { transform: rotate(7deg); opacity: .96; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .vinyl-record__platter,
+    .vinyl-record::after { animation: none; }
+}
 @media (max-width: 640px) {
     .vinyl-sleeve { width: 62px; height: 52px; }
     .vinyl-sleeve__front { width: 52px; }
