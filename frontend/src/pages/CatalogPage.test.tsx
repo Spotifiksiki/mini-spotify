@@ -191,13 +191,13 @@ it('shows full track metadata and falls back for missing or broken covers', asyn
     expect(first.querySelector(`a[href="${withCover.attribution.license_url}"]`)?.textContent).toBe('CC BY 4.0')
     expect(second.textContent).toContain('CC BY 4.0')
     expect(second.querySelectorAll('a')).toHaveLength(1)
-    expect(second.querySelector('.track__cover-placeholder')).not.toBeNull()
-    const image = first.querySelector('img')!
+    expect(second.querySelector('.cover-artwork__fallback')).not.toBeNull()
+    const image = first.querySelector('.vinyl-sleeve__front img')!
     expect(image.getAttribute('src')).toBe(withCover.cover_url)
 
     await act(async () => image.dispatchEvent(new Event('error')))
-    expect(first.querySelector('img')).toBeNull()
-    expect(first.querySelector('.track__cover-placeholder')).not.toBeNull()
+    expect(first.querySelector('.vinyl-sleeve__front img')).toBeNull()
+    expect(first.querySelector('.vinyl-sleeve__front .cover-artwork__fallback')).not.toBeNull()
 })
 
 it('offers retry after a catalog network error', async () => {

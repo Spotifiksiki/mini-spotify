@@ -293,7 +293,7 @@ describe('TrackInfo', () => {
 
         expect(
             container.querySelector(
-                '.player-track__placeholder',
+                '.cover-artwork__fallback',
             ),
         ).not.toBeNull()
     })
@@ -412,4 +412,40 @@ describe('QueueButton', () => {
             ),
         ).toBe(true)
     })
+})
+
+it('recovers the label when a broken cover is replaced by another track', () => {
+    render(<TrackInfo title="First" coverUrl="/broken.jpg" />)
+    act(() => getElement('img').dispatchEvent(new Event('error')))
+    expect(container.querySelector('img')).toBeNull()
+    render(<TrackInfo title="Second" coverUrl="/working.jpg" />)
+    expect(getElement('img').getAttribute('src')).toBe('/working.jpg')
+})
+
+it('passes the current cover and playback state to both vinyl views', () => {
+    const controls = {
+        play: vi.fn(), pause: vi.fn(), playTrack: vi.fn(), seek: vi.fn(),
+        setVolume: vi.fn(), stop: vi.fn(), addToQueue: vi.fn(), removeFromQueue: vi.fn(),
+        clearQueue: vi.fn(), playNext: vi.fn(), playPrevious: vi.fn(),
+        clearPreviousTracks: vi.fn(), clearUpcomingTracks: vi.fn(),
+    }
+    const track = { id: 'one', title: 'First', artist: 'Artist', cover_url: '/first.jpg' } as Track
+    vi.mocked(usePlayer).mockReturnValue({ ...controls, state: {
+        ...initialPlayerState, currentTrack: track, status: 'playing',
+    } })
+    render(<PlayerBar />)
+    expect(getElement('.vinyl-record').getAttribute('data-playing')).toBe('true')
+    expect(getElement('img').getAttribute('src')).toBe('/first.jpg')
+    click(getElement('button[aria-label="Открыть виниловый плеер"]'))
+    expect(container.querySelectorAll('.vinyl-record')).toHaveLength(2)
+    expect(getElement('#vinyl-player').textContent).toContain('First')
+    vi.mocked(usePlayer).mockReturnValue({ ...controls, state: {
+        ...initialPlayerState, currentTrack: { ...track, title: 'Second', cover_url: '/second.jpg' }, status: 'paused',
+    } })
+    render(<PlayerBar />)
+    expect([...container.querySelectorAll('.vinyl-record')].every(el => el.getAttribute('data-playing') === 'false')).toBe(true)
+    expect([...container.querySelectorAll('img')].every(el => el.getAttribute('src') === '/second.jpg')).toBe(true)
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+    expect(container.querySelector('#vinyl-player')).toBeNull()
+    expect(document.activeElement).toBe(getElement('button[aria-label="Открыть виниловый плеер"]'))
 })

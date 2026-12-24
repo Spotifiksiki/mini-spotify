@@ -159,3 +159,16 @@ On an existing application volume run `alembic upgrade head` before import.
 The model integration introduces no new revision because its schema matches
 `1bf24c80e6a3`. `alembic check` must report no new upgrade operations. Keep the
 source catalog UUIDs, including when moving data from a standalone database.
+
+### Обновление обложек существующих треков
+
+Опция `--update-covers` обновляет только `cover_url` при совпадении ID.
+Названия, аудиофайлы, остальные метаданные и лицензии сохраняются. Обычный
+импорт без флага по-прежнему пропускает существующие ID. Счётчик
+`covers_updated` показывает количество изменённых URL; повторный запуск
+с теми же данными даёт 0. Проверка уже существующих локальных аудиофайлов
+остаётся обязательной.
+
+```sh
+docker compose --profile import run --rm import-tracks /catalog/tracks.json --audio-root /catalog/audio --update-covers
+```

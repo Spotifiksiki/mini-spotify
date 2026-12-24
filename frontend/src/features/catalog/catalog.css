@@ -24,27 +24,6 @@
     background: var(--surface);
 }
 
-.track__cover {
-    display: grid;
-    width: 64px;
-    aspect-ratio: 1;
-    place-items: center;
-    overflow: hidden;
-    border-radius: 8px;
-    background: var(--surface-2);
-}
-
-.track__cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.track__cover-placeholder {
-    color: var(--muted);
-    font-size: 1.65rem;
-}
-
 .track__details {
     overflow-wrap: anywhere;
 }
@@ -100,10 +79,6 @@
     .track {
         grid-template-columns: auto minmax(0, 1fr);
         align-items: start;
-    }
-
-    .track__cover {
-        width: 52px;
     }
 
     .track__actions {

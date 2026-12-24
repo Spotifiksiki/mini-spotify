@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { VinylRecord } from '../../artwork/VinylRecord'
 import { usePlayer } from '../usePlayer'
 import { canPlayNext, canPlayPrevious } from '../queue'
 import { PlayPauseButton } from './PlayPauseButton'
@@ -25,6 +27,8 @@ export function PlayerBar() {
         clearUpcomingTracks,
     } = usePlayer()
 
+    const [isExpanded, setIsExpanded] = useState(false)
+    const expandButtonRef = useRef<HTMLDivElement>(null)
     const [isQueueOpen, setIsQueueOpen] =
     useState(false)
 
@@ -44,13 +48,15 @@ export function PlayerBar() {
     const hasPreviousTrack = canPlayPrevious(queue)
 
     useEffect(() => {
-        if (!isQueueOpen) {
+        if (!isQueueOpen && !isExpanded) {
             return
         }
 
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === 'Escape') {
                 setIsQueueOpen(false)
+                setIsExpanded(false)
+                if (isExpanded) expandButtonRef.current?.querySelector('button')?.focus()
             }
         }
 
@@ -65,7 +71,7 @@ export function PlayerBar() {
                 handleKeyDown,
             )
         }
-    }, [isQueueOpen])
+    }, [isQueueOpen, isExpanded])
 
     function togglePlayback() {
         if (isPlaying || isLoading) {
@@ -76,7 +82,24 @@ export function PlayerBar() {
     }
 
     return (
-        <div className="player-bar">
+        <div className="player-bar" style={{
+            '--cover-image': currentTrack?.cover_url ? `url(${JSON.stringify(currentTrack.cover_url)})` : 'none',
+        } as CSSProperties}>
+            {isExpanded && currentTrack && (
+                <section id="vinyl-player" className="vinyl-player" aria-label="Виниловый плеер">
+                    <div className="vinyl-player__art"><VinylRecord coverUrl={currentTrack.cover_url} isPlaying={isPlaying} /></div>
+                    <div className="vinyl-player__details">
+                        <h2>{currentTrack.title}</h2>
+                        <p className="vinyl-player__artist">{currentTrack.artist}</p>
+                        <p className="muted">{currentTrack.album}</p>
+                        <p role="status">{isLoading ? 'Загрузка…' : isPlaying ? 'Сейчас играет' : status === 'error' ? 'Ошибка воспроизведения' : status === 'ended' ? 'Воспроизведение завершено' : 'На паузе'}</p>
+                        <button className="button button--ghost" type="button" onClick={() => {
+                            setIsExpanded(false)
+                            expandButtonRef.current?.querySelector('button')?.focus()
+                        }}>Свернуть плеер</button>
+                    </div>
+                </section>
+            )}
             {isQueueOpen && (
                 <QueuePanel
                     queue={queue}
@@ -97,10 +120,14 @@ export function PlayerBar() {
             />
 
             <div className="player-bar__body">
-                <TrackInfo
+                <div ref={expandButtonRef} className="player-bar__track-info"><TrackInfo
                     title={currentTrack?.title}
                     artist={currentTrack?.artist}
-                />
+                    coverUrl={currentTrack?.cover_url}
+                    isPlaying={isPlaying}
+                    isExpanded={isExpanded && Boolean(currentTrack)}
+                    onToggleExpanded={() => setIsExpanded(previous => !previous)}
+                /></div>
 
                 <div className="player-bar__controls">
                     <SkipButton
