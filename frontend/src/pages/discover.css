@@ -46,3 +46,6 @@
 }
 
 .discover__fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+
+#similar-heading { scroll-margin-top: 110px; }
+#similar-heading:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; border-radius: 4px; }

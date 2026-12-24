@@ -131,3 +131,19 @@ it('selects a similar-search source without starting playback', async () => {
     expect(similar).toHaveBeenCalledWith(track.id)
     expect(container.textContent).toContain('Похожие на «Гитарный трек»')
 })
+
+it('opens and focuses similar results from a track card and can repeat the same lookup', async () => {
+    vi.mocked(api.getAiForYou).mockResolvedValue({
+        items: [track], limit: 20, model_version: 'test', strategy: 'cold_start',
+        fallback_reason: 'no_positive_signals',
+    })
+    const similar = vi.spyOn(api, 'getAiSimilarTracks').mockResolvedValue({items:[],limit:20,model_version:'test',strategy:'audio_similarity'})
+    await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
+    const button = container.querySelector<HTMLButtonElement>('[aria-label="Похожие по звучанию: Гитарный трек"]')!
+    expect(button.disabled).toBe(false)
+    await act(async () => button.click())
+    expect(document.activeElement?.id).toBe('similar-heading')
+    expect(container.textContent).toContain('Похожих треков пока нет.')
+    await act(async () => button.click())
+    expect(similar).toHaveBeenCalledTimes(2)
+})

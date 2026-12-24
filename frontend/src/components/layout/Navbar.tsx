@@ -37,7 +37,7 @@ export default function Navbar(){
                         </NavLink>
                         <NavLink to="/playlists" className={linkClass}>Плейлисты</NavLink>
                         <NavLink to="/favorites" className={linkClass}>Избранное</NavLink>
-                        <NavLink to="/recommendations" className={linkClass}>Рекомендации</NavLink>
+                        <NavLink to="/recommendations" className={linkClass}>Music DNA</NavLink>
                         <button type="button" className="button button--ghost" onClick={() => void handleLogout()}>
                             Выйти
                         </button>

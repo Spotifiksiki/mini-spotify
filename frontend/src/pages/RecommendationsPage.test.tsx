@@ -24,7 +24,7 @@ it('chooses a source by artist and title and opens Similar on page one', async (
   expect(choice.textContent).toContain(source.title)
   await act(async () => choice.click())
   expect(similar).toHaveBeenCalledWith(source.id, 1)
-  expect(container.querySelector('h1')?.textContent).toBe('Похожие треки')
+  expect(container.querySelector('h2')?.textContent).toBe('Похожие треки')
  } finally {
   await act(async () => root.unmount())
   vi.restoreAllMocks()

@@ -62,6 +62,24 @@ function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabili
         [similarTrackId, capabilities.similarity],
     )
     const similar = useApiQuery(loadSimilar)
+    const similarHeading = useRef<HTMLHeadingElement>(null)
+    const scrollOnSimilarResult = useRef(false)
+    useEffect(() => {
+        if (!scrollOnSimilarResult.current || similar.status === 'loading') return
+        scrollOnSimilarResult.current = false
+        similarHeading.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+    }, [similar.status, similarTrackId])
+
+    function selectSimilar(track: Track) {
+        scrollOnSimilarResult.current = true
+        setSimilarTitle(track.title)
+        setShowPicker(false)
+        if (similarTrackId === track.id) similar.reload()
+        else setSimilarTrackId(track.id)
+        // The results may be far below the search and For You lists.
+        similarHeading.current?.focus({ preventScroll: true })
+        similarHeading.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+    }
     const { state, playTrack, play, pause, addToQueue } = usePlayer()
     const playbackActive = state.status === 'playing' || state.status === 'loading'
 
@@ -113,7 +131,7 @@ function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabili
                         onAddToQueue={() => addToQueue(track)}
                         actions={<>
                             <AddFavoriteButton track={track} />
-                            <Button disabled={!capabilities.similarity} aria-label={`Похожие по звучанию: ${track.title}`} variant="ghost" onClick={() => { setSimilarTrackId(track.id); setSimilarTitle(track.title) }}>
+                            <Button disabled={!capabilities.similarity} aria-label={`Похожие по звучанию: ${track.title}`} variant="ghost" onClick={() => selectSimilar(track)}>
                                 Похожие по звучанию
                             </Button>
                         </>}
@@ -196,18 +214,18 @@ function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabili
             </section>
 
             <section aria-labelledby="similar-heading">
-                <h2 id="similar-heading">Похожие по звучанию</h2>
+                <h2 id="similar-heading" ref={similarHeading} tabIndex={-1}>Похожие по звучанию</h2>
                 {!capabilities.similarity && <p className="notice" role="status">Подбор похожих по звучанию сейчас недоступен.</p>}
                 <Button disabled={!capabilities.similarity} variant="secondary" aria-expanded={showPicker} onClick={() => setShowPicker(value => !value)}>
                     {showPicker ? 'Скрыть выбор трека' : 'Выбрать трек из каталога'}
                 </Button>
                 {showPicker && capabilities.similarity && <TrackPicker choose={track => {
-                    setSimilarTrackId(track.id); setSimilarTitle(track.title); setShowPicker(false)
+                    selectSimilar(track)
                 }} />}
                 {similarTrackId && <p>Похожие на «{similarTitle}»</p>}
                 {capabilities.similarity && state.currentTrack && (
                     <Button variant="secondary" onClick={() => {
-                        if (state.currentTrack) { setSimilarTrackId(state.currentTrack.id); setSimilarTitle(state.currentTrack.title) }
+                        if (state.currentTrack) selectSimilar(state.currentTrack)
                     }}>
                         Найти похожие на «{state.currentTrack.title}»
                     </Button>
