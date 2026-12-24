@@ -449,3 +449,44 @@ it('passes the current cover and playback state to both vinyl views', () => {
     expect(container.querySelector('#vinyl-player')).toBeNull()
     expect(document.activeElement).toBe(getElement('button[aria-label="Открыть виниловый плеер"]'))
 })
+
+it('exposes stop, visible time and returns focus to the text vinyl trigger', () => {
+    const stop = vi.fn()
+    vi.mocked(usePlayer).mockReturnValue({
+        state: { ...initialPlayerState, currentTime:65, duration:180, status:'paused',
+            currentTrack:{id:'track', title:'Track', artist:'Artist'} as Track },
+        stop, play:vi.fn(), pause:vi.fn(), playTrack:vi.fn(), seek:vi.fn(), setVolume:vi.fn(),
+        playNext:vi.fn(), playPrevious:vi.fn(), addToQueue:vi.fn(), removeFromQueue:vi.fn(),
+        clearQueue:vi.fn(), clearPreviousTracks:vi.fn(), clearUpcomingTracks:vi.fn(),
+    })
+    render(<PlayerBar />)
+    expect(getElement('[role="timer"]').textContent).toBe('1:05 / 3:00')
+    const trigger = [...container.querySelectorAll('button')].find(button => button.textContent === 'Показать винил')!
+    click(trigger)
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'})))
+    expect(document.activeElement).toBe(trigger)
+    click(trigger)
+    const close = [...container.querySelectorAll('button')].find(button => button.textContent === 'Свернуть плеер')!
+    click(close)
+    expect(document.activeElement).toBe(trigger)
+    click(trigger)
+    click(getElement('button[aria-label="Стоп: остановить и очистить очередь"]'))
+    expect(stop).toHaveBeenCalledTimes(1)
+    expect(container.querySelector('#vinyl-player')).toBeNull()
+})
+
+
+it('starts a prepared queue with the main play button', () => {
+    const playNext = vi.fn()
+    vi.mocked(usePlayer).mockReturnValue({
+        state: { ...initialPlayerState, queue:{currentIndex:-1, entries:[{id:'entry',track:{id:'track',title:'Queued'} as Track}]} },
+        playNext, stop:vi.fn(), play:vi.fn(), pause:vi.fn(), playTrack:vi.fn(), seek:vi.fn(), setVolume:vi.fn(),
+        playPrevious:vi.fn(), addToQueue:vi.fn(), removeFromQueue:vi.fn(), clearQueue:vi.fn(),
+        clearPreviousTracks:vi.fn(), clearUpcomingTracks:vi.fn(),
+    })
+    render(<PlayerBar />)
+    const play = getElement<HTMLButtonElement>('button[aria-label="Воспроизвести"]')
+    expect(play.disabled).toBe(false)
+    click(play)
+    expect(playNext).toHaveBeenCalledTimes(1)
+})

@@ -37,6 +37,11 @@ def main(data_dir=Path(__file__).resolve().parents[2] / "data"):
     assert status == 200, "Fixture login failed"
     token = json.loads(body)["access_token"]
     assert request("/api/v1/tracks")[0] == 401
+    assert request("/api/v1/ai/capabilities")[0] == 401
+    status, _, body = request("/api/v1/ai/capabilities", token=token)
+    capabilities = json.loads(body)
+    assert status == 200 and set(capabilities) == {"similarity", "search", "for_you"}
+    assert all(type(value) is bool for value in capabilities.values())
     status, _, body = request("/api/v1/tracks?page_size=100", token=token)
     page = json.loads(body)
     assert status == 200 and page["total"] == 250 and len(page["items"]) == 100

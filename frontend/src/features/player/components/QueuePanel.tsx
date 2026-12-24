@@ -52,23 +52,7 @@ export function QueuePanel({
                             title="Очистить всю очередь"
                             onClick={onClear}
                         >
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M3 6H21" />
-                                <path d="M8 6V3H16V6" />
-                                <path d="M5 6L6 21H18L19 6" />
-                                <path d="M10 10V17" />
-                                <path d="M14 10V17" />
-                            </svg>
+                            Очистить
                         </button>
                     )}
 
@@ -104,7 +88,7 @@ export function QueuePanel({
                                     title="Удалить все предыдущие треки"
                                     onClick={onClearPrevious}
                                 >
-                                    ×
+                                    Удалить все
                                 </button>
                             </div>
 
@@ -152,7 +136,7 @@ export function QueuePanel({
                                 title="Удалить все следующие треки"
                                 onClick={onClearUpcoming}
                             >
-                                ×
+                                Удалить все
                             </button>
                         )}
                     </div>

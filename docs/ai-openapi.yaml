@@ -10,6 +10,26 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /ai/capabilities:
+    get:
+      tags: [AI Discovery]
+      operationId: getAiCapabilities
+      summary: Report configured AI features for the authenticated UI
+      description: Does not contact inference or guarantee runtime model readiness. Individual requests may still return 503.
+      responses:
+        '200':
+          description: Configured features. No internal service URLs are exposed.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [similarity, search, for_you]
+                properties:
+                  similarity: { type: boolean }
+                  search: { type: boolean }
+                  for_you: { type: boolean }
+        '401': { $ref: '#/components/responses/ApiError' }
   /ai/search:
     post:
       tags: [AI Discovery]

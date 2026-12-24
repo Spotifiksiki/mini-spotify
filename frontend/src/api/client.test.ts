@@ -207,3 +207,12 @@ it('invalidates an earlier login as soon as logout begins, even if logout finish
     expect(tokenBeforeLogoutResponse).toBeNull()
     expect(session.getToken()).toBeNull()
 })
+
+it('loads configured AI features through the authenticated API', async () => {
+    const capabilities = {similarity:true,search:false,for_you:true}
+    const fetchMock = vi.fn(async () => json(capabilities))
+    vi.stubGlobal('fetch', fetchMock)
+    session.setSession({access_token:'capability-test',expires_in:28800},true)
+    await expect(createHttpApi('/api/v1').getAiCapabilities()).resolves.toEqual(capabilities)
+    expect(fetchMock).toHaveBeenCalledWith('/api/v1/ai/capabilities',expect.objectContaining({method:'GET',headers:expect.objectContaining({Authorization:'Bearer capability-test'})}))
+})

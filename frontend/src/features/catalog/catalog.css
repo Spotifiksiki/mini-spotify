@@ -85,3 +85,9 @@
         grid-column: 1 / -1;
     }
 }
+
+.track-picker { padding: 16px; margin: 16px 0; background: var(--surface); border-radius: var(--radius); }
+.track-picker__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.track-picker ul { margin: 16px 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.track-picker li button { width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .track-picker__form { grid-template-columns: 1fr; } }

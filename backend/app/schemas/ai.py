@@ -7,6 +7,16 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.schemas.track import TrackResponse
 
 
+class AiCapabilities(BaseModel):
+    """Configured features; inference requests still report runtime outages."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    similarity: bool
+    search: bool
+    for_you: bool
+
+
 class AiUnavailableError(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

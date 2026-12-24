@@ -88,10 +88,6 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        VITE_AI_SEARCH_ENABLED: ${AI_SEARCH_ENABLED:-false}
-        VITE_AI_FOR_YOU_ENABLED: ${AI_FOR_YOU_ENABLED:-true}
-        VITE_AI_DISCOVERY_ENABLED: ${VITE_AI_DISCOVERY_ENABLED:-false}
     restart: unless-stopped
     depends_on:
       backend:

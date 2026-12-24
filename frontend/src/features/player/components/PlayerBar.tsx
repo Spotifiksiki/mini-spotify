@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { VinylRecord } from '../../artwork/VinylRecord'
 import { usePlayer } from '../usePlayer'
+import { formatTime } from '../formatTime'
 import { canPlayNext, canPlayPrevious } from '../queue'
 import { PlayPauseButton } from './PlayPauseButton'
 import { ProgressBar } from './ProgressBar'
@@ -17,6 +18,7 @@ export function PlayerBar() {
         state,
         play,
         pause,
+        stop,
         seek,
         setVolume,
         playNext,
@@ -29,6 +31,7 @@ export function PlayerBar() {
 
     const [isExpanded, setIsExpanded] = useState(false)
     const expandButtonRef = useRef<HTMLDivElement>(null)
+    const expandTriggerRef = useRef<HTMLButtonElement | null>(null)
     const [isQueueOpen, setIsQueueOpen] =
     useState(false)
 
@@ -56,7 +59,7 @@ export function PlayerBar() {
             if (event.key === 'Escape') {
                 setIsQueueOpen(false)
                 setIsExpanded(false)
-                if (isExpanded) expandButtonRef.current?.querySelector('button')?.focus()
+                if (isExpanded) (expandTriggerRef.current ?? expandButtonRef.current?.querySelector('button'))?.focus()
             }
         }
 
@@ -74,7 +77,9 @@ export function PlayerBar() {
     }, [isQueueOpen, isExpanded])
 
     function togglePlayback() {
-        if (isPlaying || isLoading) {
+        if (!currentTrack && hasNextTrack) {
+            void playNext()
+        } else if (isPlaying || isLoading) {
             pause()
         } else {
             void play()
@@ -95,7 +100,8 @@ export function PlayerBar() {
                         <p role="status">{isLoading ? 'Загрузка…' : isPlaying ? 'Сейчас играет' : status === 'error' ? 'Ошибка воспроизведения' : status === 'ended' ? 'Воспроизведение завершено' : 'На паузе'}</p>
                         <button className="button button--ghost" type="button" onClick={() => {
                             setIsExpanded(false)
-                            expandButtonRef.current?.querySelector('button')?.focus()
+                            const trigger = expandTriggerRef.current ?? expandButtonRef.current?.querySelector('button')
+                            trigger?.focus()
                         }}>Свернуть плеер</button>
                     </div>
                 </section>
@@ -127,7 +133,7 @@ export function PlayerBar() {
                         coverUrl={currentTrack?.cover_url}
                         isPlaying={isPlaying}
                         isExpanded={isExpanded && Boolean(currentTrack)}
-                        onToggleExpanded={() => setIsExpanded(previous => !previous)}
+                        onToggleExpanded={() => { expandTriggerRef.current = expandButtonRef.current?.querySelector('button') ?? null; setIsExpanded(previous => !previous) }}
                     /></div>
 
                     <div className="player-bar__controls">
@@ -138,9 +144,15 @@ export function PlayerBar() {
                                 void playPrevious()
                             }}
                         />
+                        <button type="button" className="player-stop" disabled={!currentTrack && queue.entries.length === 0}
+                            aria-label="Стоп: остановить и очистить очередь" title="Остановить и очистить очередь"
+                            onClick={() => { stop(); setIsExpanded(false); setIsQueueOpen(false) }}>
+                            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" /></svg>
+                            <span>Стоп</span>
+                        </button>
                         <PlayPauseButton
                             isPlaying={isPlaying || isLoading}
-                            disabled={!currentTrack}
+                            disabled={!currentTrack && !hasNextTrack}
                             onClick={togglePlayback}
                         />
                         <SkipButton
@@ -154,6 +166,7 @@ export function PlayerBar() {
 
                     <div className="player-bar__actions">
                         <QueueButton
+                            count={queue.entries.length}
                             isOpen={isQueueOpen}
                             onClick={() => {
                                 setIsQueueOpen((previous) => !previous)
@@ -163,6 +176,13 @@ export function PlayerBar() {
                             volume={volume}
                             onChange={setVolume}
                         />
+                    </div>
+                    <div className="player-bar__meta">
+                        <span role="status">{isLoading ? 'Загрузка…' : isPlaying ? 'Сейчас играет' : status === 'error' ? 'Ошибка воспроизведения' : status === 'ended' ? 'Завершено' : currentTrack ? 'На паузе' : hasNextTrack ? 'Очередь готова' : 'Выберите трек'}</span>
+                        <span role="timer" aria-label="Время воспроизведения">{formatTime(currentTime)} / {formatTime(duration)}</span>
+                        <button type="button" className="player-vinyl-toggle" disabled={!currentTrack}
+                            aria-expanded={isExpanded && Boolean(currentTrack)}
+                            onClick={event => { expandTriggerRef.current = event.currentTarget; setIsExpanded(value => !value) }}>{isExpanded ? 'Скрыть винил' : 'Показать винил'}</button>
                     </div>
                 </div>
             </div>

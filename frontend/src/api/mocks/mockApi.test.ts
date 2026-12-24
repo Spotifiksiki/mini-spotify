@@ -90,3 +90,12 @@ describe('mock API', () => {
         await expect(client.createTrackAudioUrl(unknownTrackId)).rejects.toMatchObject({ status: 404, code: 'not_found' })
     })
 })
+
+describe('AI capability discovery', () => {
+    it('requires a session and never presents mock results as model inference', async () => {
+        const client = api()
+        await expect(client.getAiCapabilities()).rejects.toMatchObject({status:401})
+        await client.loginUser({email:'demo@example.com',password:'password123'})
+        await expect(client.getAiCapabilities()).resolves.toEqual({similarity:false,search:false,for_you:false})
+    })
+})

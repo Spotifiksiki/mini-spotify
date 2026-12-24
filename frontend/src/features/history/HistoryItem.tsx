@@ -1,3 +1,6 @@
+import { usePlayer } from '../player'
+import { Button } from '../../components/ui'
+import { AddFavoriteButton } from '../collections/AddFavoriteButton'
 import type { ListeningEventType } from '../../api'
 
 import type { HistoryEntry } from './historyService'
@@ -40,6 +43,8 @@ export function HistoryItem({
     entry,
 }: HistoryItemProps) {
     const { event, track } = entry
+    const { state, playTrack, play, pause, addToQueue } = usePlayer()
+    const active = state.currentTrack?.id === track?.id && (state.status === 'playing' || state.status === 'loading')
 
     const percentage = Math.min(
         100,
@@ -110,6 +115,15 @@ export function HistoryItem({
                 Прослушано:{' '}
                 {formatDuration(event.played_ms)}
             </span>
+            {track && <div className="history-item__actions">
+                <Button aria-label={`${active ? 'Пауза' : 'Воспроизвести'}: ${track.title}`} onClick={() => {
+                    if (state.currentTrack?.id !== track.id) void playTrack(track)
+                    else if (active) pause()
+                    else void play()
+                }}>{active ? 'Пауза' : 'Воспроизвести'}</Button>
+                <Button variant="secondary" onClick={() => addToQueue(track)}>В очередь</Button>
+                <AddFavoriteButton track={track} />
+            </div>}
         </li>
     )
 }

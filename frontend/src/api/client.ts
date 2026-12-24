@@ -1,4 +1,4 @@
-import type { AiSearchResponse, AiSimilarResponse, ForYouResponse } from './types'
+import type { AiCapabilities, AiSearchResponse, AiSimilarResponse, ForYouResponse } from './types'
 import type { CollectionApi } from './collectionApi'
 import {
     ApiError,
@@ -36,6 +36,7 @@ export interface ApiClient extends CollectionApi {
     listTracks(query?: ListTrackQuery): Promise<TrackPage>
     getTrack(trackId: string): Promise<Track>
     createTrackAudioUrl(trackId: string): Promise<AudioUrl>
+    getAiCapabilities(): Promise<AiCapabilities>
     getAiSimilarTracks(trackId: string, limit?: number): Promise<AiSimilarResponse>
     getAiForYou(limit?: number): Promise<ForYouResponse>
     searchAiTracks(query: string, limit?: number): Promise<AiSearchResponse>
@@ -361,6 +362,7 @@ export function createHttpApi(baseUrl: string): ApiClient {
         listTracks: (query) => request<TrackPage>({ method: 'GET', path: '/tracks', query }),
         getTrack: (trackId) => request<Track>({ method: 'GET', path: `/tracks/${encodeURIComponent(trackId)}` }),
         createTrackAudioUrl: (trackId) => request<AudioUrl>({ method: 'POST', path: `/tracks/${encodeURIComponent(trackId)}/audio-url` }),
+        getAiCapabilities: () => request<AiCapabilities>({ method: 'GET', path: '/ai/capabilities' }),
         getAiSimilarTracks: (trackId, limit = 20) => request<AiSimilarResponse>({
             method: 'GET', path: `/ai/tracks/${encodeURIComponent(trackId)}/similar`, query: { limit },
         }),

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { FormEvent } from 'react'
 import { api, session, toApiError, useApiQuery } from '../api'
-import type { AiSearchResponse, AiSimilarResponse, Track } from '../api'
+import type { AiCapabilities, AiSearchResponse, AiSimilarResponse, Track } from '../api'
 import { Button, TextField } from '../components/ui'
+import { AddFavoriteButton } from '../features/collections/AddFavoriteButton'
+import { TrackPicker } from '../features/catalog/TrackPicker'
 import { TrackCard } from '../features/catalog/TrackCard'
 import { usePlayer } from '../features/player'
 import { subscribeToListeningHistory } from '../features/player/analytics/listeningHistoryUpdates'
@@ -23,17 +25,30 @@ function errorMessage(error: unknown): string {
 
 export default function DiscoverPage() {
     const generation = useSyncExternalStore(session.subscribe, session.getGeneration)
-    return <DiscoverContent key={generation} />
+    return <DiscoveryGate key={generation} />
 }
 
-function DiscoverContent() {
+function DiscoveryGate() {
+    const capabilities = useApiQuery(api.getAiCapabilities)
+    if (capabilities.status === 'loading') return <p role="status">Проверяем доступность поиска по звучанию…</p>
+    if (capabilities.status === 'error') return <section>
+        <h1>По звучанию</h1>
+        <p role="alert">{errorMessage(capabilities.error)}</p>
+        <Button onClick={capabilities.reload}>Повторить</Button>
+    </section>
+    return <DiscoverContent capabilities={capabilities.data} onRefresh={capabilities.reload} />
+}
+
+function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabilities; onRefresh: () => void }) {
     const [draft, setDraft] = useState('')
     const [searchState, setSearchState] = useState<SearchState>({ status: 'idle' })
     const [lastQuery, setLastQuery] = useState('')
     const [similarTrackId, setSimilarTrackId] = useState<string | null>(null)
     const requestId = useRef(0)
-    const searchEnabled = import.meta.env.VITE_AI_SEARCH_ENABLED === 'true'
-    const forYouEnabled = import.meta.env.VITE_AI_FOR_YOU_ENABLED !== 'false'
+    const searchEnabled = capabilities.search
+    const forYouEnabled = capabilities.for_you
+    const [showPicker, setShowPicker] = useState(false)
+    const [similarTitle, setSimilarTitle] = useState('')
     const forYou = useApiQuery(useCallback(() => forYouEnabled ? api.getAiForYou() : Promise.resolve(null), [forYouEnabled]))
     useEffect(() => subscribeToListeningHistory(forYou.reload), [forYou.reload])
     useEffect(() => {
@@ -41,10 +56,10 @@ function DiscoverContent() {
         return () => window.removeEventListener('mini-spotify-preferences-updated', forYou.reload)
     }, [forYou.reload])
     const loadSimilar = useCallback(
-        (): Promise<AiSimilarResponse | null> => similarTrackId
+        (): Promise<AiSimilarResponse | null> => capabilities.similarity && similarTrackId
             ? api.getAiSimilarTracks(similarTrackId)
             : Promise.resolve(null),
-        [similarTrackId],
+        [similarTrackId, capabilities.similarity],
     )
     const similar = useApiQuery(loadSimilar)
     const { state, playTrack, play, pause, addToQueue } = usePlayer()
@@ -53,6 +68,7 @@ function DiscoverContent() {
     useEffect(() => () => { requestId.current += 1 }, [])
 
     function runSearch(text: string) {
+        if (!searchEnabled) return
         const currentRequest = ++requestId.current
         const query = text.trim()
         if (!query) {
@@ -95,9 +111,12 @@ function DiscoverContent() {
                         playbackActive={state.currentTrack?.id === track.id && playbackActive}
                         onTogglePlayback={() => togglePlayback(track, tracks)}
                         onAddToQueue={() => addToQueue(track)}
-                        actions={<Button aria-label={`Похожие по звучанию: ${track.title}`} variant="ghost" onClick={() => setSimilarTrackId(track.id)}>
-                            Похожие по звучанию
-                        </Button>}
+                        actions={<>
+                            <AddFavoriteButton track={track} />
+                            <Button disabled={!capabilities.similarity} aria-label={`Похожие по звучанию: ${track.title}`} variant="ghost" onClick={() => { setSimilarTrackId(track.id); setSimilarTitle(track.title) }}>
+                                Похожие по звучанию
+                            </Button>
+                        </>}
                     />
                 ))}
             </ul>
@@ -107,12 +126,17 @@ function DiscoverContent() {
     return (
         <div className="discover page">
             <header>
-                <h1>AI Music Discovery</h1>
+                <div className="discover__heading">
+                    <h1>По звучанию</h1>
+                    <Button variant="ghost" onClick={onRefresh}>Проверить доступность</Button>
+                </div>
                 <p className="muted">Поиск по описанию и рекомендации по звучанию. Обычный поиск по названию остаётся в каталоге.</p>
             </header>
 
-            {searchEnabled && <section aria-labelledby="ai-search-heading">
-                <h2 id="ai-search-heading">AI Search</h2>
+            <section aria-labelledby="ai-search-heading">
+                <h2 id="ai-search-heading">Поиск по описанию</h2>
+                {!searchEnabled && <p className="notice" role="status">Поиск по описанию сейчас недоступен. Поиск по названию и исполнителю доступен в каталоге.</p>}
+                <fieldset disabled={!searchEnabled} className="discover__fieldset">
                 <p className="muted">Опишите музыку на английском. Поиск запускается после нажатия кнопки.</p>
                 <form className="discover__search" onSubmit={submitSearch} role="search">
                     <TextField
@@ -132,6 +156,7 @@ function DiscoverContent() {
                         </Button>
                     ))}
                 </div>
+                </fieldset>
                 {searchState.status === 'loading' && <p role="status">Ищем музыку…</p>}
                 {searchState.status === 'error' && (
                     <div className="error" role="alert">
@@ -143,14 +168,16 @@ function DiscoverContent() {
                     <p role="status">По этому описанию треков не найдено.</p>
                 )}
                 {searchState.status === 'success' && renderTracks(searchState.data.items.map((item) => item.track))}
-            </section>}
+            </section>
 
-            {forYouEnabled && <section aria-labelledby="for-you-heading">
+            <section aria-labelledby="for-you-heading">
                 <div className="discover__heading">
                     <h2 id="for-you-heading">Для вас</h2>
-                    <Button variant="ghost" onClick={forYou.reload}>Обновить</Button>
+                    <Button disabled={!forYouEnabled} variant="ghost" onClick={forYou.reload}>Обновить</Button>
                 </div>
-                {forYou.status === 'loading' && <p role="status">Загружаем подборку…</p>}
+                <p className="muted">Подборка учитывает избранное, ваши плейлисты и историю прослушивания.</p>
+                {!forYouEnabled && <p className="notice" role="status">Персональная подборка сейчас недоступна.</p>}
+                {forYouEnabled && forYou.status === 'loading' && <p role="status">Загружаем подборку…</p>}
                 {forYou.status === 'error' && (
                     <div className="error" role="alert">
                         <p>{errorMessage(forYou.error)}</p>
@@ -160,24 +187,32 @@ function DiscoverContent() {
                 {forYou.status === 'success' && forYou.data && forYou.data.strategy === 'cold_start' && (
                     <p className="notice" role="status">
                         {forYou.data.fallback_reason === 'no_embeddings'
-                            ? 'Подборка пока недоступна: для треков нет аудиоданных.'
+                            ? 'Пока показываем общую подборку: рекомендации по звучанию ещё недоступны.'
                             : 'Пока мало ваших прослушиваний. Показываем общую подборку.'}
                     </p>
                 )}
                 {forYou.status === 'success' && forYou.data && forYou.data.items.length === 0 && <p role="status">Треков пока нет.</p>}
                 {forYou.status === 'success' && forYou.data && renderTracks(forYou.data.items)}
-            </section>}
+            </section>
 
             <section aria-labelledby="similar-heading">
                 <h2 id="similar-heading">Похожие по звучанию</h2>
-                {state.currentTrack && (
+                {!capabilities.similarity && <p className="notice" role="status">Подбор похожих по звучанию сейчас недоступен.</p>}
+                <Button disabled={!capabilities.similarity} variant="secondary" aria-expanded={showPicker} onClick={() => setShowPicker(value => !value)}>
+                    {showPicker ? 'Скрыть выбор трека' : 'Выбрать трек из каталога'}
+                </Button>
+                {showPicker && capabilities.similarity && <TrackPicker choose={track => {
+                    setSimilarTrackId(track.id); setSimilarTitle(track.title); setShowPicker(false)
+                }} />}
+                {similarTrackId && <p>Похожие на «{similarTitle}»</p>}
+                {capabilities.similarity && state.currentTrack && (
                     <Button variant="secondary" onClick={() => {
-                        if (state.currentTrack) setSimilarTrackId(state.currentTrack.id)
+                        if (state.currentTrack) { setSimilarTrackId(state.currentTrack.id); setSimilarTitle(state.currentTrack.title) }
                     }}>
                         Найти похожие на «{state.currentTrack.title}»
                     </Button>
                 )}
-                {!similarTrackId && <p className="muted">Выберите трек из подборки или запустите трек в плеере.</p>}
+                {!similarTrackId && <p className="muted">Выберите трек из каталога, подборки или текущего плеера.</p>}
                 {similarTrackId && similar.status === 'loading' && <p role="status">Ищем похожие треки…</p>}
                 {similarTrackId && similar.status === 'error' && (
                     <div className="error" role="alert">
