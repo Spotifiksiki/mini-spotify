@@ -23,7 +23,7 @@ let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>
 
 beforeEach(() => {
-    vi.stubEnv('VITE_AI_SEARCH_ENABLED', 'true')
+    vi.spyOn(api, 'getAiCapabilities').mockResolvedValue({similarity:true, search:true, for_you:true})
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
     container = document.createElement('div')
     document.body.append(container)
@@ -103,4 +103,31 @@ it('labels cold start honestly and uses the existing player queue', async () => 
     expect(queue).not.toBeNull()
     await act(async () => queue!.click())
     expect(player.state.queue.entries[0]?.track).toEqual(track)
+})
+
+it('shows disabled features honestly without issuing inference requests', async () => {
+    vi.mocked(api.getAiCapabilities).mockResolvedValue({similarity:false, search:false, for_you:false})
+    const search = vi.spyOn(api, 'searchAiTracks')
+    const similar = vi.spyOn(api, 'getAiSimilarTracks')
+    await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
+    expect(container.textContent).toContain('Поиск по описанию сейчас недоступен')
+    expect(container.textContent).toContain('Персональная подборка сейчас недоступна')
+    expect(container.textContent).toContain('Подбор похожих по звучанию сейчас недоступен')
+    const example = container.querySelector<HTMLButtonElement>('.discover__examples button')!
+    expect(example.matches(':disabled')).toBe(true)
+    await act(async () => example.click())
+    expect(search).not.toHaveBeenCalled()
+    expect(similar).not.toHaveBeenCalled()
+    expect(api.getAiForYou).not.toHaveBeenCalled()
+})
+
+it('selects a similar-search source without starting playback', async () => {
+    vi.spyOn(api, 'listTracks').mockResolvedValue({items:[track],page:1,page_size:10,total:1})
+    const similar = vi.spyOn(api, 'getAiSimilarTracks').mockResolvedValue({items:[],limit:20,model_version:'test',strategy:'audio_similarity'})
+    await act(async () => root.render(<PlayerProvider><DiscoverPage /></PlayerProvider>))
+    const choose = [...container.querySelectorAll('button')].find(button => button.textContent === 'Выбрать трек из каталога')!
+    await act(async () => choose.click())
+    await act(async () => container.querySelector<HTMLButtonElement>('.track-picker li button')!.click())
+    expect(similar).toHaveBeenCalledWith(track.id)
+    expect(container.textContent).toContain('Похожие на «Гитарный трек»')
 })

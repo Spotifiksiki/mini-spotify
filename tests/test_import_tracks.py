@@ -272,3 +272,25 @@ def test_database_enforces_track_constraints(engine, catalog, field, value, erro
     assert import_tracks(engine, manifest, root)["imported"] == 1
     with pytest.raises(error), engine.begin() as connection:
         connection.execute(update(Track).values({field: value}))
+
+
+def test_cover_refresh_only_updates_artwork(engine, catalog):
+    manifest, root, rows = catalog
+    import_tracks(engine, manifest, root)
+    original_title = rows[0]["title"]
+    rows[0].update(cover_url="/covers/new-cover.jpg", title="Should not replace title")
+    manifest.write_text(json.dumps(rows))
+    # Normal imports retain their existing skip-on-conflict behavior.
+    import_tracks(engine, manifest, root)
+    with Session(engine) as session:
+        assert session.get(Track, UUID(rows[0]["id"])).cover_url != "/covers/new-cover.jpg"
+    result = import_tracks(engine, manifest, root, update_covers=True)
+    assert result["covers_updated"] == 1
+    assert result["imported"] == 0
+    assert not result["errors"]
+    with Session(engine) as session:
+        track = session.get(Track, UUID(rows[0]["id"]))
+        assert track.cover_url == "/covers/new-cover.jpg"
+        assert track.title == original_title
+        assert session.get(TrackLicense, track.id).license == rows[0]["license"]
+    assert import_tracks(engine, manifest, root, update_covers=True)["covers_updated"] == 0

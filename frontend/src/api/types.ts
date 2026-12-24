@@ -45,3 +45,5 @@ export type PlaylistTrackWrite = components['schemas']['PlaylistTrackWrite']
 export type PlaylistOrderWrite = components['schemas']['PlaylistOrderWrite']
 export type ListPlaylistsQuery = NonNullable<paths['/playlists']['get']['parameters']['query']>
 export type ListFavoritesQuery = NonNullable<paths['/users/me/favorites']['get']['parameters']['query']>
+
+export type AiCapabilities = { similarity: boolean; search: boolean; for_you: boolean }

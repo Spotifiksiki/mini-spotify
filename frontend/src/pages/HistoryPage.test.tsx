@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { PlayerProvider } from '../features/player'
 
 import { act } from 'react'
 
@@ -110,7 +111,7 @@ describe('HistoryPage', () => {
 
     async function renderPage(): Promise<void> {
         await act(async () => {
-            root.render(<HistoryPage />)
+            root.render(<PlayerProvider><HistoryPage /></PlayerProvider>)
         })
     }
 

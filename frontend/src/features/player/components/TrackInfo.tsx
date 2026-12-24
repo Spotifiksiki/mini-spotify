@@ -1,57 +1,26 @@
-import { useState } from 'react'
+import { VinylRecord } from '../../artwork/VinylRecord'
 
 interface TrackInfoProps {
     title?: string
     artist?: string
     coverUrl?: string | null
+    isPlaying?: boolean
+    isExpanded?: boolean
+    onToggleExpanded?: () => void
 }
 
-export function TrackInfo({
-    title,
-    artist,
-    coverUrl,
-}: TrackInfoProps) {
-    const [failedUrl, setFailedUrl] =
-        useState<string | null>(null)
-
-    const showCover =
-        Boolean(coverUrl) && failedUrl !== coverUrl
-
+export function TrackInfo({ title, artist, coverUrl, isPlaying, isExpanded, onToggleExpanded }: TrackInfoProps) {
     return (
         <div className="player-track">
-            <div className="player-track__cover">
-                {showCover && coverUrl ? (
-                    <img
-                        src={coverUrl}
-                        alt=""
-                        onError={() => {
-                            setFailedUrl(coverUrl)
-                        }}
-                    />
-                ) : (
-                    <div
-                        className="player-track__placeholder"
-                        aria-hidden="true"
-                    >
-                        <span className="player-track__disc" />
-                    </div>
-                )}
-            </div>
-
+            <button type="button" className="player-track__cover"
+                aria-label={isExpanded ? 'Свернуть виниловый плеер' : 'Открыть виниловый плеер'}
+                aria-expanded={isExpanded ?? false} aria-controls={isExpanded ? 'vinyl-player' : undefined}
+                disabled={!title} onClick={onToggleExpanded}>
+                <VinylRecord coverUrl={coverUrl} isPlaying={isPlaying} />
+            </button>
             <div className="player-track__info">
-                <span
-                    className="player-track__title"
-                    title={title}
-                >
-                    {title || 'Трек не выбран'}
-                </span>
-
-                <span
-                    className="player-track__artist"
-                    title={artist}
-                >
-                    {artist || '—'}
-                </span>
+                <span className="player-track__title" title={title}>{title || 'Трек не выбран'}</span>
+                <span className="player-track__artist" title={artist}>{artist || '—'}</span>
             </div>
         </div>
     )

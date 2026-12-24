@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from uuid import UUID
 
 from alembic.util.exc import CommandError
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -102,8 +102,10 @@ def validate(row, audio_root):
     return values
 
 
-def import_tracks(engine, manifest, audio_root):
+def import_tracks(engine, manifest, audio_root, *, update_covers=False):
     report = {"read": 0, "imported": 0, "skipped": 0, "errors": []}
+    if update_covers:
+        report["covers_updated"] = 0
     try:
         rows = read_manifest(manifest)
     except (OSError, UnicodeError, ValueError, csv.Error) as exc:
@@ -132,6 +134,15 @@ def import_tracks(engine, manifest, audio_root):
                         license_url=values["license_url"], source_url=values["source_url"],
                         attribution=values["attribution"],
                     ))
+                elif update_covers:
+                    changed = session.execute(
+                        update(Track).where(
+                            Track.id == values["id"],
+                            Track.cover_url.is_distinct_from(values["cover_url"]),
+                        ).values(cover_url=values["cover_url"])
+                    ).rowcount
+            if added is None and update_covers:
+                report["covers_updated"] += changed
             report["imported" if added is not None else "skipped"] += 1
         except SQLAlchemyError as exc:
             # Report expected conflicts without exposing SQL or credentials.
@@ -148,6 +159,8 @@ def main():
     parser.add_argument("--audio-root", type=Path, required=True)
     parser.add_argument("--migrate-standalone", "--init-schema", action="store_true",
                         help="Apply isolated catalog migrations to a dedicated standalone database")
+    parser.add_argument("--update-covers", action="store_true",
+                        help="Update only cover_url on existing tracks; keep other metadata and licenses")
     args = parser.parse_args()
     url = os.environ.get("DATABASE_URL", "")
     if not url.startswith("postgresql+psycopg://"):
@@ -158,7 +171,7 @@ def main():
         if args.migrate_standalone:
             with engine.begin() as connection:
                 upgrade_catalog(connection)
-        report = import_tracks(engine, args.manifest, args.audio_root)
+        report = import_tracks(engine, args.manifest, args.audio_root, update_covers=args.update_covers)
     except (CommandError, SQLAlchemyError, ValueError):
         report = {"read": 0, "imported": 0, "skipped": 0, "errors": ["Database initialization failed; check DATABASE_URL and schema"]}
     finally:

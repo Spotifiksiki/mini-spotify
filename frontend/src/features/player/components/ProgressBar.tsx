@@ -1,3 +1,4 @@
+import { formatTime } from '../formatTime'
 import type { CSSProperties } from 'react'
 
 interface ProgressBarProps {
@@ -5,17 +6,6 @@ interface ProgressBarProps {
     duration: number
     disabled?: boolean
     onSeek: (seconds: number) => void
-}
-
-function formatTime(seconds: number): string {
-    const safeSeconds = Number.isFinite(seconds)
-        ? Math.max(0, Math.floor(seconds))
-        : 0
-
-    const minutes = Math.floor(safeSeconds / 60)
-    const remainder = safeSeconds % 60
-
-    return `${minutes}:${String(remainder).padStart(2, '0')}`
 }
 
 export function ProgressBar({
@@ -59,17 +49,6 @@ export function ProgressBar({
                     <span className="player-progress__thumb" />
                 </div>
             </div>
-            {!isDisabled && (
-                <div
-                    className="player-progress__time"
-                    aria-hidden="true"
-                >
-                    {formatTime(safeTime)}
-                    {' / '}
-                    {formatTime(safeDuration)}
-                </div>
-            )}
-
             <input
                 className="player-progress__range"
                 type="range"

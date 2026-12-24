@@ -1,0 +1,51 @@
+.cover-artwork__fallback {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    background: #19382d;
+    color: #81b69b;
+}
+.cover-artwork__fallback svg { width: 80%; height: 80%; stroke: currentColor; stroke-width: 1; }
+.vinyl-record { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; }
+.vinyl-record__platter {
+    position: absolute;
+    inset: 0;
+    border: 1px solid #454545;
+    border-radius: inherit;
+    background:
+        conic-gradient(from 25deg, transparent 0deg, #ffffff08 35deg, #ffffff32 49deg, #ffffff05 65deg, transparent 90deg 175deg, #ffffff25 219deg, transparent 260deg),
+        repeating-radial-gradient(circle at center, #101010 0 1px, #242424 1.5px, #0d0d0d 2px 3px);
+    box-shadow: inset 0 0 0 3px #090909, inset 0 0 0 5px #ffffff10, 0 12px 25px #0006;
+    animation: vinyl-turn 8s linear infinite;
+    animation-play-state: paused;
+}
+.vinyl-record[data-playing='true'] .vinyl-record__platter { animation-play-state: running; }
+.vinyl-record__label {
+    position: absolute;
+    inset: 33%;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: 0 0 0 7px #090909, 0 0 0 8px #ffffff0c;
+}
+.vinyl-record__label > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vinyl-record__platter::after {
+    content: '';
+    position: absolute;
+    inset: 48.5%;
+    border-radius: 50%;
+    background: #060606;
+    box-shadow: 0 0 0 1px #ffffff50;
+}
+.vinyl-sleeve { position: relative; width: 76px; height: 64px; }
+.vinyl-sleeve > .vinyl-record { position: absolute; width: 60px; right: 0; top: 2px; }
+.vinyl-sleeve__front { position: absolute; inset: 0 auto 0 0; width: 64px; overflow: hidden; border-radius: 3px; box-shadow: 3px 1px 5px #0008; }
+.vinyl-sleeve__front::after { content: ''; position: absolute; inset: 0; border: 1px solid #ffffff20; border-radius: inherit; background: linear-gradient(90deg, #0003, transparent 8%, #ffffff08 95%, #0005); pointer-events: none; }
+.vinyl-sleeve__front > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes vinyl-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vinyl-record__platter { animation: none; } }
+@media (max-width: 640px) {
+    .vinyl-sleeve { width: 62px; height: 52px; }
+    .vinyl-sleeve__front { width: 52px; }
+    .vinyl-sleeve > .vinyl-record { width: 48px; }
+}

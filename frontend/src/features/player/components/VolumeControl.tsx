@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import { useRef } from 'react'
 
 interface VolumeControlProps {
     volume: number
@@ -13,13 +12,8 @@ export function VolumeControl({
     const previousVolume = useRef(
         volume > 0 ? volume : 1,
     )
-    const [touchOpen, setTouchOpen] = useState(false)
 
     const percent = Math.round(volume * 100)
-
-    const style = {
-        '--volume': `${percent}%`,
-    } as CSSProperties
 
     function changeVolume(value: number) {
         if (value > 0) {
@@ -39,15 +33,7 @@ export function VolumeControl({
     }
 
     return (
-        <div
-            className={`player-volume${touchOpen ? ' player-volume--open' : ''}`}
-            style={style}
-            onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) {
-                    setTouchOpen(false)
-                }
-            }}
-        >
+        <div className="player-volume">
             <button
                 type="button"
                 className="player-volume__button"
@@ -57,9 +43,6 @@ export function VolumeControl({
                         : 'Выключить звук'
                 }
                 onClick={toggleMute}
-                onPointerDown={(event) => {
-                    if (event.pointerType === 'touch') setTouchOpen(true)
-                }}
             >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 9v6h4l5 4V5L7 9z" />
@@ -70,29 +53,10 @@ export function VolumeControl({
                 </svg>
             </button>
 
-            <div className="player-volume__popup">
-                <div className="player-volume__panel">
-                    <span className="player-volume__percent">
-                        {percent}%
-                    </span>
-
-                    <input
-                        className="player-volume__range"
-                        type="range"
-                        min={0}
-                        max={1}
-                        step={0.01}
-                        value={volume}
-                        aria-label="Громкость"
-                        aria-valuetext={`${percent}%`}
-                        onChange={(event) => {
-                            changeVolume(
-                                Number(event.target.value),
-                            )
-                        }}
-                    />
-                </div>
-            </div>
+            <input className="player-volume__range" type="range" min={0} max={1} step={0.01}
+                value={volume} aria-label="Громкость" aria-valuetext={`${percent}%`}
+                onChange={event => changeVolume(Number(event.target.value))} />
+            <span className="player-volume__percent" aria-hidden="true">{percent}%</span>
         </div>
     )
 }

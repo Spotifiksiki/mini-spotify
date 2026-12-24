@@ -59,9 +59,11 @@ Track and credit commit in one transaction. Retain the original notices in the
 source snapshots when redistributing. Attribution mapping still requires team
 approval. The shared Backend response path now returns the mapped credits.
 
-The collector uses a repository-created cover at `data/covers/default.svg`
-instead of redistributing album artwork. The web service must mount/serve
-`data/covers` at `/covers`. The SVG is provided under CC0-1.0.
+The catalogue uses original artwork for 224 tracks, with source image URLs and
+source-declared licences in `data/covers/manifest.json`. The remaining 26 tracks
+use the repository-created CC0 placeholder `data/covers/default.svg`.
+The web service must mount/serve `data/covers` at `/covers`.
+See [the artwork audit](vinyl-player-review.md) for missing source covers.
 
 Source references:
 - https://archive.org/developers/md-read.html
@@ -159,3 +161,16 @@ On an existing application volume run `alembic upgrade head` before import.
 The model integration introduces no new revision because its schema matches
 `1bf24c80e6a3`. `alembic check` must report no new upgrade operations. Keep the
 source catalog UUIDs, including when moving data from a standalone database.
+
+### Обновление обложек существующих треков
+
+Опция `--update-covers` обновляет только `cover_url` при совпадении ID.
+Названия, аудиофайлы, остальные метаданные и лицензии сохраняются. Обычный
+импорт без флага по-прежнему пропускает существующие ID. Счётчик
+`covers_updated` показывает количество изменённых URL; повторный запуск
+с теми же данными даёт 0. Проверка уже существующих локальных аудиофайлов
+остаётся обязательной.
+
+```sh
+docker compose --profile import run --rm import-tracks /catalog/tracks.json --audio-root /catalog/audio --update-covers
+```

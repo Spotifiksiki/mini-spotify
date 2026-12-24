@@ -93,11 +93,14 @@ Run the model download once with the persistent `ml_model_cache` volume using
 before setting `ML_OFFLINE=true` for a deployment that has no outbound network.
 Start the optional service with `docker compose --profile ai up -d --build ml-text`.
 After the release has been imported and activated, set
-`AI_DISCOVERY_ENABLED=true`, `AI_TEXT_INFERENCE_URL=http://ml-text:8090`, and
-`VITE_AI_DISCOVERY_ENABLED=true`, then rebuild Backend and Frontend. The Vite
-flag controls navigation at build time; Backend remains the authority for
-endpoint availability. Keep both flags false until the real model service and
-vectors are ready.
+`AI_DISCOVERY_ENABLED=true`, `AI_SEARCH_ENABLED=true` and
+`AI_TEXT_INFERENCE_URL=http://ml-text:8090`, then recreate Backend with the new
+configuration. The `/discover` route and navigation are always present.
+`GET /api/v1/ai/capabilities` reports which actions are configured; disabled
+features remain visible with an explanation and do not send inference requests.
+No frontend AI build flags are required. Keep backend discovery/search disabled
+until the real model service and vectors are ready. Capabilities report
+configuration, not model readiness: runtime 503 states still appear in the UI.
 
 The first supported AI Search language is English. Russian queries are not
 blocked, but retrieval quality has not been validated. Text requests are sent

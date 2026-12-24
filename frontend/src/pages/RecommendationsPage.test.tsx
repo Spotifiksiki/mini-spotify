@@ -24,7 +24,7 @@ it('chooses a source by artist and title and opens Similar on page one', async (
   expect(choice.textContent).toContain(source.title)
   await act(async () => choice.click())
   expect(similar).toHaveBeenCalledWith(source.id, 1)
-  expect(container.querySelector('h1')?.textContent).toBe('Similar')
+  expect(container.querySelector('h1')?.textContent).toBe('Похожие треки')
  } finally {
   await act(async () => root.unmount())
   vi.restoreAllMocks()
@@ -42,7 +42,7 @@ it('shows an empty Popular response and allows retry after an API error', async 
   expect(container.querySelector('[role="alert"]')).not.toBeNull()
   await act(async () => container.querySelector<HTMLButtonElement>('[role="alert"] button')!.click())
   expect(load).toHaveBeenCalledTimes(2)
-  expect(container.textContent).toContain('No recommendations yet.')
+  expect(container.textContent).toContain('Рекомендаций пока нет.')
  } finally {
   await act(async () => root.unmount())
   vi.restoreAllMocks()

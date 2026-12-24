@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { VinylSleeve } from '../artwork/VinylSleeve'
 import type { ReactNode } from 'react'
 import type { Track } from '../../api'
 import { Button } from '../../components/ui'
@@ -18,20 +18,12 @@ function formatDuration(ms: number): string {
 }
 
 export function TrackCard({ track, playbackActive, onTogglePlayback, onAddToQueue, actions }: TrackCardProps) {
-    const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null)
     const { attribution, cover_url: coverUrl } = track
-    const showCover = coverUrl && coverUrl !== failedCoverUrl
     const playbackLabel = playbackActive ? 'Пауза' : 'Воспроизвести'
 
     return (
         <li className="track">
-            <div className="track__cover" aria-hidden="true">
-                {showCover ? (
-                    <img src={coverUrl} alt="" loading="lazy" onError={() => setFailedCoverUrl(coverUrl)} />
-                ) : (
-                    <span className="track__cover-placeholder">♪</span>
-                )}
-            </div>
+            <VinylSleeve coverUrl={coverUrl} />
             <div className="track__details">
                 <h2 className="track__title">{track.title}</h2>
                 <p>{track.artist}</p>

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_db
 from app.api.errors import ApiProblem
 from app.core.config import settings
-from app.schemas.ai import AiSimilarResponse, AiUnavailableError
+from app.schemas.ai import AiCapabilities, AiSimilarResponse, AiUnavailableError
 from app.schemas.auth import ApiError
 from app.services.ai_similarity import ai_similar_tracks
 
@@ -18,6 +18,16 @@ router = APIRouter(
     dependencies=[Depends(get_current_user)],
     responses={401: {"model": ApiError}, 422: {"model": ApiError}},
 )
+
+
+@router.get("/ai/capabilities", response_model=AiCapabilities, operation_id="getAiCapabilities")
+def get_ai_capabilities() -> AiCapabilities:
+    enabled = settings.ai_discovery_enabled
+    return AiCapabilities(
+        similarity=enabled,
+        search=enabled and settings.ai_search_enabled and bool(settings.ai_text_inference_url),
+        for_you=enabled and settings.ai_for_you_enabled,
+    )
 
 
 @router.get(

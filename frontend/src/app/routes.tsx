@@ -31,9 +31,7 @@ export const routes: RouteObject[] = [
             { path: 'register', loader: redirectIfAuthenticated, element: <RegisterPage/> },
             { path: 'profile', loader: requireAuth, element: <ProfilePage/> },
             { path: 'catalog', loader: requireAuth, element: <CatalogPage/> },
-            ...(import.meta.env.VITE_AI_DISCOVERY_ENABLED === 'true'
-                ? [{ path: 'discover', loader: requireAuth, element: <DiscoverPage/> }]
-                : []),
+            { path: 'discover', loader: requireAuth, element: <DiscoverPage/> },
             { path: 'history', loader: requireAuth, element: <HistoryPage/> },
             { path: 'recommendations', loader: requireAuth, element: <RecommendationsPage/> },
             { path: '*', element: <NotFoundPage/> },
