@@ -490,3 +490,32 @@ it('starts a prepared queue with the main play button', () => {
     click(play)
     expect(playNext).toHaveBeenCalledTimes(1)
 })
+
+it('resizes the vinyl, enters ambient mode and returns to the expanded view with Escape', () => {
+    const pause = vi.fn()
+    vi.mocked(usePlayer).mockReturnValue({
+        state: { ...initialPlayerState, status: 'playing',
+            currentTrack: { id: 'track', title: 'Track', artist: 'Artist' } as Track },
+        stop: vi.fn(), play: vi.fn(), pause, playTrack: vi.fn(), seek: vi.fn(), setVolume: vi.fn(),
+        playNext: vi.fn(), playPrevious: vi.fn(), addToQueue: vi.fn(), removeFromQueue: vi.fn(),
+        clearQueue: vi.fn(), clearPreviousTracks: vi.fn(), clearUpcomingTracks: vi.fn(),
+    })
+    render(<PlayerBar />)
+    click(getElement('button[aria-label="Открыть виниловый плеер"]'))
+    const bar = getElement<HTMLDivElement>('.player-bar')
+    expect(bar.classList.contains('player-bar--expanded')).toBe(true)
+    changeRange(getElement<HTMLInputElement>('#vinyl-size'), 520)
+    expect(bar.style.getPropertyValue('--vinyl-requested-size')).toBe('520px')
+    const ambient = getElement<HTMLButtonElement>('.vinyl-player__view-actions [aria-pressed]')
+    click(ambient)
+    expect(bar.classList.contains('player-bar--ambient')).toBe(true)
+    expect(ambient.getAttribute('aria-pressed')).toBe('true')
+    click(getElement('button[aria-label="Пауза"]'))
+    expect(pause).toHaveBeenCalledOnce()
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+    expect(bar.classList.contains('player-bar--ambient')).toBe(false)
+    expect(container.querySelector('#vinyl-player')).not.toBeNull()
+    expect(document.activeElement).toBe(ambient)
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+    expect(container.querySelector('#vinyl-player')).toBeNull()
+})

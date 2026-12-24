@@ -1,7 +1,7 @@
 import { VinylSleeve } from '../artwork/VinylSleeve'
 import type { ReactNode } from 'react'
 import type { Track } from '../../api'
-import { Button } from '../../components/ui'
+import { Button, TrackActionIcon, TrackCoverButton } from '../../components/ui'
 import './catalog.css'
 
 type TrackCardProps = {
@@ -23,7 +23,10 @@ export function TrackCard({ track, playbackActive, onTogglePlayback, onAddToQueu
 
     return (
         <li className="track">
-            <VinylSleeve coverUrl={coverUrl} />
+            <div className="track-cover">
+                <VinylSleeve coverUrl={coverUrl} />
+                <TrackCoverButton title={track.title} active={playbackActive} onToggle={onTogglePlayback} />
+            </div>
             <div className="track__details">
                 <h2 className="track__title">{track.title}</h2>
                 <p>{track.artist}</p>
@@ -41,11 +44,11 @@ export function TrackCard({ track, playbackActive, onTogglePlayback, onAddToQueu
                 </p>
             </div>
             <div className="track__actions">
-                <Button aria-label={`${playbackLabel}: ${track.title}`} onClick={onTogglePlayback}>
-                    {playbackLabel}
+                <Button className="track-action" aria-label={`${playbackLabel}: ${track.title}`} title={playbackLabel} onClick={onTogglePlayback}>
+                    <TrackActionIcon name={playbackActive ? 'pause' : 'play'} />
                 </Button>
-                <Button aria-label={`Добавить ${track.title} в очередь`} variant="secondary" onClick={onAddToQueue}>
-                    В очередь
+                <Button className="track-action" aria-label={`Добавить ${track.title} в очередь`} title="В очередь" variant="secondary" onClick={onAddToQueue}>
+                    <TrackActionIcon name="queue" />
                 </Button>
                 {actions}
             </div>

@@ -287,7 +287,7 @@ it('adds a catalog track to the playback queue', async () => {
     expect(player.state.currentTrack).toBeNull()
 })
 
-it('creates a playback queue from the catalog list', async () => {
+it.each(['.track__actions button', '.track-cover__button'])('creates a playback queue from the catalog list via %s', async (selector) => {
     const firstTrack = {
         id: '00000000-0000-4000-8000-000000000001',
         title: 'Первый трек',
@@ -378,7 +378,7 @@ it('creates a playback queue from the catalog list', async () => {
 
     const playButton =
         trackElements[1]?.querySelector<HTMLButtonElement>(
-            '.track__actions button',
+            selector,
         )
 
     expect(playButton).toBeDefined()
