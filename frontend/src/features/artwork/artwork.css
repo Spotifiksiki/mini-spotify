@@ -14,8 +14,21 @@
     border: 1px solid #454545;
     border-radius: inherit;
     background:
-        radial-gradient(circle closest-side, #090909 0 34%, transparent 36% 46%, #ffffff08 47%, transparent 51% 67%, #ffffff08 69%, transparent 71% 94%, #05050599 100%),
-        repeating-radial-gradient(circle at center, #141414 0 1px, #1d1d1d 1.5px, #101010 2px 3px);
+        /* Lead-in/run-out and irregular, faint separators between recorded bands. */
+        radial-gradient(circle closest-side,
+            #090909 0 34%, #17171755 35.5% 37%, #09090988 38%, transparent 39% 47%,
+            #07070770 47.6%, #38383835 48.2%, transparent 49.4% 61.5%,
+            #08080877 62%, #30303040 62.7%, transparent 64% 77%,
+            #09090965 77.5%, #38383830 78.1%, transparent 79.5% 90.5%,
+            #11111185 91.2%, #33333325 92%, transparent 94%, #05050599 100%),
+        conic-gradient(from 13deg, transparent 0deg, #0000000a 43deg, #ffffff04 72deg,
+            #00000012 135deg, transparent 195deg, #ffffff03 240deg, #00000010 300deg, transparent 360deg),
+        /* Vary groove spacing and depth instead of repeating a single identical ring. */
+        repeating-radial-gradient(circle at center,
+            #101010 0 1px, #1b1b1b 1.5px, #111111 2px 3px,
+            #191919 3.5px, #0e0e0e 4px 5px, #202020 5.5px, #111111 6px 7px,
+            #181818 7.5px, #101010 8px 10px, #1d1d1d 10.5px, #0e0e0e 11px 12px,
+            #1a1a1a 12.5px, #111111 13px 15px, #1e1e1e 15.5px, #101010 16px 17px);
     box-shadow: inset 0 0 0 3px #090909, inset 0 0 0 5px #ffffff10, 0 12px 25px #0006;
     animation: vinyl-turn 8s linear infinite;
     animation-play-state: paused;

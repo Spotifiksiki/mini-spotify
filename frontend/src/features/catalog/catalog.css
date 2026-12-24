@@ -24,6 +24,16 @@
     background: var(--surface);
 }
 
+/* The visible cover is square; the record peeking out must not shift the control. */
+.track > .track-cover .track-cover__button {
+    inset: 0 auto 0 0;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 1;
+    border-radius: 3px;
+    place-items: center;
+    padding: 0;
+}
 .track__details {
     overflow-wrap: anywhere;
 }
