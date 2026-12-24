@@ -17,4 +17,6 @@ ENTRYPOINT ["/app/.venv/bin/python", "-m", "scripts.import_tracks"]
 FROM base AS tests
 RUN uv sync --locked
 COPY tests tests
+COPY data/tracks.json data/tracks.json
+COPY data/covers data/covers
 ENTRYPOINT ["/app/.venv/bin/python", "-m", "pytest"]

@@ -67,8 +67,16 @@ def main(data_dir=Path(__file__).resolve().parents[2] / "data"):
     status, headers, body = request(grant["url"], headers={"Range": f"bytes={len(expected)}-"})
     assert status == 416 and headers["Content-Range"] == f"bytes */{len(expected)}"
     assert json.loads(body)["code"] == "range_not_satisfiable"
-    assert request("/covers/default.svg")[0] == 200
-    print("Catalog HTTP smoke passed: 250 tracks, authenticated metadata, private audio, repeated Range, full file and 416.")
+    # Verify both the database URLs and the actual bytes served by backend/nginx.
+    # One representative per image covers every distinct release and the fallback.
+    covers = {item["cover_url"]: item for item in manifest}
+    for cover_url, item in covers.items():
+        status, _, body = request(f'/api/v1/tracks/{item["id"]}', token=token)
+        assert status == 200 and json.loads(body)["cover_url"] == cover_url
+        status, headers, body = request(cover_url)
+        assert status == 200 and headers.get_content_type().startswith("image/"), cover_url
+        assert body == (data_dir / cover_url.lstrip("/")).read_bytes(), cover_url
+    print("Catalog HTTP smoke passed: 250 tracks, authenticated metadata, private audio, repeated Range, full file, 416 and all cover images.")
 
 
 if __name__ == "__main__":

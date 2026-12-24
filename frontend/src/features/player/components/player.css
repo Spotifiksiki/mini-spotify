@@ -15,6 +15,11 @@
     box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
 }
 
+.player-bar__transport {
+    position: relative;
+    min-width: 0;
+}
+
 .player-bar__body {
     display: grid;
     grid-template-columns:
@@ -907,7 +912,6 @@
 .vinyl-player__artist { font-size: 20px; margin: 0; }
 .vinyl-player .muted { margin: 8px 0 24px; }
 .vinyl-player [role='status'] { color: #8cdda9; }
-.player-bar:has(.vinyl-player) > .player-progress { top: auto; bottom: 92px; }
 @media (max-width: 600px) {
     .vinyl-player { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px; text-align: center; }
     .vinyl-player__art { grid-column: 1; grid-row: auto; width: min(220px, 60vw); margin: auto; }
@@ -915,11 +919,4 @@
     .vinyl-player .muted { margin-bottom: 12px; }
     .player-bar__body { grid-template-columns: minmax(0, 1fr) auto; }
     .player-bar__actions { grid-column: 1 / -1; }
-    .player-bar:has(.vinyl-player) > .player-progress { bottom: 126px; }
-}
-
-/* Keep the queue on screen when the large record view is open. */
-.player-bar:has(.vinyl-player) .player-queue { bottom: 104px; }
-@media (max-width: 600px) {
-    .player-bar:has(.vinyl-player) .player-queue { bottom: 126px; }
 }

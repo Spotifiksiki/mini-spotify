@@ -100,68 +100,70 @@ export function PlayerBar() {
                     </div>
                 </section>
             )}
-            {isQueueOpen && (
-                <QueuePanel
-                    queue={queue}
-                    onClose={() => {
-                        setIsQueueOpen(false)
-                    }}
-                    onRemove={removeFromQueue}
-                    onClear={clearQueue}
-                    onClearPrevious={clearPreviousTracks}
-                    onClearUpcoming={clearUpcomingTracks}
+            <div className="player-bar__transport">
+                {isQueueOpen && (
+                    <QueuePanel
+                        queue={queue}
+                        onClose={() => {
+                            setIsQueueOpen(false)
+                        }}
+                        onRemove={removeFromQueue}
+                        onClear={clearQueue}
+                        onClearPrevious={clearPreviousTracks}
+                        onClearUpcoming={clearUpcomingTracks}
+                    />
+                )}
+                <ProgressBar
+                    currentTime={currentTime}
+                    duration={duration}
+                    disabled={!currentTrack}
+                    onSeek={seek}
                 />
-            )}
-            <ProgressBar
-                currentTime={currentTime}
-                duration={duration}
-                disabled={!currentTrack}
-                onSeek={seek}
-            />
 
-            <div className="player-bar__body">
-                <div ref={expandButtonRef} className="player-bar__track-info"><TrackInfo
-                    title={currentTrack?.title}
-                    artist={currentTrack?.artist}
-                    coverUrl={currentTrack?.cover_url}
-                    isPlaying={isPlaying}
-                    isExpanded={isExpanded && Boolean(currentTrack)}
-                    onToggleExpanded={() => setIsExpanded(previous => !previous)}
-                /></div>
+                <div className="player-bar__body">
+                    <div ref={expandButtonRef} className="player-bar__track-info"><TrackInfo
+                        title={currentTrack?.title}
+                        artist={currentTrack?.artist}
+                        coverUrl={currentTrack?.cover_url}
+                        isPlaying={isPlaying}
+                        isExpanded={isExpanded && Boolean(currentTrack)}
+                        onToggleExpanded={() => setIsExpanded(previous => !previous)}
+                    /></div>
 
-                <div className="player-bar__controls">
-                    <SkipButton
-                        direction="previous"
-                        disabled={!hasPreviousTrack}
-                        onClick={() => {
-                            void playPrevious()
-                        }}
-                    />
-                    <PlayPauseButton
-                        isPlaying={isPlaying || isLoading}
-                        disabled={!currentTrack}
-                        onClick={togglePlayback}
-                    />
-                    <SkipButton
-                        direction="next"
-                        disabled={!hasNextTrack}
-                        onClick={() => {
-                            void playNext()
-                        }}
-                    />
-                </div>
+                    <div className="player-bar__controls">
+                        <SkipButton
+                            direction="previous"
+                            disabled={!hasPreviousTrack}
+                            onClick={() => {
+                                void playPrevious()
+                            }}
+                        />
+                        <PlayPauseButton
+                            isPlaying={isPlaying || isLoading}
+                            disabled={!currentTrack}
+                            onClick={togglePlayback}
+                        />
+                        <SkipButton
+                            direction="next"
+                            disabled={!hasNextTrack}
+                            onClick={() => {
+                                void playNext()
+                            }}
+                        />
+                    </div>
 
-                <div className="player-bar__actions">
-                    <QueueButton
-                        isOpen={isQueueOpen}
-                        onClick={() => {
-                            setIsQueueOpen((previous) => !previous)
-                        }}
-                    />
-                    <VolumeControl
-                        volume={volume}
-                        onChange={setVolume}
-                    />
+                    <div className="player-bar__actions">
+                        <QueueButton
+                            isOpen={isQueueOpen}
+                            onClick={() => {
+                                setIsQueueOpen((previous) => !previous)
+                            }}
+                        />
+                        <VolumeControl
+                            volume={volume}
+                            onChange={setVolume}
+                        />
+                    </div>
                 </div>
             </div>
 

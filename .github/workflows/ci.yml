@@ -98,6 +98,10 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked ruff check backend scripts tests
       - run: uv run --locked pytest
+      - name: Check standalone importer test image, including artwork fixtures
+        run: |
+          docker build -f Dockerfile.import --target tests -t mini-spotify-import-tests .
+          docker run --rm --network host -e TEST_DATABASE_URL mini-spotify-import-tests -q
 
   backend-tests:
     runs-on: ubuntu-24.04
@@ -227,11 +231,27 @@ jobs:
           assert second == {'read': 250, 'imported': 0, 'skipped': 250, 'errors': []}, second
           PY
 
+          # Model an existing deployment whose tracks still have the old placeholder.
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "UPDATE tracks SET cover_url = '/covers/default.svg'"
+          docker compose --profile import run --no-deps --rm -T import-tracks /catalog/tracks.json --audio-root /catalog/audio --update-covers > /tmp/cover-refresh.json
+          docker compose --profile import run --no-deps --rm -T import-tracks /catalog/tracks.json --audio-root /catalog/audio --update-covers > /tmp/cover-repeat.json
+          python3 - <<'PYCODE'
+          import json
+          from pathlib import Path
+          rows = json.loads(Path('data/tracks.json').read_text())
+          expected = sum(row['cover_url'] != '/covers/default.svg' for row in rows)
+          first = json.loads(Path('/tmp/cover-refresh.json').read_text())
+          second = json.loads(Path('/tmp/cover-repeat.json').read_text())
+          assert first == {'read': 250, 'imported': 0, 'skipped': 250, 'covers_updated': expected, 'errors': []}, first
+          assert second == {**first, 'covers_updated': 0}, second
+          PYCODE
+
           test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM tracks')" = "250"
           test "$(docker compose exec -T db psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT count(*) FROM track_licenses')" = "250"
 
           python3 backend/tests/smoke_auth_compose.py
           python3 backend/tests/smoke_catalog_compose.py
+          SMOKE_BASE_URL=http://127.0.0.1:8080 python3 backend/tests/smoke_catalog_compose.py
           python3 backend/tests/smoke_playlists_compose.py
 
           docker compose down
