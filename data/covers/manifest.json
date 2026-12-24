@@ -385,18 +385,6 @@
     "cover_url": "/covers/default.svg"
   },
   {
-    "identifier": "kontrabandadjjararemix",
-    "source_url": "https://archive.org/details/kontrabandadjjararemix",
-    "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "kind": "missing_original",
-    "track_ids": [
-      "a68b18d4-4b3c-5f91-8e38-54b128d5b3ff",
-      "333c424a-c45d-5cbd-9923-27caa5d7fa87"
-    ],
-    "status": "missing",
-    "cover_url": "/covers/default.svg"
-  },
-  {
     "identifier": "krai2sm",
     "source_url": "https://archive.org/details/krai2sm",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
@@ -598,7 +586,7 @@
     "identifier": "rfa004",
     "source_url": "https://archive.org/details/rfa004",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "kind": "missing_original",
+    "kind": "original",
     "track_ids": [
       "bb175b9a-ca38-55b5-8945-749136623df2",
       "06bcb097-c31f-5c89-8fa3-125e6b739ef0",
@@ -612,8 +600,11 @@
       "b98a77d7-d3bf-5b24-b930-3aa611858093",
       "723c5d6d-2ca9-586f-a599-220b38c71d71"
     ],
-    "status": "missing",
-    "cover_url": "/covers/default.svg"
+    "image_source_url": "https://archive.org/download/rfa004/Front%20Cover.gif",
+    "source_filename": "Front Cover.gif",
+    "source_md5": "68304f798cec11bfe1d2fbde3d370e00",
+    "cover_url": "/covers/rfa004.gif",
+    "status": "downloaded"
   },
   {
     "identifier": "rfa005",
@@ -674,5 +665,61 @@
     "source_md5": "d436eedf626737f4866998e1f547302e",
     "cover_url": "/covers/rubber-internet.jpg",
     "status": "downloaded"
+  },
+  {
+    "identifier": "kontrabandadjjararemix",
+    "source_url": "https://archive.org/details/kontrabandadjjararemix",
+    "audio_source_license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license_url": null,
+    "kind": "store_artwork",
+    "track_ids": [
+      "a68b18d4-4b3c-5f91-8e38-54b128d5b3ff"
+    ],
+    "provider": "Apple Music / iTunes Search API",
+    "artwork_page_url": "https://music.apple.com/us/album/%D0%B0%D0%BB%D0%BA%D0%BE%D0%B3%D0%BE%D0%BB%D1%8C-kalashnikoff-remix/1712657210?i=1712657216&uo=4",
+    "image_source_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/13/ed/f6/13edf65d-aad9-29fd-8278-c05327c80408/859779304860_cover.jpg/600x600bb.jpg",
+    "pinned_sha256": "18d43cf266c1e31fb4e851fba7e131eac32ba3a69b8571a6270c21aa462e01af",
+    "artwork_license_note": "The provider does not state a separate image licence. The Archive audio licence is not asserted for this artwork.",
+    "matched_release": {
+      "artistName": "KONTRABANDA",
+      "trackName": "Алкоголь (kalashnikoff remix)",
+      "collectionName": "Алкоголь (kalashnikoff remix) - Single",
+      "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/13/ed/f6/13edf65d-aad9-29fd-8278-c05327c80408/859779304860_cover.jpg/100x100bb.jpg",
+      "trackViewUrl": "https://music.apple.com/us/album/%D0%B0%D0%BB%D0%BA%D0%BE%D0%B3%D0%BE%D0%BB%D1%8C-kalashnikoff-remix/1712657210?i=1712657216&uo=4",
+      "trackTimeMillis": 247933,
+      "releaseDate": "2018-02-26T12:00:00Z",
+      "trackId": 1712657216,
+      "collectionId": 1712657210
+    },
+    "status": "downloaded",
+    "cover_url": "/covers/kontrabanda-alkogol-kalashnikoff.jpg"
+  },
+  {
+    "identifier": "kontrabandadjjararemix",
+    "source_url": "https://archive.org/details/kontrabandadjjararemix",
+    "audio_source_license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license_url": null,
+    "kind": "store_artwork",
+    "track_ids": [
+      "333c424a-c45d-5cbd-9923-27caa5d7fa87"
+    ],
+    "provider": "Apple Music / iTunes Search API",
+    "artwork_page_url": "https://music.apple.com/us/album/%D0%BD%D0%B5%D0%B7%D0%BD%D0%B0%D0%BA%D0%BE%D0%BC%D0%BA%D0%B0-dj-jara-remix/1714997273?i=1714997276&uo=4",
+    "image_source_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d1/42/b3/d142b3fb-cae1-9c6b-1a44-ace8e68a2d0f/859779732045_cover.jpg/600x600bb.jpg",
+    "pinned_sha256": "745d2b5e9416e955cd089de835d9a983eb5601af4bc5eee67dda587f9491753f",
+    "artwork_license_note": "The provider does not state a separate image licence. The Archive audio licence is not asserted for this artwork.",
+    "matched_release": {
+      "artistName": "KONTRABANDA",
+      "trackName": "Незнакомка (dj jara remix)",
+      "collectionName": "Незнакомка (dj jara remix) - Single",
+      "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d1/42/b3/d142b3fb-cae1-9c6b-1a44-ace8e68a2d0f/859779732045_cover.jpg/100x100bb.jpg",
+      "trackViewUrl": "https://music.apple.com/us/album/%D0%BD%D0%B5%D0%B7%D0%BD%D0%B0%D0%BA%D0%BE%D0%BC%D0%BA%D0%B0-dj-jara-remix/1714997273?i=1714997276&uo=4",
+      "trackTimeMillis": 211154,
+      "releaseDate": "2019-05-02T12:00:00Z",
+      "trackId": 1714997276,
+      "collectionId": 1714997273
+    },
+    "status": "downloaded",
+    "cover_url": "/covers/kontrabanda-neznakomka-dj-jara.jpg"
   }
 ]

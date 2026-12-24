@@ -1,6 +1,6 @@
 # Виниловый плеер и проверка интерфейса
 
-Проверен каталог из 250 треков, 36 источников Internet Archive. Найдены оригинальные изображения для 22 источников (224 трека). У остальных 14 источников (26 треков) в сохранённых метаданных нет отдельного файла обложки: миниатюры Archive показывают waveform. Они не используются как обложки; оставлен `default.svg`.
+Проверен каталог из 250 треков, 36 источников Internet Archive. Подтверждённые обложки есть у 237 треков: 23 исходных изображения Archive и 2 точные обложки ремиксов из Apple Music. Для 13 треков из 12 источников оригинальные обложки не подтверждены; оставлен `default.svg`. Результаты поиска и ссылки: [cover-search.md](cover-search.md).
 
 ## Что изменено
 
@@ -50,25 +50,12 @@ docker compose --profile import run --rm import-tracks /catalog/tracks.json --au
 | krai — an owl, it seems | [an-owl](https://archive.org/details/an-owl) |
 | MVRCK383 — DIVA (prod. Vin ace) | [diva_20201118](https://archive.org/details/diva_20201118) |
 | krai — dn1-4 | [dn1-4](https://archive.org/details/dn1-4) |
-| jim||krai — 2 | [jk002](https://archive.org/details/jk002) |
-| KONTRABANDA — Алкоголь (KalashnikoFF Remix) | [kontrabandadjjararemix](https://archive.org/details/kontrabandadjjararemix) |
-| KONTRABANDA — Íåçíàêîìêà (Dj Jara Remix) | [kontrabandadjjararemix](https://archive.org/details/kontrabandadjjararemix) |
+| jim\|\|krai — 2 | [jk002](https://archive.org/details/jk002) |
 | krai — miss u | [kraimissu](https://archive.org/details/kraimissu) |
 | krai — На заброшенных крышах (lo-fi retro radio version) | [nazakrysalofi](https://archive.org/details/nazakrysalofi) |
 | krai — кусочек надежды | [piece-of-hope](https://archive.org/details/piece-of-hope) |
 | krai — pun-pun hop (dirty bass mix) | [pun-pun-hop](https://archive.org/details/pun-pun-hop) |
 | krai — pun-pun hop (dirty-wobbly bass vocalless mix).mp3 | [pun-pun-hop](https://archive.org/details/pun-pun-hop) |
-| Asup — Une expérience solo | [rfa004](https://archive.org/details/rfa004) |
-| Asup — Memorable V.2 | [rfa004](https://archive.org/details/rfa004) |
-| Asup — They do NOT know me | [rfa004](https://archive.org/details/rfa004) |
-| Asup — Destination Unknown | [rfa004](https://archive.org/details/rfa004) |
-| Asup — NDSTWTRST Interlude | [rfa004](https://archive.org/details/rfa004) |
-| Asup — Audio Sermon V.2 | [rfa004](https://archive.org/details/rfa004) |
-| Asup — 600ML | [rfa004](https://archive.org/details/rfa004) |
-| Asup — Gil speaking over a sloppy beat | [rfa004](https://archive.org/details/rfa004) |
-| Asup — Zone out | [rfa004](https://archive.org/details/rfa004) |
-| Asup — N'zeto | [rfa004](https://archive.org/details/rfa004) |
-| Asup — Toxic dust (Instrumental) | [rfa004](https://archive.org/details/rfa004) |
 
 ## Проверки
 
@@ -116,8 +103,8 @@ docker compose --profile import run --rm import-tracks /catalog/tracks.json --au
 - В тестовый Docker-образ добавлены каталог и файлы обложек. Docker context
   включает эти fixtures, но по-прежнему исключает `data/audio` и источники.
 - В CI добавлены запуск тестового Docker-образа с PostgreSQL, обновление
-  старых cover_url с последующим идемпотентным запуском, проверка всех 23
-  уникальных cover_url (22 изображения и заглушка) по байтам через backend
+  старых cover_url с последующим идемпотентным запуском, проверка всех 26
+  уникальных cover_url (25 изображений и заглушка) по байтам через backend
   и через nginx. Доступность файлов сопоставляется с URL из реального API.
 
 ## Доработка ранее скрытых функций
