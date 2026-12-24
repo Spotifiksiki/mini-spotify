@@ -1,5 +1,5 @@
 import { usePlayer } from '../player'
-import { Button } from '../../components/ui'
+import { Button, TrackActionIcon, TrackCoverButton } from '../../components/ui'
 import { AddFavoriteButton } from '../collections/AddFavoriteButton'
 import type { ListeningEventType } from '../../api'
 
@@ -46,6 +46,14 @@ export function HistoryItem({
     const { state, playTrack, play, pause, addToQueue } = usePlayer()
     const active = state.currentTrack?.id === track?.id && (state.status === 'playing' || state.status === 'loading')
 
+    const playbackLabel = active ? 'Пауза' : 'Воспроизвести'
+    function togglePlayback() {
+        if (!track) return
+        if (state.currentTrack?.id !== track.id) void playTrack(track)
+        else if (active) pause()
+        else void play()
+    }
+
     const percentage = Math.min(
         100,
         Math.max(0, event.listen_ratio * 100),
@@ -54,7 +62,7 @@ export function HistoryItem({
     return (
         <li className="history-item">
             <div className="history-item__header">
-                <div className="history-item__cover">
+                <div className="history-item__cover track-cover">
                     {track?.cover_url ? (
                         <img
                             src={track.cover_url}
@@ -66,6 +74,7 @@ export function HistoryItem({
                             ♪
                         </span>
                     )}
+                    {track && <TrackCoverButton title={track.title} active={active} onToggle={togglePlayback} />}
                 </div>
 
                 <div className="history-item__info">
@@ -116,12 +125,12 @@ export function HistoryItem({
                 {formatDuration(event.played_ms)}
             </span>
             {track && <div className="history-item__actions">
-                <Button aria-label={`${active ? 'Пауза' : 'Воспроизвести'}: ${track.title}`} onClick={() => {
-                    if (state.currentTrack?.id !== track.id) void playTrack(track)
-                    else if (active) pause()
-                    else void play()
-                }}>{active ? 'Пауза' : 'Воспроизвести'}</Button>
-                <Button variant="secondary" onClick={() => addToQueue(track)}>В очередь</Button>
+                <Button className="track-action" aria-label={`${playbackLabel}: ${track.title}`} title={playbackLabel} onClick={togglePlayback}>
+                    <TrackActionIcon name={active ? 'pause' : 'play'} />
+                </Button>
+                <Button className="track-action" aria-label={`Добавить ${track.title} в очередь`} title="В очередь" variant="secondary" onClick={() => addToQueue(track)}>
+                    <TrackActionIcon name="queue" />
+                </Button>
                 <AddFavoriteButton track={track} />
             </div>}
         </li>
