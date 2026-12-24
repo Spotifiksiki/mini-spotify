@@ -2,9 +2,8 @@ import { redirect } from "react-router";
 import type { RouteObject } from 'react-router'
 import Layout from "../components/layout/Layout";
 import CatalogPage from "../pages/CatalogPage";
-import DiscoverPage from "../pages/DiscoverPage";
+import MusicDnaPage from "../pages/MusicDnaPage";
 import HistoryPage from "../pages/HistoryPage";
-import RecommendationsPage from '../pages/RecommendationsPage'
 import FavoritesPage from '../pages/FavoritesPage'
 import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/NotFoundPage";
@@ -31,9 +30,9 @@ export const routes: RouteObject[] = [
             { path: 'register', loader: redirectIfAuthenticated, element: <RegisterPage/> },
             { path: 'profile', loader: requireAuth, element: <ProfilePage/> },
             { path: 'catalog', loader: requireAuth, element: <CatalogPage/> },
-            { path: 'discover', loader: requireAuth, element: <DiscoverPage/> },
+            { path: 'discover', loader: () => redirect('/recommendations') },
             { path: 'history', loader: requireAuth, element: <HistoryPage/> },
-            { path: 'recommendations', loader: requireAuth, element: <RecommendationsPage/> },
+            { path: 'recommendations', loader: requireAuth, element: <MusicDnaPage/> },
             { path: '*', element: <NotFoundPage/> },
         ]
     }

@@ -8,6 +8,7 @@ import { TrackPicker } from '../features/catalog/TrackPicker'
 import { TrackCard } from '../features/catalog/TrackCard'
 import { usePlayer } from '../features/player'
 import { subscribeToListeningHistory } from '../features/player/analytics/listeningHistoryUpdates'
+import type { DnaPanel } from './MusicDnaPage'
 import './discover.css'
 
 type SearchState =
@@ -23,23 +24,25 @@ function errorMessage(error: unknown): string {
         : problem.message
 }
 
-export default function DiscoverPage() {
+type DiscoveryProps = { panel: DnaPanel; onSelectPanel: (panel: DnaPanel) => void }
+
+export default function DiscoverPage(props: DiscoveryProps) {
     const generation = useSyncExternalStore(session.subscribe, session.getGeneration)
-    return <DiscoveryGate key={generation} />
+    return <DiscoveryGate key={generation} {...props} />
 }
 
-function DiscoveryGate() {
+function DiscoveryGate(props: DiscoveryProps) {
     const capabilities = useApiQuery(api.getAiCapabilities)
-    if (capabilities.status === 'loading') return <p role="status">Проверяем доступность поиска по звучанию…</p>
-    if (capabilities.status === 'error') return <section>
-        <h1>По звучанию</h1>
+    if (capabilities.status === 'loading') return <p hidden={props.panel === 'catalog' || props.panel === 'portrait'} role="status">Проверяем доступность поиска по звучанию…</p>
+    if (capabilities.status === 'error') return <section hidden={props.panel === 'catalog' || props.panel === 'portrait'}>
+        <span className="muted">AI Discovery</span>
         <p role="alert">{errorMessage(capabilities.error)}</p>
         <Button onClick={capabilities.reload}>Повторить</Button>
     </section>
-    return <DiscoverContent capabilities={capabilities.data} onRefresh={capabilities.reload} />
+    return <DiscoverContent capabilities={capabilities.data} onRefresh={capabilities.reload} {...props} />
 }
 
-function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabilities; onRefresh: () => void }) {
+function DiscoverContent({ capabilities, onRefresh, panel, onSelectPanel }: DiscoveryProps & { capabilities: AiCapabilities; onRefresh: () => void }) {
     const [draft, setDraft] = useState('')
     const [searchState, setSearchState] = useState<SearchState>({ status: 'idle' })
     const [lastQuery, setLastQuery] = useState('')
@@ -62,6 +65,24 @@ function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabili
         [similarTrackId, capabilities.similarity],
     )
     const similar = useApiQuery(loadSimilar)
+    const similarHeading = useRef<HTMLHeadingElement>(null)
+    const scrollOnSimilarResult = useRef(false)
+    useEffect(() => {
+        if (!scrollOnSimilarResult.current || panel !== 'similar') return
+        similarHeading.current?.focus({ preventScroll: true })
+        if (similar.status === 'loading') return
+        scrollOnSimilarResult.current = false
+        similarHeading.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+    }, [similar.status, similarTrackId, panel])
+
+    function selectSimilar(track: Track) {
+        scrollOnSimilarResult.current = true
+        onSelectPanel('similar')
+        setSimilarTitle(track.title)
+        setShowPicker(false)
+        if (similarTrackId === track.id) similar.reload()
+        else setSimilarTrackId(track.id)
+    }
     const { state, playTrack, play, pause, addToQueue } = usePlayer()
     const playbackActive = state.status === 'playing' || state.status === 'loading'
 
@@ -113,7 +134,7 @@ function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabili
                         onAddToQueue={() => addToQueue(track)}
                         actions={<>
                             <AddFavoriteButton track={track} />
-                            <Button disabled={!capabilities.similarity} aria-label={`Похожие по звучанию: ${track.title}`} variant="ghost" onClick={() => { setSimilarTrackId(track.id); setSimilarTitle(track.title) }}>
+                            <Button disabled={!capabilities.similarity} aria-label={`Похожие по звучанию: ${track.title}`} variant="ghost" onClick={() => selectSimilar(track)}>
                                 Похожие по звучанию
                             </Button>
                         </>}
@@ -124,16 +145,16 @@ function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabili
     }
 
     return (
-        <div className="discover page">
+        <div className="discover" hidden={panel === 'catalog' || panel === 'portrait'}>
             <header>
                 <div className="discover__heading">
-                    <h1>По звучанию</h1>
+                    <span className="muted">AI Discovery</span>
                     <Button variant="ghost" onClick={onRefresh}>Проверить доступность</Button>
                 </div>
                 <p className="muted">Поиск по описанию и рекомендации по звучанию. Обычный поиск по названию остаётся в каталоге.</p>
             </header>
 
-            <section aria-labelledby="ai-search-heading">
+            <section aria-labelledby="ai-search-heading" hidden={panel !== 'search'}>
                 <h2 id="ai-search-heading">Поиск по описанию</h2>
                 {!searchEnabled && <p className="notice" role="status">Поиск по описанию сейчас недоступен. Поиск по названию и исполнителю доступен в каталоге.</p>}
                 <fieldset disabled={!searchEnabled} className="discover__fieldset">
@@ -170,7 +191,7 @@ function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabili
                 {searchState.status === 'success' && renderTracks(searchState.data.items.map((item) => item.track))}
             </section>
 
-            <section aria-labelledby="for-you-heading">
+            <section aria-labelledby="for-you-heading" hidden={panel !== 'for-you'}>
                 <div className="discover__heading">
                     <h2 id="for-you-heading">Для вас</h2>
                     <Button disabled={!forYouEnabled} variant="ghost" onClick={forYou.reload}>Обновить</Button>
@@ -195,19 +216,19 @@ function DiscoverContent({ capabilities, onRefresh }: { capabilities: AiCapabili
                 {forYou.status === 'success' && forYou.data && renderTracks(forYou.data.items)}
             </section>
 
-            <section aria-labelledby="similar-heading">
-                <h2 id="similar-heading">Похожие по звучанию</h2>
+            <section aria-labelledby="similar-heading" hidden={panel !== 'similar'}>
+                <h2 id="similar-heading" ref={similarHeading} tabIndex={-1}>Похожие по звучанию</h2>
                 {!capabilities.similarity && <p className="notice" role="status">Подбор похожих по звучанию сейчас недоступен.</p>}
                 <Button disabled={!capabilities.similarity} variant="secondary" aria-expanded={showPicker} onClick={() => setShowPicker(value => !value)}>
                     {showPicker ? 'Скрыть выбор трека' : 'Выбрать трек из каталога'}
                 </Button>
                 {showPicker && capabilities.similarity && <TrackPicker choose={track => {
-                    setSimilarTrackId(track.id); setSimilarTitle(track.title); setShowPicker(false)
+                    selectSimilar(track)
                 }} />}
                 {similarTrackId && <p>Похожие на «{similarTitle}»</p>}
                 {capabilities.similarity && state.currentTrack && (
                     <Button variant="secondary" onClick={() => {
-                        if (state.currentTrack) { setSimilarTrackId(state.currentTrack.id); setSimilarTitle(state.currentTrack.title) }
+                        if (state.currentTrack) selectSimilar(state.currentTrack)
                     }}>
                         Найти похожие на «{state.currentTrack.title}»
                     </Button>

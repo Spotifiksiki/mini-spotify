@@ -13,10 +13,10 @@ export default function RecommendationsPage() {
  const [page, setPage] = useState(1)
  const query = useApiQuery(useCallback(() => source ? api.getSimilar(source.id, page) : api.getPopular(page), [source, page]))
  const { state, playTrack, pause, play, addToQueue } = usePlayer()
- return <section className="page">
-  <h1>{source ? 'Похожие треки' : 'Популярные треки'}</h1>
+ return <section aria-labelledby="catalog-recommendations-heading">
+  <h2 id="catalog-recommendations-heading">{source ? 'Похожие треки' : 'Популярные треки'}</h2>
   <p>{source ? `Похожие на «${source.artist} — ${source.title}» по общим публичным плейлистам` : 'Популярные треки за последние семь дней'}</p>
-  <Button aria-expanded={picking} onClick={() => setPicking(!picking)}>{picking ? 'Скрыть каталог' : 'Найти похожие на трек'}</Button>
+  <Button aria-expanded={picking} onClick={() => setPicking(!picking)}>{picking ? 'Скрыть каталог' : 'Найти по общим плейлистам'}</Button>
   {source && <Button onClick={() => { setSource(null); setPage(1); setPicking(false) }}>Популярные треки</Button>}
   {picking && <TrackPicker choose={track => { setSource(track); setPage(1); setPicking(false) }} />}
   {query.status === "loading" && <p role="status">Загружаем рекомендации…</p>}
