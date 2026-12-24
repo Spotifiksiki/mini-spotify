@@ -19,17 +19,16 @@ function Portrait({ profile, artRef }: { profile: MusicDna; artRef: React.RefObj
     return <svg ref={artRef} className="dna-art" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
             <linearGradient id="dna-green" x1="0" y1="0" x2="1" y2="1">
-                <stop stopColor="#0d5133"/><stop offset=".42" stopColor="#b0ffd0"/><stop offset=".65" stopColor="#68d99a"/><stop offset="1" stopColor="#0e5638"/>
+                <stop stopColor="#0d5133"/><stop offset=".42" stopColor="#9bffc0"/><stop offset=".65" stopColor="#32eb83"/><stop offset="1" stopColor="#0e5638"/>
             </linearGradient>
             <linearGradient id="dna-silver" x1="1" y1="0" x2="0" y2="1">
-                <stop stopColor="#354a41"/><stop offset=".52" stopColor="#d7efe5"/><stop offset="1" stopColor="#638374"/>
+                <stop stopColor="#354a41"/><stop offset=".52" stopColor="#ecf8ee"/><stop offset="1" stopColor="#638374"/>
             </linearGradient>
-            <filter id="dna-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.05"/></filter>
             <radialGradient id="dna-halo"><stop stopColor="#247c41" stopOpacity=".22"/><stop offset="1" stopColor="#080d0a" stopOpacity="0"/></radialGradient>
         </defs>
         <circle cx="300" cy="300" r="290" fill="url(#dna-halo)"/>
         {ribbons.map((paths, layer) => <g key={layer} className={`dna-ribbon dna-ribbon--${layer}`} fill="none"
-            stroke={layer === 1 ? 'url(#dna-silver)' : 'url(#dna-green)'} strokeWidth="1.55" filter="url(#dna-soft)" opacity={profile.listens ? .48 : .28}>
+            stroke={layer === 1 ? 'url(#dna-silver)' : 'url(#dna-green)'} strokeWidth=".67" strokeOpacity=".72" opacity={profile.listens ? .72 : .38}>
             {paths.map((path, index) => <path key={index} d={path} />)}
         </g>)}
     </svg>

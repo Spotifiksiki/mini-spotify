@@ -61,3 +61,6 @@
 }
 .dna-navigation .ui-button { flex: 1 1 180px; white-space: normal; padding: 10px 12px; }
 .dna-panel { min-width: 0; }
+@media (max-width: 760px) {
+    .dna-ribbon path:nth-child(2n) { display: none; }
+}
