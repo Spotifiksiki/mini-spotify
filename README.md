@@ -4,7 +4,7 @@
 
 <strong>Music discovery, reimagined around the sound.</strong>
 
-A self-hosted music streaming application with a vinyl-inspired player, personal collections<br />and optional AI-powered discovery. Built by <a href="https://github.com/Spotifiksiki">Spotifiksiki</a>.
+A self-hosted music streaming application with a vinyl-inspired player, personal collections,<br />Music DNA listening portraits and optional AI-powered discovery. Built by <a href="https://github.com/Spotifiksiki">Spotifiksiki</a>.
 
 [![CI](https://github.com/Spotifiksiki/mini-spotify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Spotifiksiki/mini-spotify/actions/workflows/ci.yml)
 ![Backend](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
@@ -12,7 +12,7 @@ A self-hosted music streaming application with a vinyl-inspired player, personal
 ![Database](https://img.shields.io/badge/Database-PostgreSQL%20%2B%20pgvector-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Deployment-Docker%20Compose-2496ED?style=flat&logo=docker&logoColor=white)
 
-[Product tour](#product-tour) · [Quick start](#getting-started) · [Architecture](#architecture) · [AI discovery](#optional-ai-discovery) · [Development](#development-and-testing)
+[Product tour](#product-tour) · [Music DNA](#music-dna) · [Quick start](#getting-started) · [Architecture](#architecture) · [AI discovery](#optional-ai-discovery) · [Development](#development-and-testing)
 
 <img src="docs/screenshots/vinyl-ambient.png" alt="Mini-Spotify ambient vinyl player with a rotating album label and adaptive playback controls" width="100%" />
 
@@ -20,20 +20,39 @@ A self-hosted music streaming application with a vinyl-inspired player, personal
 
 ## Product tour
 
-Mini-Spotify takes a music library beyond a conventional track list. Discover something new by title, genre or sound, start playback from the artwork, and keep the experience personal with playlists, favorites and listening history.
+Mini-Spotify takes a music library beyond a conventional track list. Discover something new by title, genre or sound, start playback from the artwork, and keep the experience personal with playlists, favorites, listening history and a visual portrait of your music taste.
 
 | **250** | **512D** | **6** |
 | :---: | :---: | :---: |
 | Licensed catalog tracks | CLAP audio embeddings | GitHub Actions CI jobs |
+
+### Music DNA
+
+<img src="docs/screenshots/music-dna.png" alt="Music DNA dashboard with an animated green and silver listening portrait, listening time, favorite artist, genre shares and PNG export" width="100%" />
+
+**Your listening history, turned into a visual signature.** Music DNA brings the listening portrait, personalized For You, description search, sound-based similarity and classic recommendations into one workspace.
+
+| Insight | What it represents |
+| --- | --- |
+| Listening time | Recorded playback duration from the latest 50 finalized listening events |
+| Favorite artist | The artist with the most listened or completed events in that history window |
+| Genre breakdown | Share of recorded listening time by genre, excluding skipped events from the taste profile |
+| Musical portrait | Deterministic green and silver vector ribbons shaped by the profile; animated with reduced-motion support |
+
+Save a **PNG portrait** with the summary statistics, or open a friend's PNG locally to compare portraits. The comparison image is never sent to the server. With no listening history, a clearly labeled preview is shown instead. The portrait uses listening statistics and does not require the optional AI model.
 
 ### Browse and discover
 
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/catalog.png" alt="Searchable music catalog with original artwork, icon actions, and the compact player" width="100%" /><br /><strong>Music catalog</strong><br />Search by title or artist, filter by genre, and play directly from a track cover.</td>
-    <td width="50%"><img src="docs/screenshots/discovery.png" alt="AI Discovery showing a natural-language music query and returned tracks" width="100%" /><br /><strong>Sound-based discovery</strong><br />Explore using an English description, find acoustically similar tracks and discover personalized suggestions.</td>
+    <td width="50%"><img src="docs/screenshots/discovery.png" alt="AI Discovery showing a natural-language music query and returned tracks" width="100%" /><br /><strong>Search by sound</strong><br />Describe a sound in English and retrieve relevant catalog tracks directly inside Music DNA.</td>
   </tr>
 </table>
+
+<img src="docs/screenshots/track-picker.png" alt="Music DNA compact similar-track selection with cover thumbnails, artist and title, two-column layout and pagination" width="100%" />
+
+**Find similar music:** select a reference track from the compact, searchable cover catalog, from a recommendation card, or directly from the current player.
 
 ### Make it yours
 
@@ -42,11 +61,11 @@ Mini-Spotify takes a music library beyond a conventional track list. Discover so
 - **Vinyl player:** album artwork rotates with playback, realistic grooves catch independent reflections, and both freeze on pause. Expand, resize with the grip or slider, or enter ambient fullscreen mode.
 - **Playback:** authenticated, seekable audio streaming, volume and mute, next/previous, queue management, and continuous playback across app navigation.
 - **Collections:** create playlists, reorder tracks and control public/private visibility; save favorites in a personal library.
-- **Listening insights:** record skipped, listened and completed events; revisit your history and use it as a personalization signal.
+- **Listening insights & Music DNA:** record skipped, listened and completed events; revisit your history, visualize your listening preferences and export your musical portrait.
 - **Recommendations:** seven-day Popular, public-playlist co-occurrence Similar, and optional AI-based sound similarity, semantic search and For You.
 - **Accounts:** registration, login, refresh sessions, protected routes, and user-isolated collections and history.
 
-<sub>Actual interface screenshots from a local demonstration account; the application UI is in Russian. AI Discovery is explicitly enabled in the demonstration. Catalog artwork credits and source-declared licenses are recorded in <a href="data/covers/manifest.json">the artwork manifest</a> and <a href="data/tracks.json">track metadata</a>.</sub>
+<sub>Actual interface screenshots from disposable local demonstration accounts; the application UI is in Russian. Music DNA statistics illustrate seeded demonstration events, not a real user's history. AI Discovery is explicitly enabled in the demonstration. Catalog artwork credits and source-declared licenses are recorded in <a href="data/covers/manifest.json">the artwork manifest</a> and <a href="data/tracks.json">track metadata</a>.</sub>
 
 ## Getting started
 
@@ -161,7 +180,7 @@ mini-spotify/
 
 ## Optional AI discovery
 
-Classic recommendations remain available without any model runtime: Popular ranks listening completions over the last seven days; Similar uses public playlist co-occurrence. AI Discovery is a separate, optional extension.
+Classic recommendations remain available without any model runtime: Popular ranks listening completions over the last seven days; Similar uses public playlist co-occurrence. These classic rankings and optional AI features share the Music DNA workspace; the listening portrait itself works without an AI model.
 
 | Capability | How it works |
 | --- | --- |
@@ -171,7 +190,7 @@ Classic recommendations remain available without any model runtime: Popular rank
 
 AI is **disabled by default**. Follow [the ML guide](ml/README.md) to encode the catalog and [the operations guide](docs/ai-discovery-operations.md) to validate, import and activate an immutable embedding release before enabling it.
 
-For AI Similar and For You, set `AI_DISCOVERY_ENABLED=true` in `.env` and recreate the backend. The frontend's `/discover` route uses the backend capabilities endpoint; no frontend AI build flags are required.
+For AI Similar and For You, set `AI_DISCOVERY_ENABLED=true` in `.env` and recreate the backend. The frontend's `/recommendations` (Music DNA) route uses the backend capabilities endpoint; the previous `/discover` URL redirects there. No frontend AI build flags are required.
 
 For experimental text search only, prepare the pinned model cache and start the private service:
 
